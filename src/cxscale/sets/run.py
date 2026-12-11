@@ -47,6 +47,7 @@ from cxscale.sets.buildinfo import (
     _plate_name,
     filament_slots,
     flat_cloth,
+    in_any_colour,
     mixed_clearances,
     out_folder,
     pattern_filament,
@@ -85,12 +86,13 @@ NOT_BUILT_FROM = frozenset({"filament_on_hand", "spool_price", "spool_g", "curre
                             "bambu_studio_path", "blender_path", "ldraw_dir", "prebuild_min_free_gb", "printer",
                             "printers", "clearance_by_scale", "joint_clearance_by_scale", "phone_alert_url",
                             "phone_alert_minutes"})
-SET_NOT_BUILT_FROM = frozenset({"placed", "placed_own", "notes", "tolerance", "tolerance_by_scale", "plain"})
+SET_NOT_BUILT_FROM = frozenset({"placed", "placed_own", "notes", "tolerance", "tolerance_by_scale", "plain",
+                                "any_colour"})
 
 
 def _fingerprint_of(s: SetDef, scale: float, tol: Tolerance, joints: dict[str, Tolerance], gap: float, merge: bool,
                     plates: bool, settings: Settings, builder: PartBuilder, instructions: bool = True,
-                    by_step: bool = False, step_files: bool = False) -> dict[str, str]:
+                    by_step: bool = False, step_files: bool = False, any_colour: bool = False) -> dict[str, str]:
     """Everything a set's files are made from, each a short digest by name (``settings.<name>`` for each setting):
     the set itself, the scale and clearances, the settings, the LDraw library (its folder, and when a part was last
     added to it), and the versions of the steps that make parts. ``_why`` names the ones that changed."""
@@ -115,6 +117,8 @@ def _fingerprint_of(s: SetDef, scale: float, tol: Tolerance, joints: dict[str, T
         "print": QUALITY}
     if s.plain:                 # (only then: a set with none keeps its last build's fingerprint)
         what["plain"] = sorted(s.plain)
+    if any_colour:              # (the same)
+        what["any_colour"] = True
     figures = [lab for lab in s.step_labels(figure_test(lib)) if lab.startswith(FIGURE_STEP)] if s.steps else []
     if figures:                 # its minifigure steps are named apart (only then, so other sets' builds still stand)
         what["step_names"] = figures
@@ -142,7 +146,7 @@ WHY = {"set": "the set's parts", "scale": "the scale", "clearance": "the clearan
        "hires": "the detail of the parts", "closed": "how parts are closed", "overrides": "the parts' own fixes",
        "ldraw": "the LDraw library", "versions": "CXscale was updated", "print": "the print settings",
        "voxel": "how big parts are made", "step_names": "the minifigure steps are named apart",
-       "plain": "the parts printed plain"}
+       "plain": "the parts printed plain", "any_colour": "plates in any colour or the set's own"}
 
 SETTING_WHY = {"bed_mm": "the printer's bed size", "nozzle_mm": "the nozzle", "bambu_model": "the printer model",
                "ams_slots": "the AMS slots", "split_big": "cutting big parts to fit the bed",
@@ -203,7 +207,8 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
               settings: Settings | None = None, progress: Progress | None = None, plates: bool = True,
               gap_mm: float | None = None, merge_prints: bool | None = None, force: bool = False,
               instructions: bool = True, by_step: bool | None = None, step_files: bool | None = None,
-              clock: BuildClock | None = None, stop: Callable[[], bool] | None = None) -> SetBuild:
+              clock: BuildClock | None = None, stop: Callable[[], bool] | None = None,
+              any_colour: bool | None = None) -> SetBuild:
     """Build ``s`` at ``scale``. The clearance is ``tol``, else the set's choice for that scale, else the
     printer's (from a fit test), else the set's clearance for every scale. Unless ``tol`` is given, the joints the
     printer gave a number of their own at that scale (a fit test's, or Technic pins and axles chosen apart from
@@ -230,6 +235,10 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
 
     ``stop``, when it says so, pauses the build at a safe point (``BuildPaused``): the parts it finished are kept, so
     building it again carries on from there.
+
+    ``any_colour`` (else the set's ``any_colour``) prints every piece in one filament, whatever is loaded: the
+    plates are packed by size alone, a part in several colours is one line, and prints are left off (a build to use
+    up old spools). The building instructions keep the set's own colours, with the any-colour plates' numbers.
     """
     scale = check_scale(scale)
     settings = settings or settings_mod.load()
@@ -246,6 +255,10 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     s, stuck = stickers.stick(s, builder.library)       # a model's stickers printed on the parts they're stuck to
     s = split_shortcuts(s, builder.library)
     s, cloth = flat_cloth(s, builder.library)
+    mixed = s.any_colour if any_colour is None else any_colour
+    own_colours = s                 # the set as it is, for the fingerprint and the instructions' pictures
+    if mixed:
+        s = in_any_colour(s)
     tpu = set(cloth.values())
     merge = settings.merge_prints if merge_prints is None else merge_prints
     out = out_folder(s.id, scale, tol, getattr(builder, "draft", False))
@@ -259,8 +272,8 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     step_mode = plates and bool(step_list) and (
         (settings.plates_by_step or wants_files) if by_step is None else by_step)
     per_step = step_mode and wants_files
-    made_of = _fingerprint_of(s, scale, tol, joints, gap, merge, plates, settings, builder, instructions, step_mode,
-                              per_step)
+    made_of = _fingerprint_of(own_colours, scale, tol, joints, gap, merge, plates, settings, builder, instructions,
+                              step_mode, per_step, mixed)
     fingerprint = hashlib.sha256(json.dumps(made_of, sort_keys=True).encode()).hexdigest()[:20]
     before = _last(out)
     if not force and (last := _unchanged(out, fingerprint, before)):
@@ -343,6 +356,9 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
         found = part_paint(r)
         if found and p.id in s.plain:          # printed plain, as the set asks
             found = None
+        if found and mixed:                    # one filament for everything: no print
+            warnings.append("the printed parts are printed plain: the plates are in any colour")
+            found = None
         if found and p.id in tpu:              # cloth prints in one TPU colour
             warnings.append(f"{p.id} {r.name or p.id}: printed in one colour of TPU, so its print is left off")
             found = None
@@ -415,7 +431,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     writing: dict[str, Future] = {}   # a part's own file -> its writing, in a thread (zlib lets go of the GIL)
     writers = ThreadPoolExecutor(min(8, os.cpu_count() or 1), thread_name_prefix="part-file")
 
-    step_queue = _step_queue(s, builder.library, cloth) if step_mode else {}
+    step_queue = _step_queue(s, builder.library, cloth, mixed) if step_mode else {}
     step_items: list[stepplates.Item] = []          # plates by step: what goes on them ...
     step_what: list[tuple[MeshBlock, str, int, dict[str, str]]] = []    # ... and its mesh, label, slot and settings
     fig_files: list[str] = []
@@ -648,12 +664,15 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
             for st in pl.steps if per_step else []:
                 if pl.file not in files_of_step.setdefault(st - 1, []):
                     files_of_step[st - 1].append(pl.file)
-        plates_of = _step_plates(s, built, builder.library, cloth)
+        plates_of = _step_plates(s, built, builder.library, cloth, mixed)
+        if mixed:       # the pictures in the set's own colours, each piece with its any-colour plates
+            plates_of = {(pid, colour): plates_of.get((pid, colors.ANY), [])
+                         for step in own_colours.step_pieces() for pid, colour in step}
         if s.steps:
-            page = instructions_mod.write(s.steps, Library(builder.library.root, round_curves=False), out, s.name,
-                                          plates_of, files_of_step=files_of_step, labels=labels, stems=stems)
+            page = instructions_mod.write(own_colours.steps, Library(builder.library.root, round_curves=False), out,
+                                          s.name, plates_of, files_of_step=files_of_step, labels=labels, stems=stems)
         else:
-            page = instructions_mod.write_booklet(s, builder.library, out, plates_of, files_of_step)
+            page = instructions_mod.write_booklet(own_colours, builder.library, out, plates_of, files_of_step)
         timings["instructions"] = round(time.perf_counter() - lap, 2)
     timings["total"] = round(time.perf_counter() - started, 2)
     report = SetBuild(
@@ -671,10 +690,11 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     return report
 
 
-def _step_plates(s: SetDef, built: list[BuiltPart], library: Library, cloth: dict[str, str] | None = None
-                 ) -> dict[tuple[str, str], list[int]]:
+def _step_plates(s: SetDef, built: list[BuiltPart], library: Library, cloth: dict[str, str] | None = None,
+                 any_colour: bool = False) -> dict[tuple[str, str], list[int]]:
     """The plate numbers of each (part id, colour) a step places. A shortcut the build split into separate parts
-    (minifigure legs, say) gets the plates of those parts; a cloth part built flat (``cloth``) those of its flat one."""
+    (minifigure legs, say) gets the plates of those parts; a cloth part built flat (``cloth``) those of its flat one.
+    ``any_colour``: every piece is ``colors.ANY``, the colours a shortcut gives its parts too."""
     have: dict[tuple[str, str], set[int]] = {}
     for b in built:
         have.setdefault((b.id, b.color), set()).update(b.plate_numbers)
@@ -686,14 +706,14 @@ def _step_plates(s: SetDef, built: list[BuiltPart], library: Library, cloth: dic
             pid_, colour = key
             numbers = set(have.get(key, ())) | have.get(((cloth or {}).get(pid_, pid_), colour), set())
             for pid, code in library.pieces(library.resolve_part(pid_) or pid_) or []:
-                own = colors.normalise(code) if code != MAIN_COLOUR else colour
+                own = colors.normalise(code) if code != MAIN_COLOUR and not any_colour else colour
                 numbers |= have.get((pid, own if own != colors.UNKNOWN else colour), set())
             out[key] = sorted(numbers)
     return out
 
 
-def _step_queue(s: SetDef, library: Library | None, cloth: dict[str, str] | None = None
-                ) -> dict[tuple[str, str], list[int]]:
+def _step_queue(s: SetDef, library: Library | None, cloth: dict[str, str] | None = None,
+                any_colour: bool = False) -> dict[tuple[str, str], list[int]]:
     """(part id, colour) -> the step (0 is the first) of each copy the model places, in building order. A shortcut
     the build split into separate parts (minifigure legs, say) gives its step to each of those parts, and a cloth
     part built flat (``cloth``: its id -> the flat one's) to its flat one."""
@@ -703,7 +723,7 @@ def _step_queue(s: SetDef, library: Library | None, cloth: dict[str, str] | None
             out.setdefault(((cloth or {}).get(pid_, pid_), colour), []).append(n)
             found = library.pieces(library.resolve_part(pid_) or pid_) if library is not None else None
             for pid, code in found or []:
-                own = colors.normalise(code) if code != MAIN_COLOUR else colour
+                own = colors.normalise(code) if code != MAIN_COLOUR and not any_colour else colour
                 out.setdefault((pid, own if own != colors.UNKNOWN else colour), []).append(n)
     return out
 

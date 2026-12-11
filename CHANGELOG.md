@@ -4,6 +4,14 @@
 
 ### New
 
+- **Any colour.** A set can be printed on one filament, whatever colour you have, to use up old spools: every
+  piece is packed by size alone, so there are fewer plates, all in one file (`any_colour.3mf`), and no spool swaps.
+  A switch in the **Plates** card, or `cxscale any-colour SET` (`--off` to go back); it is kept with the set, and
+  `cxscale build --any-colour` / `--no-any-colour` overrides it for one build. Printed patterns are left off, and the
+  building steps still show each piece's own colour. A set that was built before keeps its builds as they are.
+- **The scale for a size you want.** `cxscale fit SET --height 30` (or `--width`, `--depth`, in cm) gives the
+  scales nearest that size, the one under and the one over with how far off each is, then the fit at the closer
+  one: a helmet as big as a real one, say. The window's `/api/sets/SET/fit` takes the same sizes.
 - **The tour.** A walk round the real window in 21 short steps, each with a card beside the thing it shows, that
   thing lit up and the rest dimmed: the sections, whether LDraw and Blender are ready, your sets, a set's page and its Go to bar,
   its 3D model, scale, clearance, fit tests, plates, building order, building, your builds, tracking a print, your
@@ -83,6 +91,10 @@
 
 ### Faster
 
+- **Type checks in under a minute, not over half an hour.** mypy is very slow on numpy 2.5's type stubs, so the
+  new `typing` extra (`pip install -e ".[dev,typing]"`) keeps numpy under 2.5 for checking. Tests run the slowest
+  first, so a run with `-n auto` ends sooner. CI uses fewer Actions minutes: ruff and mypy run once, installs go
+  through uv, there is no macOS job, and the library check runs monthly, not weekly (from PR 14).
 - **Building instructions are drawn over ten times quicker.** Each triangle of the model is filled once, instead of
   again for every step after it; the pictures are finished on several threads and packed at zlib's usual level
   (files about 1% bigger); and the outline of each part they are drawn from is kept between builds (read again

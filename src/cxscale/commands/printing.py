@@ -150,7 +150,22 @@ def cmd_fit(args: argparse.Namespace) -> int:
     except store.UnknownSet:
         print(f"no set {args.set!r}; see: cxscale sets", file=sys.stderr)
         return 2
-    p = preview.preview(s, args.scale)
+    want = next(((axis, cm) for axis in preview.AXES if (cm := getattr(args, axis, None)) is not None), None)
+    sized = None
+    if want is not None and settings_mod.ldraw_dir() is not None:
+        axis, cm = want
+        at_1x = preview.preview(s, 1).model_mm
+        if at_1x is None:
+            print(f"{s.id} has no model to size: a size works for a set from a model file (.ldr, .mpd, .io), "
+                  "where CXscale can see how its pieces go together", file=sys.stderr)
+            return 2
+        try:
+            sized = preview.scale_for(at_1x, axis, cm * 10)
+        except ValueError as e:
+            print(e, file=sys.stderr)
+            return 2
+    scale = sized.options[0].scale if sized else (args.scale if args.scale is not None else 2.0)
+    p = preview.preview(s, scale)
     bed = " x ".join(f"{v:g}" for v in p.bed_mm)
     if p.unknown and not p.from_build and settings_mod.ldraw_dir() is None:
         # nothing to size the parts from: say so, rather than "every part fits" over a list of every part
@@ -169,8 +184,26 @@ def cmd_fit(args: argparse.Namespace) -> int:
         lines.append("the model: about " + " x ".join(f"{d / 10:.1f}" for d in p.model_mm) + " cm (wide, deep, tall)")
     if p.unknown:
         lines.append(f"no size for {', '.join(p.unknown)} (not in LDraw)")
-    _out(args, p.model_dump(), "\n".join(lines))
+    if sized:
+        lines[:0] = _sized_lines(sized)
+    _out(args, {**p.model_dump(), **({"scale_for": sized.model_dump()} if sized else {})}, "\n".join(lines))
     return 0
+
+
+def _sized_lines(sized: Any) -> list[str]:
+    """"for 30 cm tall: 2.5x makes it 29.6 cm (1% under); 3x makes it 35.5 cm (18% over)", and what follows."""
+    words = {"width": "wide", "depth": "deep", "height": "tall"}
+    i = ("width", "depth", "height").index(sized.axis)
+
+    def one(o: Any) -> str:
+        off = round(abs(o.off_by) * 100)
+        how = "spot on" if off == 0 else f"{off}% {'over' if o.off_by > 0 else 'under'}"
+        return f"{o.label} makes it {o.model_mm[i] / 10:.1f} cm ({how})"
+
+    lines = [f"for {sized.want_mm / 10:g} cm {words[sized.axis]}: " + "; ".join(one(o) for o in sized.options)]
+    if sized.note:
+        lines.append(f"  that size is {sized.note}")
+    return lines
 
 
 def _not_built(e: Any) -> str:
@@ -220,7 +253,8 @@ def cmd_build(args: argparse.Namespace) -> int:
         settings = settings.model_copy(update={"cloth_min_mm": args.cloth})
     r = build_set(s, args.scale, args.clearance, settings=settings, progress=progress, plates=not args.no_plates,
                   gap_mm=args.gap, merge_prints=args.merge, force=args.force, instructions=not args.no_instructions,
-                  by_step=True if args.step_files else args.by_step, step_files=args.step_files, clock=clock)
+                  by_step=True if args.step_files else args.by_step, step_files=args.step_files, clock=clock,
+                  any_colour=args.any_colour)
     ok = [p for p in r.parts if p.status == "ok"]
     if not r.unchanged:
         from cxscale.core import phone

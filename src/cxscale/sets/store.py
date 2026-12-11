@@ -194,6 +194,15 @@ def set_plain(set_id: str, part: str, plain: bool = True) -> SetDef:
     return s
 
 
+def set_any_colour(set_id: str, on: bool = True) -> SetDef:
+    """Print a set in any colour (its plates packed by size alone, whatever filament is loaded), or in its own
+    colours again."""
+    s = get(set_id)
+    s.any_colour = on
+    save(s)
+    return s
+
+
 GAP_LDU = 160.0         # combined models stand this far apart (part origins; 8 studs), so their pictures don't overlap
 
 

@@ -37,6 +37,10 @@ class PlainBody(BaseModel):
     plain: bool = True
 
 
+class AnyColourBody(BaseModel):
+    on: bool = True
+
+
 class ImportBody(BaseModel):
     filename: str
     text: str = ""
@@ -123,6 +127,18 @@ def set_plain(set_id: str, body: PlainBody) -> dict[str, Any]:
     except ValueError as e:
         raise HTTPException(400, str(e)) from None
     return {"set": s.id, "plain": s.plain}
+
+
+@router.put("/api/sets/{set_id}/any-colour")
+def set_any_colour(set_id: str, body: AnyColourBody) -> dict[str, Any]:
+    """Print a set in any colour (every piece on one filament, plates packed by size alone), or in its own colours."""
+    try:
+        s = store.set_any_colour(set_id, body.on)
+    except store.UnknownSet:
+        raise HTTPException(404, "no such set") from None
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
+    return _summary(s)
 
 
 @router.post("/api/sets/import")
@@ -242,18 +258,30 @@ def build_zip(set_id: str, folder: str) -> FileResponse:
 
 
 @router.get("/api/sets/{set_id}/fit")
-def set_fit(set_id: str, scale: float) -> dict[str, Any]:
-    """Before building: the parts too big for the bed at ``scale``, and the model's size."""
+def set_fit(set_id: str, scale: float | None = None, width: float | None = None, depth: float | None = None,
+            height: float | None = None) -> dict[str, Any]:
+    """Before building: the parts too big for the bed at ``scale``, and the model's size. Or, given one size in cm
+    (``width``, ``depth`` or ``height``), the scales nearest it (``scale_for``), and the fit at the closest."""
     from cxscale.sets import preview
 
+    sizes = {k: v for k, v in (("width", width), ("depth", depth), ("height", height)) if v is not None}
     try:
         s = store.get(set_id)
-        sc = check_scale(scale)
+        if len(sizes) + (scale is not None) != 1:
+            raise ValueError("give a scale, or one size (width, depth or height in cm)")
+        sized = None
+        if sizes:
+            (axis, cm), = sizes.items()
+            at_1x = preview.preview(s, 1).model_mm
+            if at_1x is None:
+                raise ValueError("the set has no model to size: a size works for a set from a model file")
+            sized = preview.scale_for(at_1x, axis, cm * 10)
+        sc = sized.options[0].scale if sized is not None else check_scale(scale if scale is not None else float("nan"))
     except store.UnknownSet:
         raise HTTPException(404, "no such set") from None
     except ValueError as e:
         raise HTTPException(400, str(e)) from None
-    return preview.preview(s, sc).model_dump()
+    return {**preview.preview(s, sc).model_dump(), **({"scale_for": sized.model_dump()} if sized else {})}
 
 
 @router.get("/api/sets/{set_id}/model")

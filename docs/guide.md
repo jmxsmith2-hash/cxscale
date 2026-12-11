@@ -134,6 +134,15 @@ Parts LDraw doesn't have are listed and skipped. Parts too big for your bed are 
   it may be turned, not laid down) or the most hours you'll print, and the biggest scale that keeps to both is
   picked out, with **Use** to go to it. The model's size needs its model file (a parts list doesn't say how the
   pieces go together); filament and time need one build of the set at any scale.
+- **About a size you want** (on the command line): `cxscale fit SET --height 30` gives the scales nearest a
+  model 30 cm tall (or `--width`, `--depth`), the one just under and the one just over, each with how far off it is,
+  then what fits the bed at the closer one. Handy for a helmet as big as a real one. Like the model's size, it needs
+  the set's model file.
+- **Any colour** (in the **Plates** card, or `cxscale any-colour SET`): print the whole set on one filament, any
+  colour you have, to use up old spools. With colour left out, the plates are packed by size alone: fewer plates,
+  one file (`any_colour.3mf`), no spool swaps. Printed patterns are left off, as they need their own colours. The
+  building steps and their pictures still show each piece's own colour. It is kept with the set (and the build
+  says so when it is on); `--any-colour` or `--no-any-colour` on `cxscale build` overrides it for one build.
 - **Your builds**: each build the set already has (its scale and clearance, draft or not, plates, grams, hours and
   when). **Show** opens its results and plates again, with **Track printing**, without building; the square with
   its scale moves the slider there.
@@ -359,6 +368,7 @@ cxscale backup                            # your sets, printers, settings and pr
 cxscale restore cxscale-backup-2026-11-27.zip --dry-run   # what a backup holds (then without --dry-run)
 cxscale where 3001                        # which sets use a part, and in which colours
 cxscale fit 30434 --scale 7               # before building: the parts too big for the bed, and the model's size
+cxscale fit 75328 --height 30             # the scales nearest a size you want (--width, --depth too), and the fit at the closest
 cxscale recolor 30434 unknown light-bluish-grey   # print a colour in another (--part 3001 for one part)
 cxscale swap my-moc 9999 3001             # use another part instead of one LDraw doesn't have
 cxscale undo my-moc                       # take back the last recolour or swap
@@ -382,6 +392,7 @@ cxscale part 61252 --scale 2              # a 1x1 plate with a clip: its bar bor
 cxscale part 3001 --again                 # make its solid afresh from LDraw (and its finished parts)
 cxscale solids                            # big parts' solids made before Blender's step was improved (--again: remake)
 cxscale plain 8017 30366ps1              # print one part plain, its printed pattern left off (--off: print it again)
+cxscale any-colour 8017                   # print the set in any colour: one filament, plates packed by size alone (--off)
 cxscale phone https://ntfy.sh/your-topic --test   # a phone alert when a long build ends (--minutes 30, --off)
 
 # Fit

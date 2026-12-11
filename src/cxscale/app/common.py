@@ -48,7 +48,7 @@ def _summary(s: SetDef, printer: dict[str, Tolerance] | None = None) -> dict[str
     return {"id": s.id, "name": s.name, "notes": s.notes, "parts": len(s.parts),
             "pieces": sum(p.qty for p in s.parts), "missing": [m.model_dump() for m in s.missing],
             "steps": len(s.steps) or len(s.booklet), "booklet": len(s.booklet), **_step_counts(s), "placed": bool(s.placed), "origin": store.origin(s.id), "builds": history.built_count(s.id),
-            "printing": progress.printing(s.id),
+            "printing": progress.printing(s.id), "any_colour": s.any_colour,
             "clearance": s.tolerance.value,
             "clearance_by_scale": {k: v.value for k, v in s.tolerance_by_scale.items()},
             "grid": {label(sc): s.tolerance_for(sc, printer).value for sc in SCALES},

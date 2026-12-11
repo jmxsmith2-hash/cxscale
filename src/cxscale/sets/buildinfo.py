@@ -256,6 +256,17 @@ def split_shortcuts(s: SetDef, library: Library | None) -> SetDef:
     return s.model_validate(s.model_dump() | {"parts": [x.model_dump() for x in parts]}) if changed else s
 
 
+def in_any_colour(s: SetDef) -> SetDef:
+    """``s`` with every piece in ``colors.ANY``: in its parts list, its building steps, the pieces placed for its
+    3D model and its booklet's steps. A part in several colours is then one line, packed by size alone."""
+    data = s.model_dump()
+    data["parts"] = [{**p, "color": colors.ANY} for p in data["parts"]]
+    for key in ("steps", "placed"):
+        data[key] = [{**st, "pieces": [{**pc, "color": colors.ANY} for pc in st["pieces"]]} for st in data[key]]
+    data["booklet"] = [{**st, "parts": [{**p, "color": colors.ANY} for p in st["parts"]]} for st in data["booklet"]]
+    return SetDef.model_validate(data)
+
+
 def flat_cloth(s: SetDef, library: Library | None) -> tuple[SetDef, dict[str, str]]:
     """``s`` with each cloth part (a cape, a skirt, a sail: ``Library.flat_cloth``) as its flat sheet, and each
     cloth part's id in ``s`` -> the id it is built as (itself when it is flat already).

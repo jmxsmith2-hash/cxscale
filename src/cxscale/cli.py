@@ -20,6 +20,7 @@
     cxscale where PART               the sets that use a part, and in which colours
     cxscale recolor SET OLD NEW      print one of a set's colours in another (--part ID: of one part)
     cxscale plain SET PART           print a part plain, its printed pattern left off (--off: with it again)
+    cxscale any-colour SET           print a set in any colour: plates packed by size, to use up old spools (--off)
     cxscale swap SET OLD NEW         replace a part by another (one LDraw doesn't have, by one it does)
     cxscale copy SET NEW_ID          a copy of a set, to change without touching the first
     cxscale filament red 1000        the filament you have (+1000 adds a spool); the tracker says what to buy
@@ -76,6 +77,7 @@ from cxscale.commands.printing import (
     cmd_share,
 )
 from cxscale.commands.sets import (
+    cmd_any_colour,
     cmd_clearance,
     cmd_combine,
     cmd_copy,
@@ -112,6 +114,17 @@ def _scale(text: str) -> float:
         return check_scale(float(text.rstrip("xX")))
     except ValueError as e:
         raise argparse.ArgumentTypeError(str(e)) from None
+
+
+def _cm(text: str) -> float:
+    """A size in cm, like 30 or 30cm (a fit's --height)."""
+    try:
+        v = float(text.lower().removesuffix("cm").strip())
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number of cm") from None
+    if not v > 0:
+        raise argparse.ArgumentTypeError("the size must be more than 0 cm")
+    return v
 
 
 def _gap(text: str) -> float:
@@ -620,7 +633,7 @@ def cmd_stop(args: argparse.Namespace) -> int:
 # The commands as ``cxscale -h`` lists them: by what they are for, in the order you'd reach for them
 COMMAND_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Add a set", ("example", "fetch", "import", "official", "copy", "combine")),
-    ("Your sets", ("sets", "parts", "where", "rename", "clearance", "swap", "recolor", "undo", "plain", "place", "steps",
+    ("Your sets", ("sets", "parts", "where", "rename", "clearance", "swap", "recolor", "undo", "plain", "any-colour", "place", "steps",
                    "delete", "undelete")),
     ("Build and print", ("build", "scales", "fit", "builds", "progress", "share", "export", "clean")),
     ("Your printer", ("printer", "fit-test", "coupon", "display", "filament", "emblem", "phone")),
@@ -671,7 +684,8 @@ ALIASES = {"check": "doctor", "status": "doctor", "install": "setup", "init": "s
            "quit": "stop", "kill": "stop", "save": "backup", "track": "progress", "printers": "printer",
            "colours": "recolor", "recolour": "recolor", "figure": "minifigure", "minifig": "minifigure",
            "tutorial": "tour", "learn": "tour", "guide": "tour", "lesson": "tour", "lessons": "tour", "intro": "tour",
-           "walkthrough": "tour"}
+           "walkthrough": "tour", "any-color": "any-colour", "anycolour": "any-colour", "anycolor": "any-colour",
+           "random-colour": "any-colour", "random-colours": "any-colour", "mixed": "any-colour"}
 
 
 def parser() -> argparse.ArgumentParser:
@@ -710,6 +724,9 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--step-files", action=argparse.BooleanOptionalAction, default=None,
                     help="plates by step with a 3MF for each step, as many plates as the step needs "
                          "(plates/steps/step-001.3mf ...); turns --by-step on (default: the saved setting, off)")
+    sp.add_argument("--any-colour", action=argparse.BooleanOptionalAction, default=None,
+                    help="every piece in one filament, whatever is loaded: plates packed by size alone, prints left "
+                         "off, to use up old spools (default: the set's choice, cxscale any-colour SET)")
     sp.add_argument("--no-instructions", action="store_true", help="skip the building instructions (a picture per step of a model file's steps, and a page showing them)")
     sp = add("steps", cmd_steps, "a set's building steps from its printed instructions (LEGO's PDFs, or a step list)")
     sp.add_argument("set")
@@ -765,9 +782,14 @@ def parser() -> argparse.ArgumentParser:
     sp = add("restore", cmd_restore, "put a backup back (this computer's LDraw and Blender stay as they are)")
     sp.add_argument("file")
     sp.add_argument("--dry-run", action="store_true", help="only say what it would put back")
-    sp = add("fit", cmd_fit, "before building: the parts too big for the bed at a scale, and the model's size")
+    sp = add("fit", cmd_fit, "before building: the parts too big for the bed at a scale, and the model's size; "
+             "or the scale for a size you want, like --height 30")
     sp.add_argument("set")
-    sp.add_argument("--scale", type=_scale, default=2.0)
+    size = sp.add_mutually_exclusive_group()
+    size.add_argument("--scale", type=_scale, default=None, help="the scale to look at (default 2)")
+    for axis, word in (("width", "wide"), ("depth", "deep"), ("height", "tall")):
+        size.add_argument(f"--{axis}", type=_cm, default=None, metavar="CM",
+                          help=f"the scales that make the model about this many cm {word}")
     sp = add("filament", cmd_filament, "the filament you have, by colour, so the tracker says what to buy")
     sp.add_argument("color", nargs="?", default=None, help="a colour, like red or light-bluish-grey")
     sp.add_argument("grams", nargs="?", default=None, help="what you have, like 1000; +1000 adds a spool, -250 takes some off, 0 stops counting it")
@@ -780,6 +802,10 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("set")
     sp.add_argument("part")
     sp.add_argument("--off", action="store_true", help="print it with its pattern again")
+    sp = add("any-colour", cmd_any_colour, "print a set in any colour: every piece on one filament, plates packed by "
+             "size alone, to use up old spools")
+    sp.add_argument("set")
+    sp.add_argument("--off", action="store_true", help="print it in its own colours again")
     sp = add("swap", cmd_swap, "replace a part of a set by another, in every colour")
     sp.add_argument("set")
     sp.add_argument("old")

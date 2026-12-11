@@ -156,6 +156,7 @@ function render() {
       ...row("Space on plates", `${gapMm} mm`),
       ...row("Fit prints to the AMS", S.setup.merge_prints !== false ? "On" : "Off"),
       ...row("Quality", S.setup.draft ? "Draft" : "Full"),
+      ...row("Colours", s.any_colour ? "Any colour, one filament" : "The set's own"),
       ...row("Cloth", (S.setup.cloth_min_mm ?? 0.8) > 0 ? `${S.setup.cloth_min_mm ?? 0.8} mm or more` : "As drawn"),
       ...(s.steps ? row("Plates", { colour: "By colour", step: `In step order, ${s.steps} steps`, files: `A file per step, ${nFiles} files` }[stepMode()]) : []),
       ...row("Printer", [pr.name, pr.bambu_model_used && "Bambu Lab " + pr.bambu_model_used].filter(Boolean).join(", ") || "Unnamed"),
@@ -303,6 +304,21 @@ function render() {
     try { S.setup.draft = (await api("/api/settings/draft", "PUT", { on: draftSw.checked })).draft; }
     catch (e) { toast(e.message); draftSw.checked = !draftSw.checked; }
     drawDraft();
+  };
+
+  // any colour: every piece on one filament, plates packed by size alone (to use up old spools). Kept with the set.
+  const anySw = el("input", { type: "checkbox", id: "any-colour", role: "switch", checked: !!s.any_colour });
+  const anyNote = el("span", { className: "gap-note", "aria-live": "polite" });
+  function drawAny() {
+    anyNote.textContent = anySw.checked
+      ? "Every piece goes on one filament, any colour you have, so the plates are packed by size alone: fewer plates and no spool swaps. The building steps still show each piece's own colour."
+      : "Each piece in the set's own colour, one colour to a plate.";
+    drawSummary();
+  }
+  anySw.onchange = async () => {
+    try { s.any_colour = (await api(`/api/sets/${encodeURIComponent(s.id)}/any-colour`, "PUT", { on: anySw.checked })).any_colour; }
+    catch (e) { toast(e.message); anySw.checked = !anySw.checked; }
+    drawAny();
   };
 
   // ---- building order: how a set with steps lays out its plates. One choice sets both settings, so they can't
@@ -483,6 +499,9 @@ function render() {
       el("span", { className: "switch-row" }, el("label", { className: "switch", htmlFor: "draft" }, draftSw, el("span", { className: "track", "aria-hidden": "true" }), "Draft quality"), helpTip("draft")),
       draftNote),
     el("div", { className: "gap-row" },
+      el("span", { className: "switch-row" }, el("label", { className: "switch", htmlFor: "any-colour" }, anySw, el("span", { className: "track", "aria-hidden": "true" }), "Any colour"), helpTip("anycolour")),
+      anyNote),
+    el("div", { className: "gap-row" },
       el("div", { className: "field" }, el("span", { className: "switch-row" }, el("label", { htmlFor: "cloth-mm", textContent: "Cape and cloth thickness, mm" }), helpTip("cloth")), clothNum),
       clothNote));
 
@@ -601,6 +620,7 @@ function render() {
   drawOrder();
   drawCloth();
   drawDraft();
+  drawAny();
 }
 
 // "On this page": a row of the set page's cards, each a button that goes to it; the one being read is marked. A card

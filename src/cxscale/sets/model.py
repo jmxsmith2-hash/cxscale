@@ -118,6 +118,10 @@ class SetDef(BaseModel):
     # parts printed plain, in their own colour: their printed pattern is left off (it can cost hours of filament
     # changes: ``BuiltPart.print_hours``)
     plain: list[str] = []
+    # plates in any colour: every piece printed in whatever filament is loaded, packed by size alone onto as few
+    # plates as they fill (a build to use up old spools); prints left off. The 3D model and instructions keep the
+    # set's own colours. (``run.build_set``)
+    any_colour: bool = False
 
     @field_validator("id")
     @classmethod

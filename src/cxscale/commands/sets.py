@@ -193,6 +193,19 @@ def cmd_plain(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_any_colour(args: argparse.Namespace) -> int:
+    """A set printed in any colour (every piece on one filament, plates packed by size alone: a build to use up old
+    spools), or in its own colours again (--off). The next build makes its plates so."""
+    s = _edit(store.set_any_colour, args.set, not args.off)
+    if s is None:
+        return 2
+    _out(args, {"set": s.id, "any_colour": s.any_colour},
+         f"{s.id}: " + ("printed in its own colours again" if args.off else
+                        "printed in any colour, its plates packed by size alone and its prints left off; the "
+                        "instructions keep its colours") + " at the next build")
+    return 0
+
+
 def cmd_swap(args: argparse.Namespace) -> int:
     """A part of a set replaced by another, in every colour (one LDraw doesn't have, by one it does)."""
     got = _edit(store.swap_part, args.set, args.old, args.new)

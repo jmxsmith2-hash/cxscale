@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 UNKNOWN = "unknown"
+# a build printed in any colour (``SetDef.any_colour``): every piece is this one filament, whatever is loaded. Not
+# in ``HEX`` (no part is this colour, and it is no colour to pick): it is drawn as ``unknown`` is.
+ANY = "any-colour"
 
 # name -> hex: Rebrickable's colour for each (checked against its colors.csv, 2026-11-28). LDraw's LDConfig.ldr
 # gives the same colours slightly different values. These colour the window's pictures and a 3MF's filament slots;
@@ -209,6 +212,8 @@ def normalise(color: str | int | None) -> str:
         except ValueError:
             return UNKNOWN
     s = slug(text).replace("gray", "grey")
+    if s == ANY:
+        return ANY
     for long, short in (("transparent-", "trans-"), ("tr-", "trans-")):
         if s.startswith(long):
             s = short + s[len(long):]

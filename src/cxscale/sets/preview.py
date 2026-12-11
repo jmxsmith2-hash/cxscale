@@ -6,7 +6,8 @@ of the rounded part), any way up. LDraw's boxes are kept in the cache, so a set 
 
 A part fits when it fits the bed straight (any way round), or across at an angle under the bed's height, as the
 build places it; else the build cuts it into pieces that fit (``split_big``), or gives it a file of its own.
-The model's size is that of every piece where the model file puts it (a set from a model file only).
+The model's size is that of every piece where the model file puts it (a set from a model file only). As it grows
+with the scale, ``scale_for`` turns a size you want (a helmet as big as a real one) into the scales nearest it.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from pydantic import BaseModel
 
 from cxscale.core import settings as settings_mod
 from cxscale.core.paths import cache_dir
-from cxscale.core.scale import label, mm_per_ldu
+from cxscale.core.scale import SCALES, label, mm_per_ldu
 from cxscale.core.settings import Settings
 from cxscale.outputs import estimate, packing
 from cxscale.sets.model import SetDef
@@ -44,6 +45,50 @@ class FitPreview(BaseModel):
     unknown: list[str] = []     # parts with no size (not in LDraw, never built)
     model_mm: list[float] | None = None     # width, depth, height of the finished model
     from_build: str = ""        # the build the sizes came from, when one did
+
+
+AXES = {"width": 0, "depth": 1, "height": 2}       # model_mm's order: wide, deep, tall
+
+
+class ScaleOption(BaseModel):
+    scale: float
+    label: str
+    model_mm: list[float]                   # width, depth, height at this scale
+    off_by: float                           # how far the size you want is off, as a fraction (+: bigger than wanted)
+
+
+class ScaleFor(BaseModel):
+    axis: str                               # width, depth or height
+    want_mm: float
+    exact: float                            # the scale that makes it just that size (not always one CXscale builds)
+    options: list[ScaleOption]              # the scales CXscale builds nearest it, the closest first
+    note: str = ""                          # the size wanted is past the smallest or biggest scale
+
+
+def scale_for(model_mm_1x: list[float], axis: str, want_mm: float) -> ScaleFor:
+    """The scales nearest to making the model ``want_mm`` along ``axis``, from its size at 1x: the one just under and
+    the one just over (one alone when a scale is spot on, or the size is past the ends), the closer first."""
+    if axis not in AXES:
+        raise ValueError(f"the size is a width, depth or height, not {axis!r}")
+    if not want_mm > 0:
+        raise ValueError("the size you want must be more than 0")
+    along = model_mm_1x[AXES[axis]]
+    if not along > 0:
+        raise ValueError(f"the model has no {axis} to scale (it is flat that way)")
+    exact = want_mm / along
+    near = [sc for sc in SCALES if abs(sc - exact) < 1e-9]
+    under = [sc for sc in SCALES if sc < exact]
+    over = [sc for sc in SCALES if sc > exact]
+    picks = near or [*under[-1:], *over[:1]]
+    note = ""
+    if not under and not near:
+        note = f"smaller than CXscale builds: {label(SCALES[0])} is the smallest scale"
+    elif not over and not near:
+        note = f"bigger than CXscale builds: {label(SCALES[-1])} is the biggest scale"
+    options = [ScaleOption(scale=sc, label=label(sc), model_mm=[round(v * sc, 1) for v in model_mm_1x],
+                           off_by=round(sc / exact - 1, 4)) for sc in picks]
+    options.sort(key=lambda o: (abs(o.off_by), o.scale))
+    return ScaleFor(axis=axis, want_mm=want_mm, exact=round(exact, 3), options=options, note=note)
 
 
 def _boxes(library, pids: list[str]) -> dict[str, tuple[list[float], list[float]]]:
