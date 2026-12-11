@@ -526,3 +526,13 @@ go, so a pause there takes effect after them. The window's server keeps its queu
 
 Each version has a section in `CHANGELOG.md`, newest first (`## 0.1.0 · 2026-11-01`). Set the
 version in `pyproject.toml` and `src/cxscale/__init__.py`, write its section, merge, then tag `v0.1.0`.
+
+## The Windows installer
+
+`build-installer.bat` (or `python packaging/windows/build_installer.py`) makes `build/windows/CXscale-Setup-VERSION.exe`:
+Python's embeddable package from python.org, CXscale's wheel and its packages as 64-bit Windows wheels at the
+versions in `packaging/windows/constraints.txt`, and `packaging/windows/cxscale.nsi` compiled with NSIS (from the
+PATH, or NSIS's zip, downloaded and checked). The packages are fetched for Windows whatever the build runs on, so
+`--stage-only` (just the folder) and, with `makensis` installed, the whole installer can be made on Linux too.
+When the tests pass on newer package versions, update `constraints.txt` to match.
+

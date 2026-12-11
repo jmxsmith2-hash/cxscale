@@ -1,0 +1,41 @@
+# The versions CXscale's tests last passed with (the test venv's runtime packages), so the Windows installer holds
+# what was tested. After the tests pass on newer versions, update the numbers here from `pip freeze`. Packages only
+# Windows needs (colorama, say) aren't listed and come at their newest.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+embreex==4.4.0.post1
+fastapi==0.167.0
+flatbuffers==25.12.19
+h11==0.16.0
+idna==3.22
+lxml==6.2.1
+manifold3d==4.0.0
+mapbox-earcut==2.1.0
+networkx==3.7
+numpy==2.5.5
+onnxruntime==1.32.0
+opentelemetry-api==1.46.1
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.0
+psutil==7.2.2
+pydantic==2.14.4
+pydantic-core==2.50.5
+pymupdf==2.2
+pymupdf-layout==2.2
+pymupdf4llm==2.2
+pyyaml==6.0.4
+rtree==1.4.1
+scipy==1.18.1
+shapely==2.2.0
+starlette==1.10.0
+svg-path==7.1
+tabulate==0.10.0
+threadpoolctl==3.8.0
+trimesh==5.2.4
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.56.0
+xxhash==4.1.0

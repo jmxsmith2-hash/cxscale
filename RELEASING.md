@@ -70,6 +70,9 @@ branches or tags.
 
 5. Make the GitHub release from the tag: `python scripts/release_notes.py 1.1.0 > NOTES.md`, then
    `gh release create v1.1.0 --title "CXscale 1.1.0" --notes-file NOTES.md`.
+6. Make the Windows installer on a Windows PC: double-click `build-installer.bat` (it needs the `.venv` from
+   `setup.bat`, and the internet). Try it once (install, open CXscale, add the example), then attach it:
+   `gh release upload v1.1.0 build/windows/CXscale-Setup-1.1.0.exe`. The README's Quick start links to it.
 
 Versions follow [semantic versioning](https://semver.org): a fix is 1.0.1, something new is 1.1.0, and a change
 that breaks saved sets, settings or commands is 2.0.0.

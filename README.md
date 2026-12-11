@@ -74,6 +74,21 @@ filament.</sub></p>
 
 ## 🚀 Quick start
 
+### On Windows: the installer
+
+Download **CXscale-Setup-*version*.exe** from the
+[latest release](https://github.com/jmxsmith2-hash/cxscale/releases/latest) and run it. It brings its own Python,
+so there is nothing else to install first. It installs for you alone, with no administrator rights, and adds
+CXscale to the Start menu and the desktop. The first time CXscale opens, its **Get started** page downloads the
+LDraw parts library and Blender for you.
+
+> [!NOTE]
+> The installer isn't code-signed, so the first time you run it Windows may say **Windows protected your PC**.
+> Press **More info**, then **Run anyway**. To remove CXscale, use **Settings → Apps**. Your sets and builds are
+> kept in `%USERPROFILE%\.cxscale`, so a new version or an uninstall leaves them as they are.
+
+The rest of this section runs CXscale from its source instead, on Windows, macOS or Linux.
+
 ### What you need
 
 | | |

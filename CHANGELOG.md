@@ -4,6 +4,11 @@
 
 ### New
 
+- **A Windows installer.** `CXscale-Setup-VERSION.exe` brings its own Python, so nothing has to be installed
+  first. It installs for one user with no administrator rights, adds CXscale to the Start menu and the desktop, and
+  can be removed from Settings → Apps; sets and builds stay in `%USERPROFILE%\.cxscale`. It holds the package
+  versions the tests passed with (`packaging/windows/constraints.txt`). Double-click `build-installer.bat` on a
+  Windows PC to make it. It isn't code-signed, so Windows asks once before running it.
 - **Any colour.** A set can be printed on one filament, whatever colour you have, to use up old spools: every
   piece is packed by size alone, so there are fewer plates, all in one file (`any_colour.3mf`), and no spool swaps.
   A switch in the **Plates** card, or `cxscale any-colour SET` (`--off` to go back); it is kept with the set, and
