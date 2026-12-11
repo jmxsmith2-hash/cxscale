@@ -1,14 +1,20 @@
 # Development
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,typing]"
 ruff check src tests
-mypy src
-pytest -q              # no Blender or LDraw needed
-pytest -q -n auto      # the same on every core (about twice as fast on four)
-pytest -m real         # the real LDraw library and Blender (slow: about an hour)
-pytest -m "real and smoke"   # one case of the main real checks (a few minutes)
+mypy src               # about 20 seconds the first time, a second after
+pytest -q -n auto --dist worksteal   # every core: about a minute on four (no Blender or LDraw needed)
+pytest -q              # the same on one core
+pytest -m real -n auto --dist worksteal   # the real LDraw library and Blender (about a quarter of an hour on four cores; an hour on one)
+pytest -m "real and smoke" -n auto   # one case of the main real checks (a minute or two)
 ```
+
+The `typing` extra holds numpy below 2.5 for mypy: numpy 2.5's types make mypy take minutes over each index
+inside an index (`a[b[:, 0]]`), over half an hour for `src`, where with 2.4's it takes 20 seconds and finds the
+same. The tests run on the newest numpy all the same (CI). The slowest test files start first (`SLOW_FIRST` in
+`tests/conftest.py`), so with `-n auto` the quick ones fill in round them; `--dist worksteal` lets a worker that
+runs out take over another's queue. A new test file that takes more than a few seconds belongs in that list.
 
 The tests never touch your real `~/.cxscale`: each gets an empty folder (`tests/conftest.py`). The
 pipeline tests use a tiny LDraw library and a stand-in for Blender (`tests/helpers.py`). A `real` test finds
@@ -36,8 +42,9 @@ For a change meant to keep the outputs the same, build a few sets in two empty f
 with the change and one without (`PYTHONPATH=<a checkout without it>/src`); `compare` must say "0 differ". Copying
 `cache/v17/solids` into both first skips Blender, for a change to the clearance step or the files.
 
-CI (`.github/workflows/ci.yml`) runs the first three lines on Linux with Python 3.11 to 3.13 and on Windows
-with 3.12, on every push and pull request and weekly (a library's new release is tried within the week). Its
+CI (`.github/workflows/ci.yml`) runs ruff and mypy once, and the tests on Linux with Python 3.11 to 3.13 and on
+Windows with 3.12, on every push and pull request and monthly (a library's new release is tried within the
+month). There is no macOS job: GitHub counts a Mac's minutes ten times over against the account's allowance. It installs with uv, from a cache kept between runs. Its
 `oldest` job runs the tests with the oldest versions `pyproject.toml` allows, so a floor that stops holding shows
 there; the same on your own computer:
 
@@ -48,7 +55,7 @@ uv venv -p 3.11 .venv-oldest && VIRTUAL_ENV=.venv-oldest uv pip install --resolu
 
 The geometry libraries are held below their next major version (trimesh 6, manifold3d 5): manifold3d 4 renamed
 what CXscale used, and `library/geometry.py` (`compose`, `nonzero_section`, `solid_of`) is where both versions
-are met. `.github/workflows/real.yml` runs `pytest -m real` weekly and from the Actions tab (**Run
+are met. `.github/workflows/real.yml` runs `pytest -m real` monthly and from the Actions tab (**Run
 workflow**), and the smoke set on a pull request that touches how parts are built, with Ubuntu's `ldraw-parts` (the official library) and `blender` (4.0) packages; the same two
 packages are enough to run it on any Ubuntu machine (`LDRAW_DIR=/usr/share/ldraw BLENDER=/usr/bin/blender`).
 Studio's own parts aren't in the official library, so a test built on one would fail there.

@@ -7,6 +7,14 @@ _Usage = namedtuple("_Usage", "total used free")
 
 SMOKE_SCALE = 4.0       # the scale a smoke case is built at, where the test has scales
 
+# The test files that take longest, the longest first (the real ones for ``-m real``, where a set's minifigure
+# takes minutes): they start first, so with ``-n auto`` the quick tests fill in round them and no worker is left
+# with a slow one at the end (the whole run then takes about as long as the slowest file, not that plus everything
+# queued behind it).
+SLOW_FIRST = ("test_real", "test_real_fits", "test_window_pages", "test_split", "test_fit_test", "test_prebuild",
+              "test_cutpool", "test_smooth", "test_pins", "test_winding", "test_fast_rebuild", "test_paint_speed",
+              "test_outputs", "test_joints", "test_emblem", "test_knob", "test_fine_voxel", "test_press_fit")
+
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(items):
@@ -23,6 +31,8 @@ def pytest_collection_modifyitems(items):
     for item in marked:
         if id(item) not in chosen:
             item.own_markers = [m for m in item.own_markers if m.name != "smoke"]
+    rank = {name: k for k, name in enumerate(SLOW_FIRST)}
+    items.sort(key=lambda i: rank.get(i.path.stem, len(SLOW_FIRST)))     # (a stable sort: same order otherwise)
 
 
 @pytest.fixture(autouse=True)

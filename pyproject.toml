@@ -61,6 +61,9 @@ dev = [
     "ruff>=0.4",
     "mypy>=1.10",
 ]
+# For mypy: numpy 2.5's types make it check an index inside an index (``a[b[:, 0]]``) for minutes a line, and the
+# whole of src for over half an hour; with numpy 2.4's it takes 20 seconds. pip install -e ".[dev,typing]"
+typing = ["numpy<2.5"]
 
 [project.scripts]
 cxscale = "cxscale.cli:main"

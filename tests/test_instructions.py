@@ -76,7 +76,8 @@ def test_a_build_writes_a_picture_and_a_page_per_step_with_the_plate_numbers(tmp
     assert r.instructions == "instructions/index.html"
     pngs = sorted((out / "instructions").glob("step-*.png"))
     assert [p.name for p in pngs] == ["step-001.png", "step-002.png", "step-003.png"]
-    assert Image.open(pngs[0]).size == (800, 600)
+    with Image.open(pngs[0]) as first:
+        assert first.size == (800, 600)
     page = (out / r.instructions).read_text(encoding="utf-8")
     assert page.count("<section") == 3 and "Step 3 of 3" in page and 'src="http' not in page
     by = {(b.id, b.color): b.plate_numbers for b in r.parts}

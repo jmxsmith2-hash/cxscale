@@ -1,13 +1,13 @@
 name: Real parts
 
 # The `real` tests build real LDraw parts through Blender and measure the fits. They need the LDraw
-# library and Blender, so they run weekly and on demand (all of them, about 1 h), and on pull requests that
+# library and Blender, so they run monthly and on demand (all of them, about a quarter of an hour, four at a time), and on pull requests that
 # touch how parts are built (the smoke set: one case of the main checks, a few minutes), rather than on every push. Ubuntu packages both (ldraw-parts, blender 4.0); the remesh script works with
 # 4.0 as well as 4.2 and later.
 
 on:
   schedule:
-    - cron: "17 4 * * 1"
+    - cron: "17 4 2 * *"       # monthly (the 2nd): the runs count against the account's Actions minutes
   workflow_dispatch:
   pull_request:
     paths:
@@ -34,10 +34,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - name: LDraw library and Blender
         run: sudo apt-get update && sudo apt-get install -y ldraw-parts blender
-      - run: python -m pip install -e ".[dev]"
+      - run: uv pip install --system -e ".[dev]"
       - run: python -m cxscale doctor
+      # four at a time (a test takes under 1 GB, the runner has 16): the whole set in about a quarter of the hour
       - name: Real tests
-        run: python -m pytest -m "${{ github.event_name == 'pull_request' && 'real and smoke' || 'real' }}" -q -rs
+        run: python -m pytest -m "${{ github.event_name == 'pull_request' && 'real and smoke' || 'real' }}" -q -rs -n auto --dist worksteal --durations=10

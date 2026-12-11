@@ -6,14 +6,34 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # weekly, with whatever the libraries have released since: manifold3d 4 broke the fit test between two pushes
-    - cron: "41 5 * * 2"
+    # monthly (on the 1st), with whatever the libraries have released since: manifold3d 4 broke the fit test
+    # between two pushes. Monthly, not weekly: the runs are counted against the account's Actions minutes
+    - cron: "41 5 1 * *"
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Installs go through uv (seconds, where pip took up to a minute on Windows), from a cache kept between runs.
 jobs:
+  lint:
+    # ruff and mypy once: what they find is the same on every system. mypy with numpy 2.4's types (the "typing"
+    # extra): with 2.5's it takes over half an hour, with 2.4's under a minute (pyproject.toml)
+    name: ruff and mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - run: uv pip install --system -e ".[dev,typing]"
+      - run: ruff check src tests
+      - run: python -m mypy src
+
   tests:
     name: tests / ${{ matrix.os }} / py${{ matrix.python }}
     runs-on: ${{ matrix.os }}
@@ -23,22 +43,22 @@ jobs:
         os: [ubuntu-latest]
         python: ["3.11", "3.12", "3.13"]
         include:
-          # CXscale is a Windows app: folder locks, process stops and install paths only show up here
+          # CXscale is a Windows app: folder locks, process stops and install paths only show up here. (No macOS
+          # job: its minutes count ten times over)
           - os: windows-latest
-            python: "3.12"
-          # ... and it sets itself up on a Mac too (setup.sh)
-          - os: macos-latest
             python: "3.12"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-          cache: pip
-      - run: python -m pip install -e ".[dev]"
-      - run: ruff check src tests
-      - run: python -m mypy src
-      - run: python -m pytest -q -n auto
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - run: uv pip install --system -e ".[dev]"
+      # every core, the slowest files first (tests/conftest.py), and an idle worker takes over another's queue
+      - run: python -m pytest -q -n auto --dist worksteal --durations=10
 
   oldest:
     # the oldest versions pyproject.toml allows (uv's lowest-direct): a floor that no longer holds fails here, not
@@ -51,9 +71,12 @@ jobs:
         with:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - run: uv venv --python 3.11 && uv pip install --resolution lowest-direct -e ".[dev]"
       - run: uv pip list
-      - run: .venv/bin/python -m pytest -q -n auto
+      - run: .venv/bin/python -m pytest -q -n auto --dist worksteal
 
   window:
     # the window's pages in Chromium (tests/window/pages.js): no script errors, and what only a browser shows working
@@ -64,23 +87,22 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: python -m pip install -e ".[dev]"
+      - run: uv pip install --system -e ".[dev]"
       - run: npm install --no-save playwright@1.49.1 axe-core@4.14.1
       - run: npx playwright install --with-deps chromium
       - run: python -m pytest -q tests/test_window_pages.py -rs
 
   setup-script:
-    # setup.sh on macOS and Linux: a .venv, the install, the launcher (an app on a Mac, a menu entry on Linux), doctor
-    name: setup.sh / ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    # setup.sh on Linux: a .venv, the install, the menu entry, doctor
+    name: setup.sh / ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -88,10 +110,7 @@ jobs:
           python-version: "3.12"
       - run: ./setup.sh
       - run: test -x .venv/bin/cxscale && .venv/bin/cxscale scales
-      - if: runner.os == 'macOS'
-        run: test -x ~/Applications/CXscale.app/Contents/MacOS/CXscale && test -f ~/Applications/CXscale.app/Contents/Resources/CXscale.png
-      - if: runner.os == 'Linux'
-        run: test -f ~/.local/share/applications/cxscale.desktop && test -f ~/.local/share/icons/cxscale.png
+      - run: test -f ~/.local/share/applications/cxscale.desktop && test -f ~/.local/share/icons/cxscale.png
 
   setup-windows:
     # setup.bat on Windows: a .venv, the install, the desktop shortcut, doctor (no one to answer, so it asks nothing)
