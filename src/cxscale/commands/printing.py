@@ -152,7 +152,11 @@ def cmd_fit(args: argparse.Namespace) -> int:
         return 2
     want = next(((axis, cm) for axis in preview.AXES if (cm := getattr(args, axis, None)) is not None), None)
     sized = None
-    if want is not None and settings_mod.ldraw_dir() is not None:
+    if want is not None and settings_mod.ldraw_dir() is None:
+        print("a size needs the LDraw library, which has each part's shape: cxscale setup downloads it",
+              file=sys.stderr)
+        return 2
+    if want is not None:
         axis, cm = want
         at_1x = preview.preview(s, 1).model_mm
         if at_1x is None:

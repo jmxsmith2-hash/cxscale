@@ -123,6 +123,17 @@
 
 ### Fixed
 
+- **Restoring a backup stays inside CXscale's folder on Windows.** A backup holding a file name with a backslash or
+  a drive letter (none of CXscale's own do) could have put that file elsewhere on the computer; such a name is now
+  left out, and every path is checked once more before anything is written.
+- **A backup doesn't choose the programs this computer runs.** The Bambu Studio path is kept from this computer, as
+  the LDraw and Blender ones already were, and so is the emblem when the backup's is somewhere on another computer.
+- **The Windows installer:** the embedded Python's download is checked (against `PYTHON_SHA256`, or else the
+  checksum of the first download), an open CXscale is closed before an upgrade or an uninstall replaces its files,
+  and pymupdf's layout and LLM add-ons (with their ONNX runtime, about 80 MB), which CXscale never uses, are left out.
+- `cxscale fit SET --height` without the LDraw library says it needs it, rather than showing 2x.
+- Blender's messages are read as UTF-8 on Windows, so a name with letters outside the code page can't stop a remesh.
+- `setup.bat` offers the Blender CXscale is tested with (4.2, downloaded into its folder) before the newest from winget.
 - Opening another page, or another set from the list, starts at its top instead of where the last page was
   scrolled to (adding the example from Get started opened its page half way down).
 - A notice no longer covers the tour's offer at the foot of the window: it sits above it. On a phone a notice uses

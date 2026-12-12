@@ -63,3 +63,41 @@ def test_the_installer_compiles(build, tmp_path):
     build.stage_files(stage)
     out = build.compile_installer(stage, tmp_path / "CXscale-Setup-test.exe", "1.2.3", Path(shutil.which("makensis")))
     assert out.exists() and out.read_bytes()[:2] == b"MZ"          # a Windows program
+
+
+def test_the_embedded_python_download_is_checked(build, tmp_path, monkeypatch):
+    zipped = tmp_path / "python-3.13.9-embed-amd64.zip"
+    zipped.write_bytes(b"first")
+    monkeypatch.setattr(build, "PYTHON_SHA256", {})
+    build.check_python(zipped, "3.13.9")                       # the first download: its checksum is kept
+    kept = tmp_path / "python-3.13.9-embed-amd64.zip.sha256"
+    assert kept.read_text().strip() == build.sha256(zipped)
+    build.check_python(zipped, "3.13.9")                       # the same zip again: fine
+    zipped.write_bytes(b"changed")
+    with pytest.raises(SystemExit, match="isn't the one expected"):
+        build.check_python(zipped, "3.13.9")
+    assert not zipped.exists()                                 # deleted, so the next build downloads it afresh
+    zipped.write_bytes(b"pinned")
+    monkeypatch.setattr(build, "PYTHON_SHA256", {"3.13.9": "0" * 64})
+    with pytest.raises(SystemExit, match="isn't the one expected"):
+        build.check_python(zipped, "3.13.9")
+
+
+def test_packages_cxscale_never_uses_are_left_out(build, tmp_path):
+    for name in (*build.UNUSED, "pymupdf", "numpy"):
+        (tmp_path / name).mkdir()
+        (tmp_path / f"{name}-1.0.dist-info").mkdir()
+    build.drop_unused(tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["numpy", "numpy-1.0.dist-info", "pymupdf",
+                                                          "pymupdf-1.0.dist-info"]
+    imports = re.compile(r"^\s*(?:import|from)\s+(" + "|".join(build.UNUSED) + r")\b", re.M)
+    used = [str(p) for p in (REPO / "src").rglob("*.py") if imports.search(p.read_text(encoding="utf-8"))]
+    assert not used, used
+
+
+def test_an_open_cxscale_is_closed_before_its_files_are_replaced_or_removed():
+    nsi = (HERE / "cxscale.nsi").read_text()
+    stop = "ExecWait '\"$INSTDIR\\python\\pythonw.exe\" -m cxscale stop'"
+    for section in ('Section "CXscale"', 'Section "Uninstall"'):
+        body = nsi.split(section, 1)[1].split("SectionEnd", 1)[0]
+        assert body.index(stop) < body.index('RMDir /r "$INSTDIR\\python"'), section

@@ -89,3 +89,14 @@ def test_the_window_asks_for_a_size_too(two):
     assert c.get("/api/sets/two/fit").status_code == 400                    # neither
     assert c.get("/api/sets/two/fit?scale=2&height=4").status_code == 400    # both
     assert c.get("/api/sets/two/fit?height=0").status_code == 400
+
+
+def test_cli_fit_by_size_without_ldraw_says_it_needs_it(capsys, monkeypatch):
+    from cxscale.core import settings as settings_mod
+
+    store.save(importers.from_text(TWO, "two", "", "two.ldr"))
+    monkeypatch.setattr(settings_mod, "ldraw_dir", lambda *a, **k: None)
+    with pytest.raises(SystemExit) as e:
+        cli.main(["fit", "two", "--height", "30"])
+    err = capsys.readouterr().err
+    assert e.value.code == 2 and "needs the LDraw library" in err      # not the fit at 2x, as if no size were asked

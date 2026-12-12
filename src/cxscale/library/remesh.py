@@ -51,8 +51,9 @@ atexit.register(stop_all)
 
 def _run(cmd: list[str], timeout: float) -> tuple[str, str]:
     """Run Blender, keeping its handle in ``_running`` while it lives. Returns its output and errors."""
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                          creationflags=NO_WINDOW) as proc:
+    # Blender writes UTF-8: read so, not in Windows' own code page (a name in a path could otherwise stop the remesh)
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                          errors="replace", creationflags=NO_WINDOW) as proc:
         with _lock:
             _running.add(proc)
         try:

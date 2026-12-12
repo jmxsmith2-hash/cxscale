@@ -95,6 +95,31 @@ def test_a_zip_that_isnt_a_backup_is_refused_and_nothing_strays_out_of_the_folde
     assert not (home() / "cache" / "v17" / "parts" / "x.stl").exists()
 
 
+def test_windows_folder_and_drive_names_in_a_backup_are_left_out():
+    # PurePosixPath sees one name in "progress/..\\..\\evil.bat", and Windows sees three folders up and a file: a
+    # backup from someone else must not write outside the CXscale folder, on any system
+    for bad in ("progress/..\\..\\evil.bat", "progress/C:\\Users\\x\\evil.bat", "minifigures/\\\\?\\C:\\evil",
+                "sets/fine.json:stream", "progress/C:evil", "sets\\..\\..\\evil.json"):
+        assert not backup._wanted(bad), bad
+    assert backup._wanted("progress/mine/2x-normal.json") and backup._wanted("sets/mine.json")
+
+
+def test_a_backup_cannot_choose_the_programs_this_computer_runs(yours):
+    st = settings_mod.load()
+    st.bambu_studio_path, st.emblem_svg = "/mine/bambu-studio", str(home() / "emblem.svg")
+    settings_mod.save(st)
+    buf = io.BytesIO()
+    theirs = {"bambu_studio_path": "\\\\host\\share\\evil.exe", "blender_path": "/evil/blender",
+              "ldraw_dir": "/evil/ldraw", "emblem_svg": "D:/their/logo.svg"}
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(backup.MANIFEST, "{}")
+        z.writestr("settings.json", json.dumps(theirs))
+    backup.restore(buf.getvalue())
+    now = settings_mod.load()
+    assert (now.bambu_studio_path, now.blender_path, now.ldraw_dir) == ("/mine/bambu-studio", "/old/blender", "/old/ldraw")
+    assert now.emblem_svg == str(home() / "emblem.svg")
+
+
 def test_cli_backup_and_restore(yours, tmp_path, capsys):
     out = tmp_path / "b.zip"
     with pytest.raises(SystemExit) as e:

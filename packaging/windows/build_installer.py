@@ -41,6 +41,15 @@ BUILD = REPO / "build" / "windows"
 
 PYTHON_VERSION = "3.13.9"           # the Python the installer brings (3.13: the version the tests run on)
 PYTHON_URL = "https://www.python.org/ftp/python/{v}/python-{v}-embed-amd64.zip"
+# The embeddable zip's SHA-256 for each version, as python.org lists it on the release's page. With one here, a
+# download that differs is refused. Without one, the first download's checksum is kept beside it in the cache and
+# every later build checks the cached zip against it (and prints it, to copy here).
+PYTHON_SHA256: dict[str, str] = {}
+
+# Packages pymupdf 2.x asks for that CXscale never uses (its layout and LLM add-ons, with their ONNX runtime): left
+# out of the installer, about 80 MB. pymupdf itself imports without them; tests/test_windows_installer.py checks
+# that CXscale doesn't import them.
+UNUSED = ("onnxruntime", "pymupdf4llm", "pymupdf_layout")
 
 NSIS_URL = "https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11.zip"
 NSIS_SHA256 = "c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1"
@@ -84,6 +93,21 @@ def download(url: str, dest: Path) -> Path:
     return dest
 
 
+def check_python(zipped: Path, version_: str) -> None:
+    """Stop unless the embeddable zip is the expected one: ``PYTHON_SHA256``'s, else the one first downloaded."""
+    got = sha256(zipped)
+    kept = zipped.with_name(zipped.name + ".sha256")
+    want = PYTHON_SHA256.get(version_) or (kept.read_text(encoding="utf-8").strip() if kept.exists() else "")
+    if want and got != want:
+        zipped.unlink()
+        raise SystemExit(f"{zipped.name} isn't the one expected (its SHA-256 is {got}, not {want}), so it was not "
+                         "used and was deleted: run the build again to download it afresh")
+    if not want:
+        kept.write_text(got + "\n", encoding="utf-8")
+    say(f"  {zipped.name} SHA-256 {got}" + ("" if PYTHON_SHA256.get(version_) else
+        " (check it against python.org's release page, then add it to PYTHON_SHA256)"))
+
+
 def pth_with_site(pth: str) -> str:
     """The embeddable Python's ``pythonXY._pth``, changed to find the packages beside it: ``Lib\\site-packages`` on
     its path and ``import site`` on (it is off as shipped). A ``._pth`` file is the whole path: PYTHONPATH and the
@@ -104,7 +128,7 @@ def python_into(stage: Path, version_: str, python_dir: Path | None) -> Path:
         shutil.copytree(python_dir, target)
     else:
         zipped = download(PYTHON_URL.format(v=version_), BUILD / "cache" / f"python-{version_}-embed-amd64.zip")
-        say(f"  python-{version_}-embed-amd64.zip SHA-256 {sha256(zipped)} (python.org lists it on the release page)")
+        check_python(zipped, version_)
         with zipfile.ZipFile(zipped) as z:
             z.extractall(target)
     pths = sorted(target.glob("python3*._pth"))
@@ -165,8 +189,18 @@ def packages_into(python: Path, tool: tuple[str, str]) -> None:
     # console-script stubs made for the build machine (and pip's own bin folder) are no use in the installer
     for leftover in ("bin", "Scripts"):
         shutil.rmtree(site / leftover, ignore_errors=True)
+    drop_unused(site)
     if not (site / "cxscale" / "__main__.py").exists():
         raise SystemExit("CXscale didn't land in site-packages")
+
+
+def drop_unused(site: Path) -> None:
+    """Take ``UNUSED``'s packages (and their dist-info) out of ``site``."""
+    for name in UNUSED:
+        for path in [site / name, *site.glob(f"{name}-*.dist-info")]:
+            if path.is_dir():
+                shutil.rmtree(path)
+                say(f"  left out {path.name} (CXscale doesn't use it)")
 
 
 def makensis() -> Path:

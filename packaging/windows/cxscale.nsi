@@ -54,6 +54,9 @@ VIAddVersionKey "LegalCopyright" "AGPL-3.0-or-later"
 Section "CXscale"
   SetShellVarContext current
   SetOutPath "$INSTDIR"
+  ; an older version that is open holds its files: close it first (cxscale stop), or they can't be replaced
+  IfFileExists "$INSTDIR\python\pythonw.exe" 0 +2
+    ExecWait '"$INSTDIR\python\pythonw.exe" -m cxscale stop'
   ; an older version's packages go first, so none is left behind to mix with the new ones
   RMDir /r "$INSTDIR\python"
   File /r "${STAGE}\*.*"
@@ -80,6 +83,9 @@ SectionEnd
 
 Section "Uninstall"
   SetShellVarContext current
+  ; CXscale open: close it first, or its files can't be removed
+  IfFileExists "$INSTDIR\python\pythonw.exe" 0 +2
+    ExecWait '"$INSTDIR\python\pythonw.exe" -m cxscale stop'
   Delete "$SMPROGRAMS\${APP}.lnk"
   Delete "$DESKTOP\${APP}.lnk"
   ; only what the installer put here (never the whole folder: someone may have chosen one with their own files in it)

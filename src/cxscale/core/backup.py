@@ -2,7 +2,7 @@
 spool prices), the printing tracker's progress, your emblem, your fit overrides, the mini figure maker's photos
 and models, and the pre-build's choice. Not the builds or the part caches: they are made again from these.
 
-Restoring puts each file back. The computer's own paths (the LDraw library, Blender) are kept as they are on the
+Restoring puts each file back. The computer's own paths (the LDraw library, Blender, Bambu Studio) are kept as they are on the
 computer restored to, and so is its Rebrickable key unless the backup carries one (``cxscale backup --with-key``).
 """
 
@@ -22,7 +22,9 @@ from cxscale.core.paths import home
 MANIFEST = "cxscale-backup.json"
 FILES = ("settings.json", "emblem.svg", "fit_overrides.json", "prebuild.json")      # single files in the folder
 FOLDERS = ("sets", "progress", "minifigures")                                       # ... and whole folders
-MACHINE = ("ldraw_dir", "blender_path")     # settings that belong to the computer, not to you
+# settings that belong to the computer, not to you: never taken from a backup (one made by someone else must not
+# choose a program this computer runs)
+MACHINE = ("ldraw_dir", "blender_path", "bambu_studio_path")
 MAX_BYTES = 500_000_000                     # a backup bigger than this when unpacked is not one of ours
 
 
@@ -43,7 +45,10 @@ class Restored(BaseModel):
 
 def _wanted(name: str) -> bool:
     p = PurePosixPath(name)
-    if p.is_absolute() or ".." in p.parts or not p.parts or name.endswith("/"):
+    # a backslash or a colon is a folder or a drive to Windows ("progress/..\\..\\x", "sets/C:\\x"): CXscale's own
+    # backups never hold one, so a name with either is refused before it can reach outside the CXscale folder
+    if p.is_absolute() or ".." in p.parts or not p.parts or name.endswith("/") or "\\" in name or ":" in name \
+            or "\x00" in name:
         return False
     return name in FILES or (len(p.parts) > 1 and p.parts[0] in FOLDERS)
 
@@ -135,6 +140,11 @@ def restore(data: bytes, dry_run: bool = False) -> Restored:
             else:
                 out.other.append(name)
             todo.append((parts, body))
+        inside = root.resolve()
+        for parts, _body in todo:              # (a second check, on what the computer makes of each path)
+            if not root.joinpath(*parts).resolve().is_relative_to(inside):
+                raise BackupError(f"that backup holds a file outside CXscale's folder ({'/'.join(parts)}): "
+                                  "nothing was put back")
         if not dry_run:
             for parts, body in todo:
                 path = root.joinpath(*parts)
@@ -186,4 +196,6 @@ def _merge_settings(body: bytes, current: Path) -> bytes:
         new["rebrickable_api_key"] = here.get("rebrickable_api_key", "")
     if str(new.get("emblem_svg", "")).replace("\\", "/").endswith("/emblem.svg"):
         new["emblem_svg"] = str(home() / "emblem.svg")
+    elif new.get("emblem_svg"):                 # an emblem elsewhere on the other computer: this one's choice stays
+        new["emblem_svg"] = here.get("emblem_svg", "")
     return json.dumps(new, indent=2).encode("utf-8")

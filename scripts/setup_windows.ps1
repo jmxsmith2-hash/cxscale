@@ -1,5 +1,5 @@
 # Set up CXscale on Windows (one .venv here): setup.bat runs this. It installs CXscale, puts a shortcut on the
-# desktop, then offers to download the LDraw parts library, to get Blender (with winget, or downloaded into CXscale's folder), and to open CXscale.
+# desktop, then offers to download the LDraw parts library, to get Blender (4.2 downloaded into CXscale's folder, or the newest with winget), and to open CXscale.
 # -Yes answers yes to all of that. With no one to answer (input redirected) it asks nothing.
 param([switch]$Yes)
 $ErrorActionPreference = "Stop"
@@ -97,12 +97,13 @@ if ($fetching) {
 if (Missing "blender") {
     Write-Host ""
     Write-Host "CXscale needs Blender 4.0 or later (free) to repair the parts' meshes. It is not installed, or not where CXscale looks."
-    if ((Get-Command winget -ErrorAction SilentlyContinue) -and (Ask "Install it now with winget (winget install BlenderFoundation.Blender)?")) {
+    # first the Blender CXscale is tested with (4.2, its checksum checked); winget would bring the newest, untested
+    if (Ask "Download Blender 4.2 into CXscale's folder now (about 380 MB from blender.org; nothing installed on the system)?") {
+        $ErrorActionPreference = "Continue"; & $lg setup --blender | Out-Null; $ErrorActionPreference = "Stop"
+    } elseif ((Get-Command winget -ErrorAction SilentlyContinue) -and (Ask "Install the newest Blender with winget instead (winget install BlenderFoundation.Blender)?")) {
         $ErrorActionPreference = "Continue"
         winget install --id BlenderFoundation.Blender -e --accept-source-agreements --accept-package-agreements
         $ErrorActionPreference = "Stop"
-    } elseif (Ask "Download Blender into CXscale's folder now (about 380 MB from blender.org; nothing installed on the system)?") {
-        $ErrorActionPreference = "Continue"; & $lg setup --blender | Out-Null; $ErrorActionPreference = "Stop"
     }
     if (Missing "blender") {
         Write-Host "  Get it from https://www.blender.org/download/ and install it, or run: winget install BlenderFoundation.Blender"
