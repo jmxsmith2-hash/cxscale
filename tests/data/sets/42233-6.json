@@ -1,0 +1,125 @@
+{
+  "id": "42233-6",
+  "name": "42233 Excavator",
+  "notes": "Parts identified from sibling sets' geometry; quantities are not known yet (1 each) and colours are not set. The bucket halves are not modelled. Parts the LDraw library lacks are listed under missing. See excavator/README.md for the evidence and the known gaps.",
+  "parts": [
+    {
+      "id": "32316",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "6632",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "60483",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "41677",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "18654",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "32348",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "4519",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "3705",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "32062",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "24316",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "87083",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "15462",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "3749",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "59443",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "42003",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "32123a",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "3713",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "32005",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "11272",
+      "qty": 1,
+      "color": "unknown"
+    },
+    {
+      "id": "6628",
+      "qty": 1,
+      "color": "unknown"
+    }
+  ],
+  "missing": [
+    {
+      "id": "yellow-frame",
+      "name": "Yellow open frame (x2)",
+      "note": "design 7944 (element 6579942), Beam 1 x 3 Thin, Modified with Trapezoid Frame; newelementary.com review of 42233. Not in LDraw; STL is in 7944/"
+    },
+    {
+      "id": "yellow-wedge",
+      "name": "Plain yellow wedge",
+      "note": "not identified: no design number found; LDraw has no plain wedge to match, only studded Wedge bricks/plates"
+    },
+    {
+      "id": "yellow-lever",
+      "name": "Small yellow lever/knob",
+      "note": "not identified: no design number found; reviews mention control knobs on the sides, LDraw has no matching lever (only 4695 pneumatic valve lever, rails/train levers)"
+    }
+  ],
+  "tolerance": "normal"
+}

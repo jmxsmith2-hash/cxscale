@@ -1,0 +1,58 @@
+name: A part or a fit
+description: A part came out the wrong shape, or printed parts are too tight or too loose.
+labels: [fit]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you file one: a **fit test** (Build card, Test prints) finds the clearance your printer likes. If every
+        joint is a little tight or loose, that is the fix. This form is for one kind of joint or one part that's off.
+  - type: input
+    id: part
+    attributes:
+      label: Part
+      description: Its LDraw number, from the plate list or the part's file name.
+      placeholder: 3001, 32524, 3626cps2 ...
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Scale and clearance
+      placeholder: 3x, Normal (0.2 mm)
+    validations:
+      required: true
+  - type: dropdown
+    id: joint
+    attributes:
+      label: What's wrong
+      options:
+        - Studs into tubes or a brick's underside
+        - A pin hole
+        - An axle hole
+        - Gear teeth
+        - A clip or a bar
+        - A ball and socket
+        - Mini figure joints (arms, hands, hips, neck)
+        - The shape is wrong (missing faces, holes, lumps)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What you see
+      description: Too tight or too loose, and by how much if you can tell. A photo helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer, nozzle and filament
+      placeholder: Bambu Lab P2S, 0.4 mm, Bambu PLA Basic
+  - type: textarea
+    id: part-json
+    attributes:
+      label: cxscale part
+      description: Run `cxscale part <number> --json` and paste what it prints.
+      render: json

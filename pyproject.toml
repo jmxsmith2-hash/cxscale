@@ -1,0 +1,102 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cxscale"
+version = "1.1.0"
+description = "Print any brick set at 1x to 10x: a library of every LDraw part, scaled and given the print clearance you pick, set by set"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.11"
+authors = [{ name = "CXscale contributors" }]
+keywords = ["ldraw", "3d-printing", "bricks", "3mf", "stl", "bambu-lab"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Printing",
+]
+dependencies = [
+    "pydantic>=2.5",
+    "numpy>=1.26",
+    "trimesh>=5.0,<6",   # 4.x colours faces differently (and lacks what 5 has); a new major version is tried first
+    "manifold3d>=3.2,<5",  # the boolean engine that cuts the clearance (3.2: simplify; 4 renamed what 3 had: library/geometry.py)
+    "rtree>=1.2",       # point-in-mesh tests
+    "embreex>=2.17",    # Intel Embree: trimesh's ray and point-in-mesh tests 10x faster (the fit and emblem checks)
+    "xxhash>=3",        # trimesh checks whether a mesh changed by hashing its arrays: about 30x quicker than its fallback
+    "scipy>=1.11",
+    "threadpoolctl>=3",  # one maths thread in each cut worker: otherwise they fight over the cores
+    "networkx>=3",      # trimesh needs it to put a mesh's faces the same way round
+    "shapely>=2.1",     # the stud emblem's outline; flat patches triangulated afresh (constrained Delaunay)
+    "svg.path>=6.2",    # trimesh reads the emblem's SVG with these two
+    "lxml>=5",
+    "mapbox-earcut>=1.0",  # trimesh fills the emblem's outline with it to extrude it
+    "pillow>=10",       # minifigure prints: reading photos
+    "pymupdf>=1.24.3",    # LEGO's instruction PDFs: each step's pieces (sets/booklet.py); AGPL, as CXscale is
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+]
+
+[project.urls]
+Homepage = "https://github.com/jmxsmith2-hash/cxscale"
+Documentation = "https://github.com/jmxsmith2-hash/cxscale/blob/main/docs/guide.md"
+Issues = "https://github.com/jmxsmith2-hash/cxscale/issues"
+Changelog = "https://github.com/jmxsmith2-hash/cxscale/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-xdist>=3.5",   # pytest -n auto: the tests on every core
+    "httpx2>=2.0",   # FastAPI's TestClient: Starlette 1.x uses httpx2, and warns when only httpx is there
+    "httpx>=0.27",   # the same for an older Starlette, which knows only httpx
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+cxscale = "cxscale.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cxscale = ["data/*.json", "data/examples/*", "blender/*.py", "app/static/*", "app/static/js/*", "app/static/vendor/*", "app/static/fonts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "real: needs the real LDraw library and Blender; run with -m real",
+    "smoke: one case of a real test, for a quick check; run with -m \"real and smoke\"",
+]
+addopts = '-m "not real"'
+# a library's call that is going away fails the tests where CXscale makes it, before a release takes it out
+filterwarnings = [
+    "error::DeprecationWarning:cxscale",
+    "error::FutureWarning:cxscale",
+]
+
+[tool.ruff]
+extend-exclude = ["src/cxscale/blender"]  # runs inside Blender, not here
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Header", "fastapi.Depends"]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+warn_unused_ignores = true

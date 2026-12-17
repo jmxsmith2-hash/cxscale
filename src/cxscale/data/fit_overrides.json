@@ -1,0 +1,595 @@
+{
+ "extra_holes": {
+  "32123a": [
+   [
+    "axle",
+    "shortest",
+    [
+     0.0
+    ]
+   ]
+  ],
+  "59443": [
+   [
+    "axle",
+    "longest",
+    [
+     0.0
+    ]
+   ]
+  ],
+  "32005": [
+   [
+    "round",
+    "mid",
+    [
+     -50.0,
+     50.0
+    ]
+   ]
+  ]
+ },
+ "abs_holes": {
+  "11272": [
+   [
+    "axle",
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  ]
+ },
+ "gears": {
+  "6589": {
+   "teeth": 12,
+   "root": 10.0,
+   "centre": [
+    0.0,
+    0.0,
+    3.0
+   ],
+   "axle": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "first": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "worms": {
+  "4716": {
+   "centre": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axle": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "lead": 8.0,
+   "root": 7.0
+  },
+  "27938": {
+   "centre": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axle": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "lead": 8.0,
+   "root": 7.0
+  },
+  "15457": {
+   "centre": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axle": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "lead": 8.0,
+   "root": 7.0
+  }
+ },
+ "voxels": {
+  "58846": {
+   "voxel_ldu": 0.39,
+   "why": "Brick 10 x 10 corner round: surfaces 0.2 LDU apart along its bottom rim pinch at the 700-across voxel (0.37 mm at 3.24x left 687 cracks); 0.39 LDU (0.5 mm at 3.24x) merges them and comes out closed"
+  }
+ },
+ "winding": {
+  "47325": {
+   "why": "Technic connector 2 x 3 with a ball/axle socket, without its rubber insert: LDraw leaves out the faces the insert covers in 47326, and Blender's remesh took the inside of the frame for outside (1,850 mm3 at 2x, the axle end as sheets). By winding number it closes where the insert sits: 6,300 mm3, and with the insert 47326 to 1.5%"
+  },
+  "47296": {
+   "why": "Technic ball socket 5 x 2: Blender's remesh left it open with almost no volume"
+  },
+  "61053": {
+   "why": "Technic ball socket 5 x 2 (61053): Blender's remesh left it open with almost no volume"
+  },
+  "61054": {
+   "why": "Technic ball socket 5 x 2 (61054): Blender's remesh left it open with almost no volume"
+  }
+ },
+ "racks": {
+  "2428": {
+   "first": [
+    -196.0,
+    5.0,
+    0.0
+   ],
+   "step": [
+    8.0,
+    0.0,
+    0.0
+   ],
+   "teeth": 50,
+   "up": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "why": "Rack 1 x 20: drawn without toothr.dat, but its teeth are the rack tooth's shape (5 high, 3 and 1 half-wide), pitch 8"
+  },
+  "2790a": {
+   "round": true,
+   "first": [
+    -28.0,
+    0.0,
+    0.0
+   ],
+   "step": [
+    8.0,
+    0.0,
+    0.0
+   ],
+   "teeth": 8,
+   "root": 4.0,
+   "height": 6.0,
+   "root_half": 3.0,
+   "why": "Steering rack: its teeth are rings round its length (root radius 4, tip 10, with the rack tooth's slope: 3 and 1 half-wide), pitch 8, eight of them with the two end rings capping the rack; `first` is on the axis"
+  }
+ },
+ "ball_seats": {
+  "32172": [
+   {
+    "centre": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 12.5,
+    "why": "Connector with ball socket: a 10 mm ball (radius 12.5 LDU), seat fitted to the dome"
+   }
+  ],
+  "3730": [
+   {
+    "centre": [
+     0.0,
+     4.0,
+     -32.0
+    ],
+    "radius": 8.0,
+    "why": "Arm with ball socket: a bore of radius 8 capped at z -24"
+   }
+  ],
+  "62712": [
+   {
+    "centre": [
+     40.3,
+     10.0,
+     0.0
+    ],
+    "radius": 12.9,
+    "why": "Brick with ball socket: 10 mm ball seat fitted to the cavity"
+   }
+  ],
+  "92013": [
+   {
+    "centre": [
+     40.1,
+     10.0,
+     0.0
+    ],
+    "radius": 12.9,
+    "why": "Brick with ball socket: same socket as 62712"
+   }
+  ],
+  "3613": [
+   {
+    "centre": [
+     0,
+     0,
+     -20.2
+    ],
+    "radius": 8.0,
+    "why": "towball socket (8 LDU ball): seat fitted to the cavity"
+   }
+  ],
+  "3183a": [
+   {
+    "centre": [
+     0,
+     4,
+     -20.5
+    ],
+    "radius": 8.0,
+    "why": "towball socket (8 LDU ball): seat fitted to the cavity"
+   }
+  ],
+  "3183b": [
+   {
+    "centre": [
+     0,
+     4,
+     -20.5
+    ],
+    "radius": 8.0,
+    "why": "towball socket (8 LDU ball): seat fitted to the cavity"
+   }
+  ],
+  "3183c": [
+   {
+    "centre": [
+     0,
+     4,
+     -16.5
+    ],
+    "radius": 8.0,
+    "why": "towball socket, short plate (8 LDU ball): seat fitted to the cavity"
+   }
+  ],
+  "3491": [
+   {
+    "centre": [
+     -52,
+     10,
+     0
+    ],
+    "radius": 8.0,
+    "why": "towball socket (8 LDU ball): seat fitted to the cavity"
+   }
+  ],
+  "6571": [
+   {
+    "centre": [
+     0,
+     23,
+     0
+    ],
+    "radius": 8.0,
+    "why": "steering arm: a towball socket at each end, a bore of radius 8 capped by a dome"
+   },
+   {
+    "centre": [
+     0,
+     -23,
+     0
+    ],
+    "radius": 8.0,
+    "why": "steering arm: a towball socket at each end, a bore of radius 8 capped by a dome"
+   }
+  ],
+  "57910": [
+   {
+    "centre": [
+     40.3,
+     10,
+     0
+    ],
+    "radius": 12.9,
+    "why": "brick with ball socket: same 10 mm socket as 62712"
+   }
+  ],
+  "32174": [
+   {
+    "centre": [
+     0,
+     0,
+     -20
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "47296": [
+   {
+    "centre": [
+     0,
+     0,
+     40
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -40
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "50898": [
+   {
+    "centre": [
+     0,
+     0,
+     60
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -60
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "60176": [
+   {
+    "centre": [
+     0,
+     0,
+     -20
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "61053": [
+   {
+    "centre": [
+     0,
+     0,
+     40
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -40
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "61054": [
+   {
+    "centre": [
+     0,
+     0,
+     60
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -60
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "64311": [
+   {
+    "centre": [
+     0,
+     0,
+     60
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -60
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "89650": [
+   {
+    "centre": [
+     0,
+     0,
+     40
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -40
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "89651": [
+   {
+    "centre": [
+     0,
+     0,
+     60
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -60
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "98565": [
+   {
+    "centre": [
+     0,
+     0,
+     20
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -20
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "90622": [
+   {
+    "centre": [
+     0,
+     0,
+     40
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   },
+   {
+    "centre": [
+     0,
+     0,
+     -40
+    ],
+    "radius": 12.81,
+    "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
+   }
+  ],
+  "32475": [
+   {
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "radius": 12.81,
+    "why": "Foot with a rounded ball socket: a 10 mm ball seat (radius 12.8, measured from the cavity LDraw draws) at the part origin"
+   }
+  ],
+  "41668": [
+   {
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "radius": 12.81,
+    "why": "Foot with a ball socket: a 10 mm ball seat at the part origin, like 32475's (centre measured from the cavity LDraw draws in s/41668s01)"
+   }
+  ],
+  "39370": [
+   {
+    "centre": [
+     0,
+     46,
+     0
+    ],
+    "radius": 25.0,
+    "why": "H-beam with a ball socket: LDraw draws the socket (s/39370s02, four times) as a sphere of radius 25 round (0, 46, 0), a 20 mm ball"
+   }
+  ],
+  "30396": [
+   {
+    "centre": [
+     0,
+     0,
+     10
+    ],
+    "radius": 8.0,
+    "why": "locking hinge with a towball socket (8 LDU ball): seat fitted to the cavity, on the hinge's axis"
+   }
+  ],
+  "47326": [
+   {
+    "centre": [
+     0,
+     0,
+     -20
+    ],
+    "radius": 12.81,
+    "why": "connector with a ball/axle socket and its rubber insert: the same 10 mm ball seat as 32174, at the socket end (s/47325s03)"
+   }
+  ],
+  "47325": [
+   {
+    "centre": [
+     0,
+     0,
+     -20
+    ],
+    "radius": 12.81,
+    "why": "connector with a ball/axle socket without its rubber insert: the same seat as 47326 (its solid is made by winding number: see `winding`)"
+   }
+  ]
+ },
+ "pin_ends": {
+  "61184": [
+   {
+    "prim": "connect",
+    "at": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    "why": "Technic pin 1/2 with bar 2L: its pin end is drawn by hand (lip of radius 6.5 from x -20 to -18, collar of radius 8 from -2 to 0, slot across Y), exactly as connect.dat would place it along +X"
+   }
+  ]
+ }
+}

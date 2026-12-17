@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CXscale mini figures</title>
+<link rel="stylesheet" href="static/app.css">
+<script>try { var t = localStorage.getItem("cxscale.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%23C23B22'/%3E%3Crect x='1' y='25' width='30' height='6' rx='3' fill='%238C2614'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M14.4 10.2A5.3 5.3 0 1 0 14.4 17.4'/%3E%3Cpath d='M18.6 9L25.6 18.6M18.6 18.6L25.6 9'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  /* only what this page has of its own; everything else is app.css */
+  .fig .panel { padding: 1.5rem; display: grid; gap: 1.125rem; }
+  .fig .panel > .lead { margin-top: -.25rem; }
+  .fig .row { align-items: end; gap: .75rem 1.25rem; }
+  .fig .field { min-width: 9rem; }
+  .lbl { font-size: .8125rem; font-weight: 650; color: var(--ink-2); }
+  .note.warn { color: var(--warn); font-weight: 650; }
+  input[type=color] { width: 2.75rem; height: 2.625rem; padding: .25rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel-2); cursor: pointer; }
+  .fils { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .fil { display: inline-flex; align-items: center; gap: .5rem; border: 1.5px solid var(--line); border-radius: 99px; padding: .25rem .375rem .25rem .375rem; font-size: .875rem; font-weight: 650; background: var(--panel-2); }
+  .fil .swatch { margin: 0; width: 1.25rem; height: 1.25rem; border-radius: 50%; }
+  .fil .n { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--muted); font-size: .6875rem; background: var(--panel); border-radius: 99px; min-width: 1.25rem; height: 1.25rem; display: grid; place-items: center; }
+  .fil button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 1rem; line-height: 1; width: 1.5rem; height: 1.5rem; border-radius: 99px; }
+  .fil button:hover { color: #fff; background: var(--bad); }
+  .fig td select, .fig td input[type=text] { min-height: 2.25rem; padding-top: .25rem; padding-bottom: .25rem; }
+  .fig td .swatch { margin-right: .375rem; }
+  .prints { display: grid; gap: 1rem; }
+  .fig .card { border: 1px solid var(--line); border-radius: 18px; padding: 1.125rem; display: grid; gap: .875rem; background: var(--panel-2); box-shadow: none; }
+  .card-head { display: flex; gap: 1rem; align-items: start; justify-content: space-between; flex-wrap: wrap; }
+  .card-head h3 { font-size: 1.0625rem; font-weight: 800; }
+  .card-head .how { font-size: .8125rem; color: var(--muted); max-width: 60ch; }
+  .diagram { width: 5.5rem; height: auto; flex: none; }
+  .editor { display: grid; grid-template-columns: minmax(0, 3fr) minmax(12rem, 2fr); gap: 1rem; align-items: start; }
+  .stage { position: relative; border-radius: 14px; overflow: hidden; background: #1a2030; touch-action: none; }
+  .stage canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+  .loupe { position: absolute; width: 9rem; height: 9rem; border-radius: 50%; border: 3px solid var(--b-blue); pointer-events: none; display: none; box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+  .fig-side { display: grid; gap: .625rem; }
+  .flat { background: repeating-conic-gradient(color-mix(in oklch, var(--ink) 7%, transparent) 0 25%, transparent 0 50%) 0 0 / 16px 16px; border: 1px solid var(--line); border-radius: 14px; min-height: 6rem; display: grid; place-items: center; padding: .5rem; }
+  .flat img { max-width: 100%; image-rendering: pixelated; display: block; }
+  .found { display: flex; flex-wrap: wrap; gap: .375rem; }
+  .found button { display: inline-flex; align-items: center; gap: .375rem; font-size: .8125rem; font-weight: 650; border: 1.5px solid var(--line); border-radius: 99px; padding: .1875rem .625rem; background: var(--panel); cursor: pointer; }
+  .found button .swatch { margin: 0; }
+  .found button:hover { border-color: var(--b-blue); }
+  .steps { font-size: .8125rem; font-weight: 650; }
+  .fig .progress { padding: 0; }
+  .fig-hero { grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem); min-height: 0; }
+  .fig-art { width: 100%; filter: drop-shadow(0 16px 16px rgb(0 0 0 / .45)); }
+  .fig-parts .extra-id { display: flex; gap: .5rem; }
+  /* a phone: each part is a small card, its name over its colour and number, so neither is cut short */
+  @media (max-width: 34rem) {
+    .fig-parts thead { display: none; }
+    .fig-parts tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .375rem .75rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+    .fig-parts td { display: grid; gap: .25rem; padding: 0; border: 0; }
+    .fig-parts td:first-child { grid-column: 1 / -1; display: block; font-weight: 700; }
+    .fig-parts td[data-label]::before { content: attr(data-label); font-size: .75rem; font-weight: 650; color: var(--muted); }
+    .fig-parts td.extra-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .fig-parts td.extra-id::before { grid-column: 1 / -1; }
+    .fig-parts select, .fig-parts input[type=text] { width: 100%; min-width: 0; }
+  }
+  @media (max-width: 46rem) { .editor { grid-template-columns: 1fr; } .fig-hero { grid-template-columns: 1fr; } .fig-art { max-width: 12rem; } }
+</style>
+</head>
+<body data-view="minifigure">
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="CXscale"></aside>
+<main class="stage-main">
+<div class="wrap fig" id="app">
+  <section class="hero fig-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Mini figures</span>
+      <h1>Your figure, any size</h1>
+      <p class="sub">The body comes from LDraw, so its shape is exact. Its joints get your print clearance so it snaps together. Add a photo of each printed side, click its four corners, and the print is painted on in the colours you have loaded.</p>
+    </div>
+    <svg class="fig-art" viewBox="0 0 300 220" aria-hidden="true" id="fig-art"></svg>
+  </section>
+  <div id="body"><p class="muted">Loading…</p></div>
+</div>
+</main>
+</div>
+<script src="static/js/shell.js"></script>
+<script>
+"use strict";
+const H = { "X-CXscale": "1", "Content-Type": "application/json" };
+let I = null;            // /api/minifigure/info
+let F = null;            // the figure being made (the spec, plus photo sizes)
+let SETUP = null;        // /api/state's setup: LDraw and Blender found (a note above Build when not)
+let saveTimer = null, job = null;
+
+async function api(path, method, body) {
+  let r;
+  try { r = await fetch(path, { method: method || "GET", headers: H, body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw new Error(`CXscale isn't answering. If its window was closed, ${startAgain()}.`); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail
+    : Array.isArray(j.detail) ? j.detail.map(d => d.msg).filter(Boolean).join("; ") : r.statusText || `CXscale said no (${r.status})`);
+  return j;
+}
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("aria-") || k.startsWith("data-") || k === "role" || k === "for") e.setAttribute(k, v); else e[k] = v;
+  }
+  for (const kid of kids) if (kid != null && kid !== false) e.append(kid);
+  return e;
+}
+const hexOf = c => c.startsWith("#") ? c.toUpperCase() : (I.colors[c] || "#9BA19D").toUpperCase();
+function nameOf(hex) {
+  for (const [n, h] of Object.entries(I.colors)) if (h.toUpperCase() === hex.toUpperCase()) return n;
+  return hex;
+}
+const nice = n => n.startsWith("#") ? n : n.replace(/-/g, " ");
+
+function blank() {
+  const colors = {};
+  for (const s of I.slots) colors[s.key] = hexOf(s.color);
+  return { name: "my-figure", scale: 4, clearance: "normal", filaments: [...new Set(Object.values(colors))],
+           colors, parts: {}, prints: {}, extras: [], models: [], sizes: {} };
+}
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => api("/api/minifigure/draft", "PUT", { spec: F }).catch(() => {}), 400);
+}
+function spec() {
+  const prints = {};
+  for (const [k, p] of Object.entries(F.prints)) if (p.photo && p.corners && p.corners.length === 4) prints[k] = { photo: p.photo, corners: p.corners };
+  const parts = {};
+  for (const [k, v] of Object.entries(F.parts)) if (v && v.trim()) parts[k] = v.trim();
+  return { name: F.name, scale: F.scale, clearance: F.clearance, filaments: F.filaments, colors: F.colors, parts,
+           prints, extras: F.extras.filter(e => e.id && e.id.trim()).map(e => ({ id: e.id.trim(), color: e.color })),
+           models: F.models.filter(m => m.file).map(m => ({ file: m.file, name: (m.name || "").trim(), color: m.color, on: m.on, ldu: !!m.ldu })) };
+}
+
+async function load() {
+  renderSidebar("minifigure", null);
+  const state = api("/api/state").then(st => { renderSidebar("minifigure", st); return st; }).catch(() => null);
+  figArt();
+  try { I = await api("/api/minifigure/info"); SETUP = (await state || {}).setup || null; }
+  catch (e) { document.getElementById("body").replaceChildren(alertBox("bad", "Can't reach CXscale", e.message)); return; }
+  F = Object.assign(blank(), I.draft || {});
+  F.sizes = F.sizes || {};
+  F.models = F.models || [];
+  render();
+}
+function alertBox(kind, title, text, items) {
+  return el("div", { className: "alert " + kind, role: kind === "bad" ? "alert" : "status" },
+    el("h3", { textContent: title }), text ? el("div", { textContent: text }) : null,
+    items && items.length ? el("ul", {}, ...items.map(t => el("li", { textContent: t }))) : null);
+}
+
+// a card's header: a gradient tile with an icon, the title and a line under it
+function head(icon, title, sub) {
+  return el("div", { className: "card-title" }, el("span", { className: "ico ico-" + icon }, ico(icon)),
+    el("div", {}, el("h2", { textContent: title }), sub ? el("p", { textContent: sub }) : null));
+}
+
+// the art in the header: one figure three times, each bigger than the last
+function figArt() {
+  const fig = (x, s, c1, c2, label, id) => {
+    const w = 40 * s, y0 = 200 - 92 * s;
+    return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`
+      + `<g fill="url(#${id})"><rect x="${x + w * .34}" y="${y0}" width="${w * .32}" height="${8 * s}" rx="${2 * s}"/>`
+      + `<rect x="${x + w * .2}" y="${y0 + 7 * s}" width="${w * .6}" height="${24 * s}" rx="${10 * s}"/>`
+      + `<path d="M${x + w * .12} ${y0 + 34 * s}h${w * .76}l${w * .08} ${30 * s}h${-w * .92}z"/>`
+      + `<rect x="${x + w * .1}" y="${y0 + 64 * s}" width="${w * .37}" height="${28 * s}" rx="${3 * s}"/><rect x="${x + w * .53}" y="${y0 + 64 * s}" width="${w * .37}" height="${28 * s}" rx="${3 * s}"/></g>`
+      + `<text x="${x + w / 2}" y="${y0 + 52 * s}" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="${11 * s}" fill="#fff" opacity=".9">${label}</text>`;
+  };
+  document.getElementById("fig-art").innerHTML = `<path d="M8 203.5h284" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="4 5"/>`
+    + fig(10, .8, "#F2C94C", "#B8860B", "1×", "fa") + fig(68, 1.25, "#5B8FD0", "#1F5FA8", "2×", "fb") + fig(150, 1.9, "#E0614A", "#C23B22", "4×", "fc");
+}
+
+function render() {
+  document.getElementById("body").replaceChildren(
+    el("div", { style: "display:grid;gap:1.25rem" }, figurePanel(), filamentPanel(), partsPanel(), printsPanel(), buildPanel()));
+}
+
+// ---- figure ---------------------------------------------------------------------------------------------------
+function figurePanel() {
+  const name = el("input", { type: "text", id: "f-name", value: F.name, autocomplete: "off" });
+  name.oninput = () => { F.name = name.value; save(); };
+  const sc = el("select", { id: "f-scale" }, ...I.scales.map(s => el("option", { value: s.value, textContent: s.label, selected: s.value === F.scale })));
+  sc.onchange = () => { F.scale = parseFloat(sc.value); save(); sizeNote.textContent = sizeText(); };
+  const cl = el("select", { id: "f-cl" }, ...Object.entries(I.clearances).map(([k, mm]) =>
+    el("option", { value: k, textContent: `${k[0].toUpperCase() + k.slice(1)} (${mm} mm)`, selected: k === F.clearance })));
+  cl.onchange = () => { F.clearance = cl.value; save(); };
+  const sizeNote = el("p", { className: "note", textContent: sizeText() });
+  return el("section", { className: "panel" }, head("minifigure", "Figure", "Its name, how big, and how much room each joint gets"),
+    el("div", { className: "row" },
+      el("div", { className: "field", style: "flex:1 1 14rem" }, el("label", { for: "f-name", textContent: "Name" }), name),
+      el("div", { className: "field" }, el("label", { for: "f-scale", textContent: "Scale" }), sc),
+      el("div", { className: "field", style: "min-width:12rem" }, el("label", { for: "f-cl", textContent: "Joint clearance" }), cl)),
+    sizeNote);
+}
+function sizeText() {
+  const h = 48 * 0.4 * F.scale, w = 44 * 0.4 * F.scale;
+  let t = `About ${Math.round(h)} mm tall standing (without hair) and ${Math.round(w)} mm across the arms.`;
+  if (F.scale < 4) t += " Below 4x, a 0.4 mm nozzle loses the finest lines of a print; a 0.2 mm nozzle keeps them from 2x.";
+  return t;
+}
+
+// ---- filaments ------------------------------------------------------------------------------------------------
+function filamentPanel() {
+  const chips = F.filaments.map((h, i) => {
+    const x = el("button", { type: "button", textContent: "×", title: "Remove", "aria-label": `Remove ${nice(nameOf(h))}` });
+    x.onclick = () => {
+      if (Object.values(F.colors).includes(h)) { alert("A part is that colour: change the part first."); return; }
+      F.filaments.splice(i, 1); save(); render();
+    };
+    return el("span", { className: "fil" }, el("span", { className: "n", textContent: i + 1 }),
+      el("span", { className: "swatch", style: `background:${h}` }), nice(nameOf(h)), x);
+  });
+  const pick = el("select", { id: "fil-pick", "aria-label": "Add an LDraw colour" }, el("option", { value: "", textContent: "Add an LDraw colour…" }),
+    ...Object.entries(I.colors).filter(([n]) => n !== "unknown" && !/^(trans|chrome|glitter|speckle|glow|opal|satin)-/.test(n)).map(([n, h]) => el("option", { value: h, textContent: nice(n) })));
+  pick.onchange = () => { if (pick.value) addFilament(pick.value); };
+  const own = el("input", { type: "color", value: "#888888", "aria-label": "Your own colour" });
+  const addOwn = el("button", { className: "btn small", type: "button", textContent: "Add this colour" });
+  addOwn.onclick = () => addFilament(own.value);
+  const over = F.filaments.length > I.ams_slots;
+  return el("section", { className: "panel" }, head("spool", "Filaments", "What you have loaded, or can load"),
+    el("p", { className: "lead", textContent: "The colours you have loaded or can load. Every print is snapped to these, so add the ones it needs: the colours each photo holds are shown under it." }),
+    el("div", { className: "fils" }, ...chips),
+    el("div", { className: "row", style: "align-items:center" }, el("div", { style: "min-width:14rem" }, pick), own, addOwn),
+    el("p", { className: "note" + (over ? " warn" : ""), textContent: over
+      ? `${F.filaments.length} filaments, more than your ${I.ams_slots} AMS slots: Bambu Studio will ask you to swap spools part way, or print a few parts at a time.`
+      : `${F.filaments.length} of your ${I.ams_slots} AMS slots.` }));
+}
+function addFilament(h) {
+  h = h.toUpperCase();
+  if (!F.filaments.includes(h)) F.filaments.push(h);
+  save(); render();
+}
+
+// ---- parts ----------------------------------------------------------------------------------------------------
+function partsPanel() {
+  const rows = I.slots.map(s => {
+    const c = el("select", { "aria-label": `${s.title} colour` }, ...F.filaments.map(h =>
+      el("option", { value: h, textContent: nice(nameOf(h)), selected: h === F.colors[s.key] })));
+    const sw = el("span", { className: "swatch", style: `background:${F.colors[s.key]}` });
+    c.onchange = () => { F.colors[s.key] = c.value; sw.style.background = c.value; save(); };
+    const id = el("input", { type: "text", value: F.parts[s.key] || "", placeholder: s.part, "aria-label": `${s.title} LDraw part`, autocomplete: "off" });
+    id.oninput = () => { F.parts[s.key] = id.value; save(); };
+    if (s.key === "head") id.onchange = () => render();   // a moulded head changes the face card's instructions
+    return el("tr", {}, el("td", {}, sw, " ", s.title), el("td", { "data-label": "Colour" }, c), el("td", { "data-label": "LDraw part" }, id));
+  });
+  const extras = F.extras.map((x, i) => {
+    const id = el("input", { type: "text", value: x.id, placeholder: "e.g. 62810 (hair)", "aria-label": "Extra part number", autocomplete: "off" });
+    id.oninput = () => { x.id = id.value; save(); };
+    const c = el("select", { "aria-label": "Extra part colour" }, ...F.filaments.map(h =>
+      el("option", { value: h, textContent: nice(nameOf(h)), selected: h === x.color })));
+    c.onchange = () => { x.color = c.value; save(); };
+    const rm = el("button", { className: "btn small", type: "button", textContent: "Remove" });
+    rm.onclick = () => { F.extras.splice(i, 1); save(); render(); };
+    return el("tr", {}, el("td", {}, "Extra"), el("td", { "data-label": "Colour" }, c), el("td", { className: "extra-id", "data-label": "Part number" }, id, rm));
+  });
+  const add = el("button", { className: "btn small", type: "button", textContent: "Add hair, a hat or an accessory" });
+  add.onclick = () => { F.extras.push({ id: "", color: F.filaments[0] }); save(); render(); };
+  return el("section", { className: "panel" }, head("layers", "Parts", "The body, and anything it wears or holds"),
+    el("p", { className: "lead", textContent: "The standard body is filled in. To use a printed part LDraw already has (it has hundreds of torsos and faces, like 973p01), type its number: its print comes with it." }),
+    el("div", { className: "tablewrap" }, el("table", { className: "fig-parts" },
+      el("thead", {}, el("tr", {}, el("th", { textContent: "Part" }), el("th", { textContent: "Colour" }), el("th", { textContent: "LDraw part" }))),
+      el("tbody", {}, ...rows, ...extras))),
+    el("div", {}, add),
+    modelsBlock());
+}
+
+// your own models: hair, a hat or an accessory LDraw doesn't have
+const PLACES = { head: "On the head", hand_left: "In the left hand", hand_right: "In the right hand" };
+function modelsBlock() {
+  const rows = F.models.map((m, i) => {
+    const msg = el("span", { className: "note", role: "status", textContent: m.info || "" });
+    const file = el("input", { type: "file", accept: ".stl,.3mf,.obj", id: `md-${i}`, style: "max-width:100%" });
+    const ldu = el("input", { type: "checkbox", id: `mdu-${i}`, checked: !!m.ldu });
+    const read = async (data, f) => {
+      msg.textContent = "Checking the model…";
+      try {
+        const got = data
+          ? await api("/api/minifigure/model", "POST", { filename: f.name, data, ldu: ldu.checked })
+          : await api(`/api/minifigure/model/${m.file}?ldu=${ldu.checked}&filename=${encodeURIComponent(m.filename || "")}`);
+        if (data) { m.file = got.id; m.filename = f.name; if (!m.name) m.name = f.name.replace(/\.[^.]+$/, ""); }
+        m.info = `${m.filename || "model"}: ${got.size_mm.join(" × ")} mm at 1x, ${got.faces} faces. It grows with the figure.`;
+        msg.textContent = m.info; save();
+      } catch (e) { msg.textContent = e.message; m.info = ""; if (data) m.file = ""; save(); }
+    };
+    file.onchange = async () => {
+      const f = file.files[0];
+      if (!f) return;
+      const data = await new Promise((ok, bad) => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.onerror = bad; rd.readAsDataURL(f); });
+      read(data, f);
+    };
+    ldu.onchange = () => { m.ldu = ldu.checked; save(); if (m.file) read(null); };
+    const name = el("input", { type: "text", value: m.name || "", placeholder: "Name, e.g. wizard hat", "aria-label": "Model name", autocomplete: "off" });
+    name.oninput = () => { m.name = name.value; save(); };
+    const on = el("select", { "aria-label": "Where the model goes" }, ...Object.entries(PLACES).map(([k, t]) => el("option", { value: k, textContent: t, selected: k === m.on })));
+    on.onchange = () => { m.on = on.value; save(); };
+    const c = el("select", { "aria-label": "Model colour" }, ...F.filaments.map(h =>
+      el("option", { value: h, textContent: nice(nameOf(h)), selected: h === m.color })));
+    c.onchange = () => { m.color = c.value; save(); };
+    const rm = el("button", { className: "btn small", type: "button", textContent: "Remove" });
+    rm.onclick = () => { F.models.splice(i, 1); save(); render(); };
+    return el("div", { className: "card" },
+      el("div", { className: "row", style: "align-items:center" },
+        el("label", { for: `md-${i}`, className: "lbl", textContent: m.file ? "Another file:" : "STL, 3MF or OBJ file:" }), file, rm),
+      el("div", { className: "row" },
+        el("div", { className: "field", style: "flex:1 1 12rem" }, el("label", { textContent: "Name" }), name),
+        el("div", { className: "field" }, el("label", { textContent: "Goes" }), on),
+        el("div", { className: "field" }, el("label", { textContent: "Colour" }), c)),
+      el("label", { className: "note", style: "display:flex;gap:.5rem;align-items:center" }, ldu,
+        "The file is drawn in LDraw units (otherwise millimetres at the original size, 1x)"),
+      msg);
+  });
+  const add = el("button", { className: "btn small", type: "button", textContent: "Add your own model (STL)" });
+  add.onclick = () => { F.models.push({ file: "", name: "", color: F.filaments[0], on: "head", ldu: false }); save(); render(); };
+  return el("div", { style: "display:grid;gap:.75rem" },
+    el("h3", { textContent: "Your own models" }),
+    el("p", { className: "note", textContent: "For hair, a hat or an accessory LDraw doesn't have. The file is taken as millimetres at the original size (1x) and grows with the figure. Draw it with z up and the front towards -y. Its origin (0, 0, 0) goes where it is placed: the centre of the top of the head, under the stud, or the middle of the hand's grip. It must be a closed solid under 200 mm. No room is cut in it: it is printed as it is." }),
+    ...rows, el("div", {}, add));
+}
+
+// ---- prints ---------------------------------------------------------------------------------------------------
+function diagram(r) {
+  const q = r.quad, xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const s = 70 / Math.max(x1 - x0, y1 - y0), pad = 12;
+  const P = q.map(([x, y]) => [pad + (x - x0) * s, pad + (y - y0) * s]);
+  const W = (x1 - x0) * s + 2 * pad, Hh = (y1 - y0) * s + 2 * pad;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`); svg.setAttribute("class", "diagram"); svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = `<polygon points="${P.map(p => p.join(",")).join(" ")}" fill="color-mix(in oklch, var(--accent) 14%, transparent)" stroke="var(--accent)" stroke-width="1.5"/>`
+    + P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="var(--accent)"/><text x="${p[0]}" y="${p[1] + 3.5}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--accent-ink)">${i + 1}</text>`).join("");
+  return svg;
+}
+function printsPanel() {
+  return el("section", { className: "panel" }, head("sparkle", "Prints", "A photo of each printed side, flattened onto the part"),
+    el("p", { className: "lead", textContent: "Every photo is optional: a side without one prints as its part above does (plain, or with the print an LDraw part number brings). For each printed side: a sharp, straight-on photo in soft light (no glare), as close as your camera focuses. Then click the four corners in the order shown, and drag them to fine-tune. A loupe shows up close where you are." }),
+    el("div", { className: "prints" }, ...I.regions.map(printCard)));
+}
+const specialHead = () => { const h = (F.parts.head || "").trim().toLowerCase(); return !!h && !h.startsWith("3626"); };
+function printCard(r) {
+  const p = F.prints[r.key] || (F.prints[r.key] = {});
+  const file = el("input", { type: "file", accept: "image/*", id: `ph-${r.key}`, style: "max-width:100%" });
+  const msg = el("span", { className: "note", role: "status" });
+  const box = el("div");
+  file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    msg.textContent = "Adding the photo…";
+    try {
+      const data = await new Promise((ok, bad) => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.onerror = bad; rd.readAsDataURL(f); });
+      const got = await api("/api/minifigure/photo", "POST", { filename: f.name, data });
+      p.photo = got.id; p.corners = []; F.sizes[r.key] = [got.width, got.height];
+      msg.textContent = ""; save(); box.replaceChildren(editor(r, p));
+    } catch (e) { msg.textContent = e.message; }
+  };
+  const rm = el("button", { className: "btn small", type: "button", textContent: "Remove photo" });
+  rm.onclick = () => { delete F.prints[r.key]; save(); render(); };
+  if (p.photo) box.append(editor(r, p));
+  return el("div", { className: "card" },
+    el("div", { className: "card-head" },
+      el("div", { style: "display:grid;gap:.25rem;flex:1 1 20rem" }, el("h3", { textContent: r.title }),
+        el("p", { className: "how", textContent: `Click ${specialHead() && r.key.startsWith("head") ? I.special_head_how : r.how}.` }),
+        el("div", { className: "row", style: "align-items:center;margin-top:.25rem" },
+          el("label", { for: `ph-${r.key}`, className: "lbl", textContent: p.photo ? "Another photo" : "Photo" }), file, p.photo ? rm : null, msg)),
+      diagram(r)),
+    box);
+}
+function editor(r, p) {
+  const stage = el("div", { className: "stage" });
+  const cv = el("canvas", { "aria-label": `${r.title} photo: click the four corners` });
+  const loupe = el("canvas", { className: "loupe", width: 288, height: 288 });
+  stage.append(cv, loupe);
+  const steps = el("p", { className: "steps muted" });
+  const flat = el("div", { className: "flat" }, el("span", { className: "note", textContent: "The print, flattened in your filaments, shows here." }));
+  const found = el("div", { className: "found" });
+  const info = el("p", { className: "note" });
+  const reset = el("button", { className: "btn small", type: "button", textContent: "Click the corners again" });
+  reset.onclick = () => { p.corners = []; save(); draw(); preview(); };
+  const img = new Image();
+  img.src = `/api/minifigure/photo/${p.photo}`;
+  let drag = -1, timer = null;
+  const pos = ev => { const b = cv.getBoundingClientRect(); return [(ev.clientX - b.left) / b.width * img.naturalWidth, (ev.clientY - b.top) / b.height * img.naturalHeight]; };
+  function draw() {
+    if (!img.naturalWidth) return;
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
+    const c = p.corners || [], k = img.naturalWidth / (cv.getBoundingClientRect().width || img.naturalWidth);
+    g.lineWidth = 2 * k; g.strokeStyle = "#ff5a36"; g.fillStyle = "rgba(255,90,54,.12)";
+    if (c.length > 1) { g.beginPath(); c.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); if (c.length === 4) { g.closePath(); g.fill(); } g.stroke(); }
+    c.forEach((q, i) => {
+      g.beginPath(); g.arc(q[0], q[1], 9 * k, 0, 7); g.fillStyle = "#ff5a36"; g.fill();
+      g.fillStyle = "#fff"; g.font = `bold ${11 * k}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(i + 1, q[0], q[1]);
+    });
+    const names = ["top left", "top right", "bottom right", "bottom left"];
+    steps.textContent = c.length < 4 ? `Click corner ${c.length + 1}: ${names[c.length]}.` : "Drag a corner to fine-tune it.";
+  }
+  function showLoupe(ev, at) {
+    const b = cv.getBoundingClientRect(), z = 4, R = 144;
+    const L = loupe.getContext("2d");
+    L.imageSmoothingEnabled = false; L.clearRect(0, 0, 288, 288);
+    L.drawImage(cv, at[0] - R / z, at[1] - R / z, 2 * R / z, 2 * R / z, 0, 0, 288, 288);
+    L.strokeStyle = "#fff"; L.lineWidth = 1; L.beginPath(); L.moveTo(144, 124); L.lineTo(144, 164); L.moveTo(124, 144); L.lineTo(164, 144); L.stroke();
+    loupe.style.display = "block";
+    let x = ev.clientX - b.left + 24, y = ev.clientY - b.top - 168;
+    if (x + 150 > b.width) x = ev.clientX - b.left - 170;
+    if (y < 0) y = ev.clientY - b.top + 24;
+    loupe.style.left = x + "px"; loupe.style.top = y + "px";
+  }
+  cv.onpointerdown = ev => {
+    const at = pos(ev), c = p.corners || (p.corners = []);
+    const k = img.naturalWidth / cv.getBoundingClientRect().width;
+    drag = c.findIndex(q => Math.hypot(q[0] - at[0], q[1] - at[1]) < 16 * k);
+    if (drag < 0 && c.length < 4) { c.push(at); drag = c.length - 1; }
+    if (drag >= 0) { cv.setPointerCapture(ev.pointerId); draw(); showLoupe(ev, c[drag]); }
+  };
+  cv.onpointermove = ev => {
+    if (drag < 0) return;
+    const at = pos(ev);
+    at[0] = Math.max(0, Math.min(img.naturalWidth, at[0])); at[1] = Math.max(0, Math.min(img.naturalHeight, at[1]));
+    p.corners[drag] = at; draw(); showLoupe(ev, at);
+  };
+  cv.onpointerup = cv.onpointercancel = () => {
+    if (drag < 0) return;
+    drag = -1; loupe.style.display = "none"; save();
+    clearTimeout(timer); timer = setTimeout(preview, 150);
+  };
+  async function preview() {
+    found.replaceChildren(); info.textContent = "";
+    if (!p.corners || p.corners.length !== 4) {
+      flat.replaceChildren(el("span", { className: "note", textContent: "The print, flattened in your filaments, shows here." })); return;
+    }
+    flat.replaceChildren(el("span", { className: "note", textContent: "Flattening…" }));
+    try {
+      const got = await api("/api/minifigure/preview", "POST", { photo: p.photo, region: r.key, corners: p.corners, filaments: F.filaments, scale: F.scale, head: (F.parts.head || "").trim() || null });
+      flat.replaceChildren(el("img", { src: got.png, alt: `${r.title}, flattened in your filaments` }));
+      info.textContent = `This photo holds lines down to about ${got.finest_mm} mm at ${F.scale}x` +
+        (got.finest_mm > 0.4 ? ": a closer or sharper photo would keep more." : " (finer than a 0.4 mm nozzle draws).");
+      found.replaceChildren(el("span", { className: "note", style: "width:100%", textContent: "Colours in the photo (click to add one as a filament):" }),
+        ...got.found.map(c => {
+          const b = el("button", { type: "button", title: `${c.hex}: ${Math.round(c.share * 100)}% of the print` },
+            el("span", { className: "swatch", style: `background:${c.hex}` }), `${nice(c.nearest)} ${Math.round(c.share * 100)}%`);
+          b.onclick = () => addFilament(I.colors[c.nearest]);
+          return b;
+        }));
+    } catch (e) { flat.replaceChildren(el("span", { className: "note", textContent: e.message })); }
+  }
+  img.onload = () => { draw(); preview(); };
+  window.addEventListener("resize", draw);
+  return el("div", { className: "editor" },
+    el("div", { style: "display:grid;gap:.375rem" }, stage, el("div", { className: "row", style: "align-items:center;justify-content:space-between" }, steps, reset)),
+    el("div", { className: "fig-side" }, el("span", { className: "lbl", textContent: "As it will be painted" }), flat, info, found));
+}
+
+// ---- build ----------------------------------------------------------------------------------------------------
+function buildPanel() {
+  const out = el("div", { style: "display:grid;gap:.75rem" });
+  const go = el("button", { className: "btn primary big", type: "button", style: "max-width:22rem" }, ico("bolt"), "Build the mini figure");
+  const n = Object.values(F.prints).filter(p => p.photo && p.corners && p.corners.length === 4).length;
+  go.onclick = async () => {
+    go.disabled = true;
+    out.replaceChildren(progress(0, 1, "Starting…"));
+    try {
+      const { job: id } = await api("/api/minifigure/build", "POST", { spec: spec() });
+      job = id;
+      for (;;) {
+        await new Promise(ok => setTimeout(ok, 800));
+        const j = await api(`/api/jobs/${id}`);
+        if (j.state === "running") { out.replaceChildren(progress(j.done, j.total, j.message)); continue; }
+        if (j.state === "failed") { out.replaceChildren(alertBox("bad", "The build stopped", j.error)); break; }
+        out.replaceChildren(result(j.result)); break;
+      }
+    } catch (e) { out.replaceChildren(alertBox("bad", "Can't build it", e.message)); }
+    go.disabled = false;
+  };
+  return el("section", { className: "panel" }, head("bolt", "Build", "One file, every piece on plates"),
+    setupBanner(SETUP, "/#start"),
+    el("p", { className: "lead", textContent: `${n} print${n === 1 ? "" : "s"} ready. The first build at a scale takes a few minutes (Blender rebuilds each part); after that it is quick.` }),
+    el("div", {}, go), out);
+}
+function progress(done, total, msg) {
+  return el("div", { className: "progress" },
+    el("div", { className: "bar" }, el("div", { style: `width:${total ? Math.round(100 * done / total) : 0}%` })),
+    el("span", { className: "note", textContent: msg }));
+}
+function result(r) {
+  const rows = r.parts.map(p => el("tr", {},
+    el("td", {}, p.slot === "extra" ? `${p.name} (${p.pid})` : p.slot === "model" ? `${p.pid} (your model)` : `${p.slot.replace("_", " ")} (${p.pid})`),
+    el("td", {}, p.status === "ok" ? `${(p.dims_mm || []).map(d => Math.round(d)).join(" × ")} mm` : `${p.status}: ${p.error || ""}`),
+    el("td", {}, p.print_colors.length ? p.print_colors.map(nice).join(", ") : el("span", { className: "muted", textContent: "none" })),
+    el("td", {}, p.joints_cut.length ? "room for " + p.joints_cut.map(j => j.replace("_", " ")).join(", ") : el("span", { className: "muted", textContent: "none" }))));
+  const open = el("button", { className: "btn small", type: "button", textContent: "Show the folder" });
+  open.onclick = () => api("/api/minifigure/open", "POST", { spec: spec() }).catch(e => alert(e.message));
+  return el("div", { style: "display:grid;gap:.75rem" },
+    el("div", { className: "alert ready" },
+      el("h3", { textContent: `${r.file_3mf} is ready` }),
+      el("div", { textContent: `${r.totals.parts} parts, ${r.filaments.length} filaments (${r.filaments.map(nice).join(", ")}), about ${r.totals.filament_g} g and ${r.totals.hours} h.` }),
+      el("div", { className: "path", textContent: r.out_dir }), el("div", {}, open)),
+    r.warnings.length ? alertBox("warn", "Worth knowing", null, r.warnings) : null,
+    el("div", { className: "tablewrap" }, el("table", {},
+      el("thead", {}, el("tr", {}, ...["Part", "Size", "Print", "Joints"].map(t => el("th", { textContent: t })))),
+      el("tbody", {}, ...rows))));
+}
+
+load();
+</script>
+</body>
+</html>

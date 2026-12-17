@@ -1,0 +1,194 @@
+"""The real LDraw library and Blender. Run with ``pytest -m real`` (a minute or two)."""
+
+import pytest
+
+from cxscale.core import settings
+from cxscale.core.tolerance import Tolerance
+from cxscale.library.build import PartBuilder
+
+pytestmark = pytest.mark.real
+
+
+@pytest.fixture
+def builder():
+    if settings.ldraw_dir() is None or settings.blender_path() is None:
+        pytest.skip("LDraw or Blender not found")
+    return PartBuilder()
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize("scale", [1.0, 3.5])
+def test_a_five_hole_beam_scales_and_gets_all_its_holes(builder, scale):
+    r = builder.build(["32316"], scale, Tolerance.NORMAL)[0]
+    assert r.status == "ok" and r.watertight and r.holes_cleared == 5
+    # 14.4 x 16 x 78.4 mm at 2x (1x: 18 x 20 x 98 LDU)
+    assert r.dims_mm == pytest.approx([18 * 0.4 * scale, 20 * 0.4 * scale, 98 * 0.4 * scale], abs=0.1 * scale)
+
+
+def test_a_looser_clearance_removes_more(builder):
+    tight = builder.build(["32316"], 2, Tolerance.TIGHT)[0]
+    loose = builder.build(["32316"], 2, Tolerance.LOOSE)[0]
+    assert loose.volume_mm3 < tight.volume_mm3
+
+
+def test_a_part_with_a_stated_hole_gets_it(builder):
+    assert builder.build(["32005"], 2, Tolerance.NORMAL)[0].holes_cleared == 2   # 6L link: an eye at each end
+
+
+@pytest.mark.smoke
+def test_a_brick_gets_its_studs_and_tubes_eased(builder):
+    r = builder.build(["3001"], 2, Tolerance.NORMAL)[0]          # 2 x 4 brick: 8 studs, 3 tubes underneath
+    assert r.status == "ok" and r.watertight
+    assert (r.studs_eased, r.tubes_eased) == (8, 3)
+
+
+def test_a_looser_clearance_takes_more_off_studs_and_tubes(builder):
+    tight = builder.build(["3001"], 2, Tolerance.TIGHT)[0]
+    loose = builder.build(["3001"], 2, Tolerance.LOOSE)[0]
+    assert loose.volume_mm3 < tight.volume_mm3
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize("pid", ["3941", "4032a"])           # round 2 x 2 brick, round 2 x 2 plate
+def test_round_parts_get_their_studs_and_centre_tube_eased(builder, pid):
+    tight = builder.build([pid], 2, Tolerance.TIGHT)[0]
+    loose = builder.build([pid], 2, Tolerance.LOOSE)[0]
+    assert tight.status == "ok" and loose.watertight
+    assert (tight.studs_eased, tight.tubes_eased) == (loose.studs_eased, loose.tubes_eased) == (4, 1)
+    assert loose.volume_mm3 < tight.volume_mm3
+
+
+def test_a_plate_with_one_stud_and_no_tube(builder):
+    r = builder.build(["3024"], 3.5, Tolerance.NORMAL)[0]
+    assert (r.studs_eased, r.tubes_eased) == (1, 0)
+
+
+@pytest.mark.parametrize("pid,teeth", [("3647", 8), ("4019", 16), ("32198", 20), ("3649", 40)])
+def test_gears_get_every_tooth_eased(builder, pid, teeth):
+    tight = builder.build([pid], 2, Tolerance.TIGHT)[0]
+    loose = builder.build([pid], 2, Tolerance.LOOSE)[0]
+    assert tight.status == loose.status == "ok" and loose.watertight
+    assert (tight.teeth_eased, loose.teeth_eased) == (teeth, teeth)
+    assert loose.volume_mm3 < tight.volume_mm3
+
+
+@pytest.mark.parametrize("pid", ["61252", "6019", "4085a", "4085c", "11476", "30237"])
+def test_clip_parts_get_their_bar_bore_widened(builder, pid):
+    tight = builder.build([pid], 2, Tolerance.TIGHT)[0]
+    loose = builder.build([pid], 2, Tolerance.LOOSE)[0]
+    assert tight.status == "ok" and loose.watertight
+    assert (tight.clips_eased, loose.clips_eased) == (1, 1)
+    assert loose.volume_mm3 < tight.volume_mm3
+
+
+@pytest.mark.parametrize("pid", ["14419", "14704", "63082", "98263"])
+def test_ball_socket_parts_get_their_cavity_widened(builder, pid):
+    tight = builder.build([pid], 2, Tolerance.TIGHT)[0]
+    loose = builder.build([pid], 2, Tolerance.LOOSE)[0]
+    assert tight.status == "ok" and loose.watertight
+    assert (tight.sockets_eased, loose.sockets_eased) == (1, 1)
+    assert loose.volume_mm3 < tight.volume_mm3
+
+
+def test_every_stud_of_a_brick_gets_the_emblem_and_keeps_its_fit(tmp_path):
+    from .test_emblem import C_AND_BAR
+
+    if settings.ldraw_dir() is None or settings.blender_path() is None:
+        pytest.skip("LDraw or Blender not found")
+    svg = tmp_path / "logo.svg"
+    svg.write_text(C_AND_BAR, encoding="utf-8")
+    marked = PartBuilder(settings=settings.Settings(emblem_svg=str(svg)))
+    r = marked.build(["3001"], 3.24, Tolerance.NORMAL)[0]
+    plain = PartBuilder().build(["3001"], 3.24, Tolerance.NORMAL)[0]
+    assert r.status == "ok" and r.watertight and r.studs_engraved == 8
+    assert (r.studs_eased, r.tubes_eased) == (plain.studs_eased, plain.tubes_eased) == (8, 3)
+    assert r.volume_mm3 < plain.volume_mm3 and plain.studs_engraved == 0
+    assert r.dims_mm == plain.dims_mm
+    assert marked.build(["3024"], 1.0, Tolerance.NORMAL)[0].studs_engraved == 1      # every scale gets it now
+
+
+def test_a_sets_minifigure_goes_together_with_room_at_every_joint(builder):
+    """Set 8017's way: hips and legs split from 73200b-f1, built at zero clearance; every joint still clears."""
+    import numpy as np
+    import trimesh
+
+    from cxscale.core.scale import mm_per_ldu
+    from cxscale.library.geometry import load_mesh
+    from cxscale.minifigure import body
+    from cxscale.sets import minifigures
+
+    scale, tol = 2.0, Tolerance.ZERO
+    slot = {"973": "torso", "3818": "arm_right", "3819": "arm_left", "3820": "hand_left", "3815b": "hips",
+            "3816c": "leg_right", "3817c": "leg_left", "3626c": "head"}
+    res = {r.pid: r for r in builder.build(list(slot), scale, tol)}
+    out, cut_for, warnings = minifigures.cut_joints(res, builder, scale, tol)
+    assert not warnings
+    assert set(cut_for["973"]) == {"3818", "3819", "3815b"} and cut_for["3626c"] == ["973"]
+    assert cut_for["3817c"] == cut_for["3816c"] == ["3815b"] and cut_for["3818"] == ["3820"]
+    mm, place = mm_per_ldu(scale), body.placements()
+
+    def placed(pid, which, at=None):
+        m = load_mesh(which[pid].file).copy()
+        p = place[at or slot[pid]].copy()
+        p[:3, 3] *= mm
+        return m.apply_transform(p @ trimesh.transformations.translation_matrix(which[pid].corner_mm))
+
+    for sock, plugs in cut_for.items():
+        assert out[sock].watertight
+        for plug in plugs:
+            at = next(p for s, p in body.JOINTS if s == slot[sock] and p in minifigures.slots_of(res[plug].name, plug))
+
+            def overlap(which, sock=sock, plug=plug, at=at):
+                return trimesh.boolean.intersection([placed(sock, which), placed(plug, res, at)],
+                                                    engine="manifold")
+
+            # the uncut parts go into each other (the head's neck into the torso by 0.06 mm3 now the solids are
+            # refined onto LDraw's surface: the voxel remesh's bulge made it more; a leg into the hips by 0.018 mm3
+            # now the legs are exact, within 0.002% of their voxel volume)
+            assert overlap(res).volume > 0.01, (sock, plug)
+            # what is left is only where faces touch (an arm's side on the torso, the hips on a leg's round top):
+            # LDraw draws them a hair into each other and the cut leaves them alone, so no part gets the other's
+            # outline carved into it. That is a film, never anything that goes in.
+            left = overlap(out)
+            if len(left.faces):
+                film = np.abs(trimesh.proximity.signed_distance(placed(sock, out), left.sample(4000)))
+                assert film.max() < 0.08, (sock, plug, film.max())
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize("pid", ["6143", "10197", "32133"])     # round 2 x 2 brick (reinforced), a connector, an arrow shaft
+def test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns(builder, pid):
+    """The solid Blender makes is refined onto LDraw's surface (bl_remesh ``crease`` and ``refine``): almost all of it
+    within the refine distance, and its sharp edges and curves within five hundredths of a millimetre at 2x."""
+    import json
+
+    import numpy as np
+    import trimesh
+
+    from cxscale.core.scale import mm_per_ldu
+    from cxscale.library.geometry import load_mesh, weld
+
+    assert builder.make_solids([pid], 2.0)[0].status == "ok"
+    wt = builder.watertight_dir()
+    meta = json.loads((wt / f"{pid}.meta.json").read_text())
+    if meta["solid"] == "exact":    # this LDraw library draws it closed (BrickLink Studio's 6143 is), so no Blender
+        pytest.skip(f"{pid} is exact with this LDraw library: there is no voxel solid to measure")
+    assert meta["solid"] == "voxel"
+    tris, _ = builder.library.load_part(builder.library.resolve_part(pid))
+    v, f = weld(tris)
+    ldraw = trimesh.Trimesh(v * mm_per_ldu(meta["scale"]), f, process=False)
+    points, _ = trimesh.sample.sample_surface(load_mesh(wt / f"{pid}.stl"), 20000, seed=1)
+    off = trimesh.proximity.closest_point(ldraw, points)[1] / (meta["scale"] / 2)     # as at 2x
+    refine = builder.settings.remesh_refine_mm_per_scale * 2
+    # 32133's last half percent: 0.0155 mm with Ubuntu's Blender 4.0, 0.045 with Blender 5.3 on Windows (0.028 with
+    # BrickLink Studio's library), and its 95th percentile 0.0025, a quarter of a micron past the refine distance:
+    # all far under a layer
+    assert np.percentile(off, 95) <= refine * 1.5 and np.percentile(off, 99.5) <= 0.05
+
+
+@pytest.mark.parametrize(("pid", "sockets"), [("47325", 1), ("47296", 2), ("61053", 2), ("61054", 2)])
+def test_the_open_ball_sockets_are_made_by_winding_number_and_eased(builder, pid, sockets):
+    """Blender's remesh left these open (47325 at 1,850 mm³ at 2x): made by winding number (library/winding.py)."""
+    r = builder.build([pid], 2, Tolerance.NORMAL)[0]
+    assert r.status == "ok" and r.watertight and r.solid == "winding"
+    assert r.sockets_eased == sockets

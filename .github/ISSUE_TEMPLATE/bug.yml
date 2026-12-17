@@ -1,0 +1,40 @@
+name: Something went wrong
+description: An error, a crash, a button that does nothing, or a build that stops.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. A part that came out the wrong shape, or a print that doesn't fit, has its own form.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Paste any error message.
+      placeholder: |
+        1. Added set 42115-1 from Rebrickable
+        2. Built it at 3x, Normal
+        3. The build stopped at "Making the solids" with ...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: What CXscale found
+      description: In the window, press **Copy the details** on the Learn page; or run `cxscale doctor --json`. Paste what it gives. It shows CXscale's version, your Python and system, where LDraw and Blender are, and your printer's bed (your home folder is written ~).
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your computer
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The last lines of `~/.cxscale/cxscale.log`, if there is anything about it there.
+      render: text

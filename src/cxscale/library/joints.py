@@ -1,0 +1,238 @@
+"""Ball sockets and clips: widen the cavity that holds a ball, and the bore that holds a bar.
+
+Both are the socket side of a fit whose other half (a ball, a bar) is a plain shape on some other part, and
+the clearance goes entirely on the socket, like a pin hole: the ball or bar stays at its real size.
+
+* A **ball socket** is a spherical cavity centred on the origin of ``joint8socket1.dat`` / ``joint8socket2.dat``.
+  Its radius is measured from the repaired mesh (rays from the centre; the first wall each one meets), and the
+  cavity is widened to that radius plus the clearance. The ball (``joint8ball.dat``, radius 8 LDU) is not touched.
+* A **clip** (``clip2.dat``, ``clip6.dat`` ...) holds a 4 LDU bar in a bore the clip primitive itself draws as a
+  cylinder of radius 4 and length 8. The loader finds that cylinder and the bore is widened by the clearance.
+
+A candidate is only cut if it is really there: the cavity centre must be free space, and the walls must be
+found around it. Sockets and bores that are open on one side (a slit to snap the ball or bar in) are fine.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import trimesh
+
+from cxscale.library import interference
+from cxscale.library.geometry import SAG_MM, boolean, sections_for, subtract, volume
+
+BALL_LDU = 8.0            # the ball (and so the socket cavity) is about this radius
+RAYS = 240                # directions the cavity radius is measured in
+MIN_HIT_SHARE = 0.35      # share of those that must meet a wall at about the ball's radius
+MAX_SPREAD = 0.15         # and the walls may differ by this share of the radius (std / mean)
+CLIP_RING_AT = 1.25       # where, as a share of the bore radius, material is looked for around a clip bore
+CLIP_MATERIAL = 0.30      # a clip is open on one side: this share of the ring must be material
+
+
+def _directions(n: int) -> np.ndarray:
+    """``n`` directions spread evenly over a sphere (a Fibonacci spiral)."""
+    i = np.arange(n) + 0.5
+    phi = np.arccos(1 - 2 * i / n)
+    theta = np.pi * (1 + 5**0.5) * i
+    return np.column_stack([np.cos(theta) * np.sin(phi), np.sin(theta) * np.sin(phi), np.cos(phi)])
+
+
+def socket_radius(mesh: trimesh.Trimesh, centre: np.ndarray, mm: float, ball_ldu: float = BALL_LDU) -> float | None:
+    """The radius of the spherical cavity at ``centre`` (mm) for a ball of about ``ball_ldu``, or None when there
+    isn't one."""
+    if mesh.contains([centre])[0]:
+        return None
+    dirs = _directions(RAYS)
+    hits, _, _ = mesh.ray.intersects_location(np.tile(centre, (RAYS, 1)), dirs, multiple_hits=False)
+    if len(hits) == 0:
+        return None
+    dist = np.linalg.norm(hits - centre, axis=1)
+    nominal = ball_ldu * mm
+    wall = dist[(dist > 0.6 * nominal) & (dist < 1.4 * nominal)]
+    if len(wall) < MIN_HIT_SHARE * RAYS:
+        return None
+    radius = float(np.median(wall))
+    if float(np.std(wall)) > MAX_SPREAD * radius:
+        return None
+    return radius
+
+
+def _sphere(centre: np.ndarray, radius: float) -> trimesh.Trimesh:
+    k = next((k for k in range(3, 7) if radius * (1 - np.cos(np.radians(63.4 / 2**k) / 2)) <= SAG_MM), 6)
+    s = trimesh.creation.icosphere(subdivisions=k, radius=radius)
+    s.apply_translation(centre)
+    return s
+
+
+SEAT_SHELL = 1.5          # a stated seat's cut may take at most this many times a thin shell's worth of material
+
+
+def seat_cutter(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float, tol: float) -> trimesh.Trimesh | None:
+    """The sphere that widens a ball seat stated in the overrides (``ball_seats``: a socket LDraw draws from plain
+    shapes, with nothing to find it by): ``radius`` + ``tol`` at ``centre`` (mm). Only where the seat is: its centre
+    must be free space, and the cut must only skim the walls the ball rests on, no more material than a shell
+    ``tol`` thick over the whole sphere (a jaw or a wall that reaches inside the ball's radius would be carved)."""
+    if mesh.contains([centre])[0]:
+        return None
+    tool = _sphere(centre, radius + tol)
+    taken = boolean("intersection", [mesh, tool])
+    shell = 4 * np.pi * radius**2 * tol
+    return tool if volume(taken) <= SEAT_SHELL * shell else None
+
+
+SNUG_SLACK_MM = 0.02      # a stated seat whose nearest walls are further than this past radius + clearance is built up
+
+
+def seat_reach(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float) -> float | None:
+    """How far the nearest of a stated seat's walls are from its centre (mm), among the walls met round it about
+    ``radius`` away (what a ball rests on), or None when too few are met to tell."""
+    dirs = _directions(RAYS)
+    hits, _, _ = mesh.ray.intersects_location(np.tile(centre, (RAYS, 1)), dirs, multiple_hits=False)
+    if len(hits) == 0:
+        return None
+    dist = np.linalg.norm(hits - centre, axis=1)
+    wall = dist[(dist > 0.6 * radius) & (dist < 1.4 * radius)]
+    return float(wall.min()) if len(wall) >= MIN_HIT_SHARE * RAYS else None
+
+
+SNUG_DEPTH = 3            # the walls swept in reach this many times the gap past the nearest one
+
+
+def _snug_fill(mesh: trimesh.Trimesh, centre: np.ndarray, reach: float, want: float) -> trimesh.Trimesh | None:
+    """What fills a seat's cavity from its walls in to a true sphere of ``want``: the walls within a few gaps of the
+    nearest (``reach``) are copied inwards, step by step about the centre, until the copies reach past ``want``,
+    and what they sweep is cut back to the sphere. Only where there are walls: an opening stays open."""
+    outer = reach + SNUG_DEPTH * (reach - want)
+    near = boolean("difference", [_sphere(centre, outer), _sphere(centre, reach * 0.999)])
+    walls = boolean("intersection", [mesh, near]) if near is not None else None
+    if walls is None or volume(walls) <= 0:
+        return None
+    copies = []
+    for k in np.linspace(want / reach * 0.99, 1.0, SNUG_DEPTH + 1):      # each copy overlaps the next
+        c = walls.copy()
+        m = np.eye(4)
+        m[:3, :3] *= k
+        m[:3, 3] = centre * (1 - k)
+        copies.append(c.apply_transform(m))
+    swept = boolean("union", copies)
+    shell = boolean("difference", [_sphere(centre, outer), _sphere(centre, want)])
+    return boolean("intersection", [swept, shell]) if swept is not None and shell is not None else None
+
+
+def snug_seats(mesh: trimesh.Trimesh, seats: list[tuple[np.ndarray, float]], tol: float) -> trimesh.Trimesh:
+    """Build each stated seat's walls in to its radius + ``tol`` where the part draws it wider: BrickLink Studio's
+    LDraw library draws the ball foot 32475's cavity at 13.2 LDU, LDraw.org's at the stated 12.8, and a cut only
+    ever widens, so the socket came out loose (0.45 mm at 4x). ``seats`` are (centre, radius) in mm."""
+    fills = []
+    for centre, radius in seats:
+        reach = seat_reach(mesh, centre, radius)
+        want = radius + tol
+        if reach is not None and reach > want + SNUG_SLACK_MM:
+            fill = _snug_fill(mesh, centre, reach, want)
+            if fill is not None:
+                fills.append(fill)
+    if not fills:
+        return mesh
+    out, ok = interference.union(mesh, fills)
+    return out if ok else mesh
+
+
+def clip_ok(mesh: trimesh.Trimesh, spec: dict, mm: float) -> bool:
+    """Is there a bore here: free space on the axis, material around it at a few places along it?"""
+    c = np.asarray(spec["c"], float) * mm
+    a = np.asarray(spec["a"], float)
+    if mesh.contains([c])[0]:
+        return False
+    u = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(a, u)
+    ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    ring = np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * v
+    reach = float(spec["r"]) * mm * CLIP_RING_AT
+    along = float(spec["len"]) * mm * 0.3
+    shares = [mesh.contains(c + a * s + ring * reach).mean() for s in (-along, 0.0, along)]
+    return float(np.mean(shares)) >= CLIP_MATERIAL
+
+
+def clip_cutter(spec: dict, mm: float, tol: float, edge_mm: float) -> trimesh.Trimesh:
+    """A cylinder through the bore, ``tol`` wider than the bar, a voxel longer than the clip at each end."""
+    r = float(spec["r"]) * mm + tol
+    cyl = trimesh.creation.cylinder(radius=r, height=float(spec["len"]) * mm + 2 * edge_mm, sections=sections_for(r))
+    a = np.asarray(spec["a"], float)
+    x = np.asarray(spec["x"], float)
+    m = np.eye(4)
+    m[:3, 0], m[:3, 1], m[:3, 2] = x, np.cross(a, x), a
+    m[:3, 3] = np.asarray(spec["c"], float) * mm
+    cyl.apply_transform(m)
+    return cyl
+
+
+def ease_joints(mesh: trimesh.Trimesh, stored: list[dict], mm: float, tol: float, edge_mm: float
+                ) -> tuple[trimesh.Trimesh, dict[str, int]]:
+    """Widen the ball sockets and clip bores (narrow them when ``tol`` is negative). Returns (mesh, ``sockets`` and ``clips`` counts)."""
+    done = {"sockets": 0, "clips": 0}
+    if not mesh.is_watertight:
+        return mesh, done
+    if tol == 0:
+        return mesh, done
+    if tol < 0:
+        return _narrow(mesh, stored, mm, -tol, edge_mm)
+    tools: list[trimesh.Trimesh] = []
+    kinds: list[str] = []
+    seats: list[tuple[np.ndarray, float]] = []
+    for s in stored:
+        if s["kind"] == "socket" and "seat" in s:
+            centre = np.asarray(s["c"], float) * mm
+            tool = seat_cutter(mesh, centre, float(s["seat"]) * mm, tol)
+            if tool is not None:
+                tools.append(tool)
+                kinds.append("sockets")
+                seats.append((centre, float(s["seat"]) * mm))
+        elif s["kind"] == "socket":
+            radius = socket_radius(mesh, np.asarray(s["c"], float) * mm, mm)
+            if radius:
+                tools.append(_sphere(np.asarray(s["c"], float) * mm, radius + tol))
+                kinds.append("sockets")
+        elif s["kind"] == "clip" and clip_ok(mesh, s, mm):
+            tools.append(clip_cutter(s, mm, tol, edge_mm))
+            kinds.append("clips")
+    if tools:
+        mesh, ok = subtract(mesh, tools)
+        if ok:
+            for k in kinds:
+                done[k] += 1
+            if seats and mesh.is_watertight:
+                mesh = snug_seats(mesh, seats, tol)
+    return mesh, done
+
+
+def _clip_tool(spec: dict, mm: float, edge_mm: float) -> interference.Tool:
+    return lambda d: clip_cutter(spec, mm, d, edge_mm)
+
+
+def _narrow(mesh: trimesh.Trimesh, stored: list[dict], mm: float, shrink: float, edge_mm: float
+            ) -> tuple[trimesh.Trimesh, dict[str, int]]:
+    """The press-fit side: ball sockets and clip bores ``shrink`` mm smaller (the ball and bar stay as they are)."""
+    done = {"sockets": 0, "clips": 0}
+    rings: list[trimesh.Trimesh] = []
+    kinds: list[str] = []
+    bores = []
+    for s in stored:
+        if s["kind"] == "socket":
+            centre = np.asarray(s["c"], float) * mm
+            radius = socket_radius(mesh, centre, mm, float(s.get("seat", BALL_LDU)))
+            ring = interference.fatten_sphere(mesh, centre, radius, shrink) if radius else None
+            if ring is not None:
+                rings.append(ring)
+                kinds.append("sockets")
+        elif s["kind"] == "clip" and clip_ok(mesh, s, mm):
+            bores.append((_clip_tool(s, mm, edge_mm), np.asarray(s["c"], float) * mm,
+                          np.asarray(s["a"], float), np.asarray(s["x"], float)))
+    if rings:
+        mesh, ok = interference.union(mesh, rings)
+        if ok:
+            for k in kinds:
+                done[k] += 1
+    if bores:
+        mesh, done["clips"] = interference.fill_bores(mesh, bores, -shrink, edge_mm)
+    return mesh, done

@@ -1,0 +1,23 @@
+# The virtual environment made by setup.bat
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+cxscale-data/
+node_modules/
+
+# Claude Code agents' private worktrees
+.claude/worktrees/
+
+# release notes made by scripts/release_notes.py
+NOTES.md
+
+# Working notes and the design brief: kept on this computer, not published
+THINGS_TO_ADD.md
+PRODUCT.md

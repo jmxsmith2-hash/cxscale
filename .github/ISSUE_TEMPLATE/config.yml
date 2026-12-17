@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and show-and-tell
+    url: https://github.com/jmxsmith2-hash/cxscale/discussions
+    about: How do I ..., which clearance for my printer, and photos of what you printed.
+  - name: A security problem
+    url: https://github.com/jmxsmith2-hash/cxscale/security/advisories/new
+    about: Report it privately, not in an issue.

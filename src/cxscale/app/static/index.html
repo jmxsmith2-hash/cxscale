@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CXscale</title>
+<link rel="stylesheet" href="static/app.css">
+<script>try { var t = localStorage.getItem("cxscale.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%23C23B22'/%3E%3Crect x='1' y='25' width='30' height='6' rx='3' fill='%238C2614'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M14.4 10.2A5.3 5.3 0 1 0 14.4 17.4'/%3E%3Cpath d='M18.6 9L25.6 18.6M18.6 18.6L25.6 9'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body data-view="sets">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="CXscale"></aside>
+  <aside class="rail" aria-label="Sets">
+    <div class="rail-head">
+      <h2 id="sets-title">Sets</h2>
+      <a class="btn small primary" href="#add" aria-label="Add a set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</a>
+    </div>
+    <input type="search" class="search" id="set-search" placeholder="Find a set" aria-label="Find a set" aria-keyshortcuts="/" autocomplete="off" hidden>
+    <div class="set-sort" id="set-sort-row" hidden>
+      <label for="set-sort">Order</label>
+      <select id="set-sort">
+        <option value="id">By number</option>
+        <option value="name">By name</option>
+        <option value="recent">Opened lately</option>
+        <option value="printing">Printing first</option>
+      </select>
+    </div>
+    <div class="sets" id="set-list" role="list"></div>
+  </aside>
+  <main class="stage-main">
+    <div class="wrap" id="main"><div class="panel"><div class="empty"><div class="skeleton" style="width:12rem"></div><div class="skeleton" style="width:20rem"></div></div></div></div>
+  </main>
+</div>
+<div id="toast" class="toast" aria-live="assertive"></div>
+<script src="static/js/shell.js"></script>
+<script src="static/js/base.js"></script>
+<script src="static/js/printer.js"></script>
+<script src="static/js/add.js"></script>
+<script src="static/js/progress.js"></script>
+<script src="static/js/welcome.js"></script>
+<script src="static/js/tour.js"></script>
+<script src="static/js/learn.js"></script>
+<script src="static/js/news.js"></script>
+<script src="static/js/set.js"></script>
+<script src="static/js/builds.js"></script>
+<script src="static/js/track.js"></script>
+<script src="static/js/model.js"></script>
+<script src="static/js/library.js"></script>
+<script src="static/js/results.js"></script>
+<script src="static/js/palette.js"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>

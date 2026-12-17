@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # weekly, with whatever the libraries have released since: manifold3d 4 broke the fit test between two pushes
+    - cron: "41 5 * * 2"
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: tests / ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13"]
+        include:
+          # CXscale is a Windows app: folder locks, process stops and install paths only show up here
+          - os: windows-latest
+            python: "3.12"
+          # ... and it sets itself up on a Mac too (setup.sh)
+          - os: macos-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: python -m mypy src
+      - run: python -m pytest -q -n auto
+
+  oldest:
+    # the oldest versions pyproject.toml allows (uv's lowest-direct): a floor that no longer holds fails here, not
+    # on someone's computer with an older library
+    name: tests / oldest dependencies / py3.11
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.11 && uv pip install --resolution lowest-direct -e ".[dev]"
+      - run: uv pip list
+      - run: .venv/bin/python -m pytest -q -n auto
+
+  window:
+    # the window's pages in Chromium (tests/window/pages.js): no script errors, and what only a browser shows working
+    name: window / chromium
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -e ".[dev]"
+      - run: npm install --no-save playwright@1.49.1 axe-core@4.14.1
+      - run: npx playwright install --with-deps chromium
+      - run: python -m pytest -q tests/test_window_pages.py -rs
+
+  setup-script:
+    # setup.sh on macOS and Linux: a .venv, the install, the launcher (an app on a Mac, a menu entry on Linux), doctor
+    name: setup.sh / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: ./setup.sh
+      - run: test -x .venv/bin/cxscale && .venv/bin/cxscale scales
+      - if: runner.os == 'macOS'
+        run: test -x ~/Applications/CXscale.app/Contents/MacOS/CXscale && test -f ~/Applications/CXscale.app/Contents/Resources/CXscale.png
+      - if: runner.os == 'Linux'
+        run: test -f ~/.local/share/applications/cxscale.desktop && test -f ~/.local/share/icons/cxscale.png
+
+  setup-windows:
+    # setup.bat on Windows: a .venv, the install, the desktop shortcut, doctor (no one to answer, so it asks nothing)
+    name: setup.bat / windows-latest
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: cmd /c "setup.bat < NUL"
+      - run: |
+          .venv\Scripts\cxscale.exe scales
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath("Desktop")) "CXscale.lnk"))) { exit 1 }
