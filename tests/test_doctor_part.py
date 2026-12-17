@@ -92,6 +92,7 @@ def test_doctor_reads_the_settings_file_and_the_bed(capsys, nothing_found, ldraw
 
 
 def test_doctor_json_when_everything_is_found(capsys, monkeypatch, nothing_found, ldraw, blender):
+    from cxscale.core import report
     from cxscale.core.paths import home
 
     monkeypatch.setenv("LDRAW_DIR", str(ldraw))
@@ -102,7 +103,8 @@ def test_doctor_json_when_everything_is_found(capsys, monkeypatch, nothing_found
 
     assert json.loads(out) == {"version": __version__, "python": platform.python_version(),
                                "system": f"{platform.system()} {platform.release()} ({platform.machine()})",
-                               "home": str(home()), "ldraw": str(ldraw), "blender": str(blender),
+                               # (written with ~ where they are in the home folder, as pytest's are on Windows)
+                               "home": report.tidy(home()), "ldraw": report.tidy(ldraw), "blender": report.tidy(blender),
                                "bed_mm": [256.0, 256.0, 256.0]}
 
 
@@ -200,7 +202,7 @@ def test_a_report_writes_the_home_folder_as_a_tilde(monkeypatch, tmp_path):
     from cxscale.core import report
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "alice")
-    assert report.tidy(tmp_path / "alice" / ".cxscale" / "ldraw") == "~/.cxscale/ldraw"
+    assert report.tidy(tmp_path / "alice" / ".cxscale" / "ldraw") == str(Path("~", ".cxscale", "ldraw"))   # (~\.cxscale\ldraw on Windows)
     assert report.tidy(tmp_path / "alice") == "~"
     assert report.tidy(tmp_path / "alicea" / "x") == str(tmp_path / "alicea" / "x")      # not a folder in it
     assert report.tidy("/opt/blender/blender") == "/opt/blender/blender" and report.tidy(None) is None

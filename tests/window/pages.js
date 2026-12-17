@@ -614,11 +614,14 @@ async function run() {
           return !one && seen() === (all.length >= 4);
         })();
     }), `${tag} the list of sets sorts by name and printing first`);
-    // CXscale not answering: the bar names this computer's starter (the tests run on Linux)
-    await p.evaluate(() => offline(true));
-    check(await p.evaluate(() => /CXscale\.sh/.test(document.getElementById("offline").textContent)
-      && !/\.bat/.test(document.getElementById("offline").textContent)), `${tag} the offline bar names ./CXscale.sh here`);
-    await p.evaluate(() => offline(false));
+    // CXscale not answering: the bar names this computer's starter (the tests run on Linux). Shown and read in one
+    // go: the window's next answer from CXscale takes the bar away, and one can come in between two evaluates
+    check(await p.evaluate(() => {
+      offline(true);
+      const text = document.getElementById("offline").textContent;
+      offline(false);
+      return /CXscale\.sh/.test(text) && !/\.bat/.test(text);
+    }), `${tag} the offline bar names ./CXscale.sh here`);
     // the theme button: as the system, then light, then dark whatever the system says; kept; back to the system
     const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const asSystem = await bg();
