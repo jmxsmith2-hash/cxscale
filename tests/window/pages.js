@@ -637,8 +637,13 @@ async function run() {
     check(await p.evaluate(() => scrollY) === 0, `${tag} a page opened from another starts at its top`);
     for (const view of ["start", "sets", "model", "add", "printer", "library", "learn"]) {
       await p.goto(base + "/#" + view);
-      await p.waitForTimeout(600);
-      check(await p.locator("#main").textContent().then(t => t.trim().length > 0), `${tag} #${view} draws`);
+      // drawn: something in #main, and the same a moment later (what it fetches has come in)
+      const drawn = await p.waitForFunction(async () => {
+        const now = document.getElementById("main").innerHTML;
+        await new Promise(r => setTimeout(r, 150));
+        return now.trim().length > 0 && now === document.getElementById("main").innerHTML;
+      }, null, { timeout: 5000 }).then(() => true, () => false);
+      check(drawn, `${tag} #${view} draws`);
       const shown = await p.evaluate(() => [...document.querySelectorAll("[hidden]")].filter(e => e.getClientRects().length).map(e => e.id || e.className));
       check(shown.length === 0, `${tag} #${view}: nothing marked hidden shows: ${shown.join(", ")}`);
       if (!AXE) continue;

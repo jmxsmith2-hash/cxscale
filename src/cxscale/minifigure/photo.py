@@ -227,5 +227,5 @@ def suggest(photo: np.ndarray, corners_px: Sequence[Point], k: int = 6) -> list[
     for j in range(k):
         mine = near == j
         if mine.mean() >= MIN_SHARE:
-            out.append((rgb_hex(np.median(sample[mine], axis=0)), float(mine.mean())))
+            out.append((rgb_hex(np.median(sample[mine], axis=0).tolist()), float(mine.mean())))
     return sorted(out, key=lambda c: -c[1])
