@@ -21,7 +21,7 @@ NS = {"c": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02",
       "m": "http://schemas.microsoft.com/3dmanufacturing/material/2015/02"}
 
 
-def test_a_3mf_holds_one_coloured_part_in_millimetres(tmp_path):
+def test_a_3mf_holds_one_colored_part_in_millimeters(tmp_path):
     path = tmp_path / "p.3mf"
     write_3mf(path, trimesh.creation.box(extents=[10, 20, 30]), "A <&> part", "yellow", "#F2CD37", {"Quantity": "7"})
     with zipfile.ZipFile(path) as z:
@@ -114,7 +114,7 @@ def test_build_set_writes_one_named_3mf_per_part_and_a_manifest(tmp_path):
     r = build_set(s, 2, builder=fake_builder(tmp_path))
     assert r.clearance == "loose" and r.clearance_mm == 0.3 and r.scale_label == "2x"
     files = sorted(p.relative_to(r.out_dir).as_posix() for p in __import__("pathlib").Path(r.out_dir).glob("*/*.3mf"))
-    assert files == ["all_parts/cube_test_cube_yellow_x12.3mf", "plates/all_colours.3mf",
+    assert files == ["all_parts/cube_test_cube_yellow_x12.3mf", "plates/all_colors.3mf",
                      "plates/yellow.3mf", "yellow/cube_test_cube_yellow_x12.3mf"]   # red is in the set too
     assert r.parts[0].file_3mf == "yellow/cube_test_cube_yellow_x12.3mf"
     manifest = json.loads(open(r.out_dir + "/manifest.json").read())

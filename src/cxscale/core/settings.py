@@ -157,7 +157,7 @@ class Settings(BaseModel):
     cloth_min_mm: float = Field(0.8, ge=CLOTH_RANGE[0], le=CLOTH_RANGE[1])   # a cloth part (a cape, a skirt) thinner than this is made this thick (four 0.2 mm layers); 0: as drawn
     bed_temp_c: int | None = Field(None, ge=BED_TEMP_RANGE[0], le=BED_TEMP_RANGE[1])   # every plate type's bed temperature, first layer and the rest, for every filament; None: each filament preset's own (Generic PLA: 55 on textured PEI)
     ams_slots: int = Field(4, ge=1)   # filaments the printer can change between in one print
-    merge_prints: bool = True  # a print with more colours than ams_slots has its closest merged to fit; off keeps every colour (Bambu Studio asks for a spool swap)
+    merge_prints: bool = True  # a print with more colors than ams_slots has its closest merged to fit; off keeps every color (Bambu Studio asks for a spool swap)
     split_big: bool = True     # a part too big for the bed is also cut into pieces that fit, with pins to line them up (outputs/split.py)
     plates_by_step: bool = False   # a set with building steps gets its plates in step order (sets/stepplates.py)
     step_files: bool = False       # ... and each step a 3MF of its own, with as many plates as it needs (plates/steps/)
@@ -175,11 +175,11 @@ class Settings(BaseModel):
     prebuild_min_free_gb: float = Field(20.0, ge=0)     # the library pre-build stops when the disk has less free than this
     flow_mm3_per_s: float = Field(FLOW, gt=0)           # average deposited volume per second, for the time estimate
     minutes_per_mm: float = Field(0.19, ge=0)           # ... and the time each mm of a part's height adds (layer changes, cooling)
-    plate_start_minutes: float = Field(7.5, ge=0)       # ... and the printer's own start (heating, levelling) before each plate
+    plate_start_minutes: float = Field(7.5, ge=0)       # ... and the printer's own start (heating, leveling) before each plate
     estimate_version: int = ESTIMATE_VERSION            # the time estimate these settings were saved under (see load)
     spool_price: float = Field(0.0, ge=0)                # what a spool of the filament costs (0: costs aren't shown)
     spool_g: float = Field(1000.0, gt=0)                 # ... and the filament on it, in grams
-    filament_on_hand: dict[str, float] = {}              # colour -> grams of it you have (a colour not here isn't counted)
+    filament_on_hand: dict[str, float] = {}              # color -> grams of it you have (a color not here isn't counted)
     currency: str = Field("$", max_length=4)             # put before a cost: "$", "€", "£", "kr " ...
     emblem_svg: str = ""                                 # an SVG engraved in every stud top; empty: plain studs
     emblem_min_scale: float = Field(1.0, ge=1)           # parts scaled this much or more get the emblem (1: every stud)
@@ -199,6 +199,13 @@ class Settings(BaseModel):
     rebrickable_api_key: str = ""    # fetches a set's parts list by number (rebrickable.com: Settings, API); or REBRICKABLE_API_KEY
     printer: str = ""                                    # the printer in use ("" until you name one)
     printers: dict[str, Printer] = {}                    # every named printer; the one in use is kept in step
+
+    @field_validator("filament_on_hand")
+    @classmethod
+    def _on_hand(cls, v: dict[str, float]) -> dict[str, float]:
+        # a color saved before colors were spelled the American way (light-bluish-grey) under today's name
+        from cxscale.sets.colors import renamed
+        return {renamed(k): g for k, g in v.items()}
 
     @field_validator("clearance_by_scale")
     @classmethod

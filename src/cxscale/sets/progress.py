@@ -1,13 +1,13 @@
 """Printing a big set: which plates are off the printer, what is left, and the pieces that failed.
 
-What counts is how many pieces of each part (in each colour) have come off the printer good, so a rebuild that
+What counts is how many pieces of each part (in each color) have come off the printer good, so a rebuild that
 packs the plates differently keeps what you have printed. Which plates you ticked is kept too, with the layout
 they were ticked on; after a rebuild the plates are ticked again from the pieces, first plate first.
 
 ``share`` deals the plates still to print between several printers, so a big set finishes sooner.
 
 A piece that came out wrong is taken off the count and put on a reprint list; ``reprint`` writes
-``reprint.3mf`` in the build's folder with just those pieces (one colour to a plate), and ``reprinted``
+``reprint.3mf`` in the build's folder with just those pieces (one color to a plate), and ``reprinted``
 counts them in. Kept in ``~/.cxscale/progress/<set>/<scale>-<clearance>.json``.
 """
 
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import cast
 
 import trimesh
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from cxscale.core import settings as settings_mod
 from cxscale.core.paths import home
@@ -44,10 +44,23 @@ class NotBuilt(LookupError):
 
 
 class Tracked(BaseModel):
-    printed: dict[str, int] = {}        # "part|colour" -> good pieces off the printer
-    failed: dict[str, int] = {}         # "part|colour" -> pieces to print again
+    printed: dict[str, int] = {}        # "part|color" -> good pieces off the printer
+    failed: dict[str, int] = {}         # "part|color" -> pieces to print again
     plates_done: list[int] = []         # plate numbers ticked ...
     layout: str = ""                    # ... on this layout of the plates
+
+    @field_validator("printed", "failed")
+    @classmethod
+    def _renamed(cls, v: dict[str, int]) -> dict[str, int]:
+        """Pieces tracked before colors were spelled the American way ("3001|light-bluish-grey") under today's
+        names, so they still match the plates."""
+        out: dict[str, int] = {}
+        for k, n in v.items():
+            part, bar, rest = k.partition("|")
+            color, bar2, piece = rest.partition("|")
+            k = f"{part}{bar}{colors.renamed(color)}{bar2}{piece}"
+            out[k] = out.get(k, 0) + n
+        return out
 
 
 class PlateState(BaseModel):
@@ -57,8 +70,8 @@ class PlateState(BaseModel):
     done: bool
     file: str
     file_plate: int
-    parts: list[dict]                   # id, name, copies, piece, and its colour on a plate of several
-    colors: list[str] = []              # every colour on it, when it has more than one (plates by step)
+    parts: list[dict]                   # id, name, copies, piece, and its color on a plate of several
+    colors: list[str] = []              # every color on it, when it has more than one (plates by step)
     steps: list[int] = []               # plates by step: the building steps it is for (1 is the first)
     step_labels: list[str] = []         # ... and what those steps are called ("Minifigure 1", "7")
     by_object: bool = False             # printed one piece at a time
@@ -86,8 +99,8 @@ class ProgressView(BaseModel):
 
 
 def _stock(c: dict, st: settings_mod.Settings) -> dict:
-    """What you have of a colour (``filament_on_hand``), how much you are short, and the spools that makes:
-    ``on_hand`` None when you don't keep count of that colour."""
+    """What you have of a color (``filament_on_hand``), how much you are short, and the spools that makes:
+    ``on_hand`` None when you don't keep count of that color."""
     have = st.filament_on_hand.get(c["color"]) if c.get("material", "PLA") == "PLA" else None   # (PLA is counted)
     if have is None:
         return {"on_hand": None, "short_g": 0.0, "spools_to_buy": 0}
@@ -96,7 +109,7 @@ def _stock(c: dict, st: settings_mod.Settings) -> dict:
 
 
 def _key(part_id: str, color: str, piece: str = "") -> str:
-    """"part|colour", or "part|colour|piece 2 of 3" for one piece of a part cut to fit the bed (or its "pin")."""
+    """"part|color", or "part|color|piece 2 of 3" for one piece of a part cut to fit the bed (or its "pin")."""
     return f"{part_id}|{color}" + (f"|{piece}" if piece else "")
 
 
@@ -158,7 +171,7 @@ def _write(set_id: str, scale: float, tol: Tolerance, t: Tracked) -> None:
 
 
 def _needs(b: SetBuild) -> dict[int, dict[str, int]]:
-    """Plate number -> part|colour -> copies on it."""
+    """Plate number -> part|color -> copies on it."""
     out: dict[int, dict[str, int]] = {}
     for p in b.plates:
         mine = out.setdefault(p.number, {})
@@ -169,7 +182,7 @@ def _needs(b: SetBuild) -> dict[int, dict[str, int]]:
 
 
 def _on_each(b: SetBuild) -> dict[str, int]:
-    """part|colour -> copies on all the plates."""
+    """part|color -> copies on all the plates."""
     out: dict[str, int] = {}
     for needs in _needs(b).values():
         for k, n in needs.items():
@@ -226,7 +239,7 @@ def printing(set_id: str) -> dict | None:
 
 
 def printed_copies(set_id: str, scale: float, tol: Tolerance) -> tuple[dict[tuple[str, str], int], bool]:
-    """(part, colour) -> whole copies come off the printer good (a part cut to fit the bed: the copies of which
+    """(part, color) -> whole copies come off the printer good (a part cut to fit the bed: the copies of which
     every piece has come off), and whether anything is ticked at all. Raises ``NotBuilt``."""
     b, t = _load(set_id, scale, tol)
     on = _on_each(b)
@@ -260,7 +273,7 @@ def view(set_id: str, scale: float, tol: Tolerance) -> ProgressView:
                          colors=p.colors, steps=p.steps,
                          step_labels=getattr(p, "step_labels", None) or [], by_object=p.by_object, material=p.material)
               for p in b.plates]
-    by_color: dict[tuple[str, str], dict] = {}          # each spool: a colour, in PLA or (cloth) TPU
+    by_color: dict[tuple[str, str], dict] = {}          # each spool: a color, in PLA or (cloth) TPU
     for k, n in left_pieces.items():
         if _whole(k) in each:
             part = each[_whole(k)]
@@ -321,7 +334,7 @@ def fail(set_id: str, scale: float, tol: Tolerance, part_id: str, color: str, co
     b, t = _load(set_id, scale, tol)
     if count < 1:
         raise ValueError("count at least one piece")
-    k = _key(part_id, colors.normalise(color), piece)
+    k = _key(part_id, colors.normalize(color), piece)
     if not any(_key(p.id, p.color) == k for p in b.parts) and k not in _on_each(b):
         raise ValueError(f"the set has no {part_id}{' ' + piece if piece else ''} in {color}")
     if t.printed.get(k, 0) < count:
@@ -345,7 +358,7 @@ def _painted(path: Path) -> bool:
 
 
 def reprint(set_id: str, scale: float, tol: Tolerance) -> tuple[Path | None, list[str]]:
-    """Write ``reprint.3mf``: every piece on the reprint list, on plates of one colour each. A printed part
+    """Write ``reprint.3mf``: every piece on the reprint list, on plates of one color each. A printed part
     (with its print painted on) keeps its own file instead, which the second value lists, ``"2 x red/....3mf"``."""
     b, t = _load(set_id, scale, tol)        # (a part the build no longer has is off the list)
     if not t.failed:
@@ -402,7 +415,7 @@ def reset(set_id: str, scale: float, tol: Tolerance) -> None:
 
 
 # -- sharing the plates between printers -------------------------------------------------------------------------
-SWAP_MINUTES = 10.0     # a spool change, roughly: a printer is given a colour it already has unless that costs more
+SWAP_MINUTES = 10.0     # a spool change, roughly: a printer is given a color it already has unless that costs more
 
 
 class SharedPlate(BaseModel):
@@ -433,7 +446,7 @@ class ShareView(BaseModel):
 
 
 def _spool(p: PlateInfo) -> str:
-    """The spool a plate prints from: its colour, and "black TPU" for a TPU plate (cloth parts)."""
+    """The spool a plate prints from: its color, and "black TPU" for a TPU plate (cloth parts)."""
     return p.color + (" TPU" if p.material == "TPU" else "")
 
 
@@ -457,7 +470,7 @@ def _takes(bed: tuple[float, float, float], packed: tuple[float, float, float]) 
 
 def _loads(where: dict[int, int], todo: list[PlateInfo], cost: dict[int, tuple[float, float]],
            speed: list[float]) -> list[float]:
-    """Minutes each printer is busy: its plates at its speed, and a spool change for each colour after its first."""
+    """Minutes each printer is busy: its plates at its speed, and a spool change for each color after its first."""
     busy = [0.0] * len(speed)
     spools: list[set[str]] = [set() for _ in speed]
     for p in todo:
@@ -472,7 +485,7 @@ def _spools(where: dict[int, int], todo: list[PlateInfo]) -> int:
 
 
 def _deal_by_plate(todo: list[PlateInfo], cost: dict[int, tuple[float, float]], speed: list[float]) -> dict[int, int]:
-    """Longest plate first, each to the printer that would be done with it soonest (its colour loaded counts)."""
+    """Longest plate first, each to the printer that would be done with it soonest (its color loaded counts)."""
     finish = [0.0] * len(speed)
     loaded: list[set[str]] = [set() for _ in speed]
     where = {}
@@ -486,8 +499,8 @@ def _deal_by_plate(todo: list[PlateInfo], cost: dict[int, tuple[float, float]], 
     return where
 
 
-def _deal_by_colour(todo: list[PlateInfo], cost: dict[int, tuple[float, float]], speed: list[float]) -> dict[int, int]:
-    """Whole colours to printers, biggest first, then plates moved off the busiest printer while that helps."""
+def _deal_by_color(todo: list[PlateInfo], cost: dict[int, tuple[float, float]], speed: list[float]) -> dict[int, int]:
+    """Whole colors to printers, biggest first, then plates moved off the busiest printer while that helps."""
     groups: dict[str, list[PlateInfo]] = {}
     for p in todo:
         groups.setdefault(p.color, []).append(p)
@@ -540,7 +553,7 @@ def share(set_id: str, scale: float, tol: Tolerance, printers: list[str] | None 
 
     ``printers`` names printers kept in the settings (each at its own speed; a printer whose bed is smaller than the
     one the plates were packed for is left out). ``count`` instead shares them between that many printers like the
-    one in use. Each colour goes whole to one printer where that keeps them even, and plates are then moved from
+    one in use. Each color goes whole to one printer where that keeps them even, and plates are then moved from
     the busiest printer to the others while that brings the end sooner; each spool after a printer's first counts
     as ``SWAP_MINUTES``. Dealing plate by plate, longest first, is tried too, and the sooner of the two is kept."""
     b, t = _load(set_id, scale, tol)
@@ -570,13 +583,13 @@ def share(set_id: str, scale: float, tol: Tolerance, printers: list[str] | None 
         raise ValueError("none of those printers can take these plates")
     done = _done_plates(b, t)
     cost = _plate_minutes(b)
-    # dealt by spool: a TPU plate's colour is a spool of its own ("black TPU"), not the PLA of that colour
+    # dealt by spool: a TPU plate's color is a spool of its own ("black TPU"), not the PLA of that color
     plain = {p.number: p for p in b.plates}
     todo = [p.model_copy(update={"color": _spool(p)}) for p in b.plates if p.number not in done]
     speed = [m[1] for m in machines]
-    by_colour = _deal_by_colour(todo, cost, speed)
+    by_color = _deal_by_color(todo, cost, speed)
     by_plate = _deal_by_plate(todo, cost, speed)
-    where = min((by_colour, by_plate), key=lambda w: (max(_loads(w, todo, cost, speed)), _spools(w, todo)))
+    where = min((by_color, by_plate), key=lambda w: (max(_loads(w, todo, cost, speed)), _spools(w, todo)))
     finish = _loads(where, todo, cost, speed)
     given: list[list[tuple[SharedPlate, float]]] = [[] for _ in machines]
     for p in todo:

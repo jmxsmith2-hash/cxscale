@@ -1,16 +1,16 @@
-"""Printed patterns: which colour each face of a finished part is.
+"""Printed patterns: which color each face of a finished part is.
 
-LDraw draws a print as coloured triangles lying on the part's surface. The remesh rebuilds the surface and
-loses them, so they are put back here: every point of the finished surface takes the colour of the pattern
+LDraw draws a print as colored triangles lying on the part's surface. The remesh rebuilds the surface and
+loses them, so they are put back here: every point of the finished surface takes the color of the pattern
 triangle it lies on (within the remesh's error, and facing the same way).
 
-A face that crosses the edge of a colour is not cut, which would change the mesh. It is described as a tree:
+A face that crosses the edge of a color is not cut, which would change the mesh. It is described as a tree:
 the face is split into four smaller triangles (a corner each, and the middle), and those again, until every
-piece is one colour or is ``RESOLUTION_MM`` across. That is the form Bambu Studio keeps painted faces in, and
-it makes the edge of a colour as fine as a nozzle can print it at any scale, however coarse the mesh.
+piece is one color or is ``RESOLUTION_MM`` across. That is the form Bambu Studio keeps painted faces in, and
+it makes the edge of a color as fine as a nozzle can print it at any scale, however coarse the mesh.
 
 A tree is a list of numbers read front to back: ``SPLIT`` is followed by its four pieces (the piece at
-corner 0, at corner 1, at corner 2, then the middle one); any other number is a colour, 0 for the part's own.
+corner 0, at corner 1, at corner 2, then the middle one); any other number is a color, 0 for the part's own.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ SPLIT = -1
 RESOLUTION_MM = 0.2        # the smallest piece: finer than a 0.4 mm nozzle draws
 COARSE_MM = 1.6            # pieces are made at least this small wherever a pattern is near, so no detail is stepped over
 MAX_DEPTH = 10
-FACING = 0.5               # a face takes a pattern triangle's colour only when they face within 60 degrees
+FACING = 0.5               # a face takes a pattern triangle's color only when they face within 60 degrees
 INSIDE = 1e-6              # slack on a pattern triangle's edges, so the seam between two of them has no gap
 BATCH = 4_000_000          # most point-triangle pairs tested at once
 GRID_MAX_ENTRIES = 4_000_000   # most (cell, triangle) pairs in the grid over the pattern
@@ -53,7 +53,7 @@ class _Pattern:
     cost of a point is then the same on a huge face as on a small one, and does not grow with the pattern.
     """
 
-    def __init__(self, tris: np.ndarray, colours: np.ndarray, tol: float):
+    def __init__(self, tris: np.ndarray, colors: np.ndarray, tol: float):
         e0, e1 = tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
         n = np.cross(e0, e1)
         size = np.linalg.norm(n, axis=1)
@@ -64,7 +64,7 @@ class _Pattern:
         self.d01 = np.einsum("ij,ij->i", self.e0, self.e1)
         self.d11 = np.einsum("ij,ij->i", self.e1, self.e1)
         self.den = self.d00 * self.d11 - self.d01 * self.d01
-        self.colour = np.asarray(colours)[ok]
+        self.color = np.asarray(colors)[ok]
         self.lo, self.hi = tris[ok].min(axis=1), tris[ok].max(axis=1)
         self.tol = tol
         if len(self.a):
@@ -156,8 +156,8 @@ class _Pattern:
             done = stop
         return out
 
-    def colours_at(self, points: np.ndarray, normals: np.ndarray) -> np.ndarray:
-        """The colour at each point (and the unit normal of the face it is on): that of the nearest triangle it
+    def colors_at(self, points: np.ndarray, normals: np.ndarray) -> np.ndarray:
+        """The color at each point (and the unit normal of the face it is on): that of the nearest triangle it
         lies on within the tolerance and facing its face, else 0."""
         out = np.zeros(len(points), dtype=int)
         if not len(points):
@@ -196,73 +196,73 @@ class _Pattern:
         p, t = p[order], t[order]
         first = np.ones(len(p), dtype=bool)
         first[1:] = p[1:] != p[:-1]
-        out[p[first]] = self.colour[t[first]]
+        out[p[first]] = self.color[t[first]]
 
 
-def _tree(tri: np.ndarray, colours_at: Callable[[np.ndarray], np.ndarray]) -> Tree:
-    """The tree of one face (a 3x3 array of corners), given a function for the colour at each point."""
-    return _trees(tri[None], lambda points, owner: colours_at(points))[0]
+def _tree(tri: np.ndarray, colors_at: Callable[[np.ndarray], np.ndarray]) -> Tree:
+    """The tree of one face (a 3x3 array of corners), given a function for the color at each point."""
+    return _trees(tri[None], lambda points, owner: colors_at(points))[0]
 
 
-def _trees(corners: np.ndarray, colours_at: Callable[[np.ndarray, np.ndarray], np.ndarray]) -> list[Tree]:
+def _trees(corners: np.ndarray, colors_at: Callable[[np.ndarray, np.ndarray], np.ndarray]) -> list[Tree]:
     """The tree of each face (corners (F,3,3)), all at once: one depth at a time, with every piece of every face
-    that is not yet one colour split in four. ``colours_at(points, face)`` is the colour at points, each on a face."""
+    that is not yet one color split in four. ``colors_at(points, face)`` is the color at points, each on a face."""
     longest = np.linalg.norm(corners - np.roll(corners, 1, axis=1), axis=2).max(axis=1)
     with np.errstate(divide="ignore"):
         forced = np.where(longest > COARSE_MM, np.maximum(0, np.ceil(np.log2(longest / COARSE_MM))), 0).astype(int)
         fine = np.where(longest > RESOLUTION_MM, np.ceil(np.log2(longest / RESOLUTION_MM)), 0).astype(int)
     deepest = np.minimum(MAX_DEPTH, np.maximum(forced, fine))
     forced = np.minimum(forced, deepest)
-    levels: list[tuple[np.ndarray, np.ndarray]] = []       # per depth: is each piece whole, and its colour
+    levels: list[tuple[np.ndarray, np.ndarray]] = []       # per depth: is each piece whole, and its color
     tris, owner = corners, np.arange(len(corners))          # the pieces, face by face, in order
     for depth in range(MAX_DEPTH + 1):
         mids = (tris + np.roll(tris, -1, axis=1)) / 2       # the middles of sides 0-1, 1-2, 2-0
-        whole, colour = np.zeros(len(tris), dtype=bool), np.zeros(len(tris), dtype=int)
+        whole, color = np.zeros(len(tris), dtype=bool), np.zeros(len(tris), dtype=int)
         look = np.flatnonzero(depth >= forced[owner])
         if len(look):
             t = tris[look]
-            centre = t.mean(axis=1)
-            probes = np.concatenate([t, mids[look], centre[:, None]], axis=1)
-            probes += (centre[:, None] - probes) * 0.02     # just inside, so a shared edge is not asked twice
-            got = colours_at(probes.reshape(-1, 3), np.repeat(owner[look], 7)).reshape(-1, 7)
+            center = t.mean(axis=1)
+            probes = np.concatenate([t, mids[look], center[:, None]], axis=1)
+            probes += (center[:, None] - probes) * 0.02     # just inside, so a shared edge is not asked twice
+            got = colors_at(probes.reshape(-1, 3), np.repeat(owner[look], 7)).reshape(-1, 7)
             whole[look] = (got == got[:, :1]).all(axis=1) | (depth >= deepest[owner[look]])
-            colour[look] = got[:, 6]
-        levels.append((whole, colour))
+            color[look] = got[:, 6]
+        levels.append((whole, color))
         if whole.all():
             break
         t, m, owner = tris[~whole], mids[~whole], np.repeat(owner[~whole], 4)
         tris = np.stack([np.stack([t[:, 0], m[:, 0], m[:, 2]], axis=1), np.stack([m[:, 0], t[:, 1], m[:, 1]], axis=1),
                          np.stack([m[:, 1], t[:, 2], m[:, 2]], axis=1), m], axis=1).reshape(-1, 3, 3)
     below: list[Tree] = []                                  # the trees of the next depth down, four per split piece
-    for whole, colour in reversed(levels):
+    for whole, color in reversed(levels):
         here: list[Tree] = []
         k = 0
-        for is_whole, c in zip(whole.tolist(), colour.tolist(), strict=True):
+        for is_whole, c in zip(whole.tolist(), color.tolist(), strict=True):
             if is_whole:
                 here.append([c])
                 continue
             kids = below[k:k + 4]
             k += 4
             if all(len(kid) == 1 for kid in kids) and len({kid[0] for kid in kids}) == 1:
-                here.append(kids[0])                        # four pieces of one colour are one piece
+                here.append(kids[0])                        # four pieces of one color are one piece
             else:
                 here.append([SPLIT, *kids[0], *kids[1], *kids[2], *kids[3]])
         below = here
     return below
 
 
-def paint_faces(vertices: np.ndarray, faces: np.ndarray, pattern: np.ndarray, colours: np.ndarray,
+def paint_faces(vertices: np.ndarray, faces: np.ndarray, pattern: np.ndarray, colors: np.ndarray,
                 tol_mm: float) -> Paint:
-    """The colour of every face of a mesh that a pattern touches.
+    """The color of every face of a mesh that a pattern touches.
 
-    ``pattern`` is the pattern's triangles (K,3,3) in the mesh's own frame and ``colours`` a number from 1 up
-    for each. A face that is one colour throughout maps to that number, any other to its tree; a face left in
-    the part's own colour is not in the result.
+    ``pattern`` is the pattern's triangles (K,3,3) in the mesh's own frame and ``colors`` a number from 1 up
+    for each. A face that is one color throughout maps to that number, any other to its tree; a face left in
+    the part's own color is not in the result.
     """
     out: Paint = {}
     if not len(pattern) or not len(faces):
         return out
-    p = _Pattern(np.asarray(pattern, dtype=float), np.asarray(colours, dtype=int), tol_mm)
+    p = _Pattern(np.asarray(pattern, dtype=float), np.asarray(colors, dtype=int), tol_mm)
     if not len(p.a):
         return out
     corners = np.asarray(vertices, dtype=float)[np.asarray(faces)]
@@ -278,14 +278,14 @@ def paint_faces(vertices: np.ndarray, faces: np.ndarray, pattern: np.ndarray, co
     maybe, unit = maybe[keep], unit[keep]
     if not len(maybe):
         return out
-    for i, tree in zip(maybe.tolist(), _trees(corners[maybe], lambda points, face: p.colours_at(points, unit[face])), strict=True):
+    for i, tree in zip(maybe.tolist(), _trees(corners[maybe], lambda points, face: p.colors_at(points, unit[face])), strict=True):
         if tree != [0]:
             out[i] = tree[0] if len(tree) == 1 else tree
     return out
 
 
-def colours_used(paint: Paint) -> set[int]:
-    """The colour numbers (not 0) that a paint job uses."""
+def colors_used(paint: Paint) -> set[int]:
+    """The color numbers (not 0) that a paint job uses."""
     used: set[int] = set()
     for tree in paint.values():
         used.update([tree] if isinstance(tree, int) else tree)

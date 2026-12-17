@@ -93,7 +93,7 @@ function printerPanel() {
         el("div", { className: "bed", style: "flex:1" }, ...dims.map((d, i) => el("div", { className: "field" },
           el("label", { htmlFor: d.id, textContent: ["Width, mm", "Depth, mm", "Height, mm"][i] }), d)))),
       el("div", { className: "field" }, el("label", { htmlFor: "printer-ams", textContent: "AMS slots" }), el("div", { style: "max-width:10rem" }, ams),
-        el("p", { className: "muted", id: "printer-ams-note", textContent: "The colours your printer holds at once: 4 for one AMS, 8 for two, 1 with none." })),
+        el("p", { className: "muted", id: "printer-ams-note", textContent: "The colors your printer holds at once: 4 for one AMS, 8 for two, 1 with none." })),
       el("fieldset", { className: "spool" }, el("legend", { textContent: "Filament cost (optional)" }),
         el("div", { className: "spool-row" },
           el("div", { className: "field" }, el("label", { htmlFor: "spool-price", textContent: "A spool costs" }), price),
@@ -208,7 +208,7 @@ function backupPanel() {
     el("div", {}, go), msg);
 }
 
-// "Filament on hand": the grams you have of each colour, so the tracker says which colours to buy before printing.
+// "Filament on hand": the grams you have of each color, so the tracker says which colors to buy before printing.
 function filamentPanel() {
   const stock = Object.assign({}, (S.printer && S.printer.filament_on_hand) || {});
   const msg = el("p", { className: "muted", role: "status" });
@@ -232,24 +232,24 @@ function filamentPanel() {
       grams.onchange = () => { const v = Number(grams.value); if (v >= 0) put(c, v); };
       const spool = el("button", { className: "btn small", type: "button", textContent: "+ spool", title: `Add a ${S.printer && S.printer.spool_g || 1000} g spool` });
       spool.onclick = () => put(c, Number(stock[c]) + Number((S.printer && S.printer.spool_g) || 1000));
-      const drop = el("button", { className: "btn small ghost danger", type: "button", title: "Stop counting this colour", style: "padding:.25rem .375rem" }, ico("close"));
+      const drop = el("button", { className: "btn small ghost danger", type: "button", title: "Stop counting this color", style: "padding:.25rem .375rem" }, ico("close"));
       drop.setAttribute("aria-label", `Stop counting ${nice(c)}`);
       drop.onclick = () => put(c, null);
       return el("tr", {},
         el("td", { style: "text-transform:capitalize" }, el("span", { className: "swatch", style: "background:" + (COLORS[c] || COLORS.unknown) }), nice(c)),
         el("td", { style: "text-align:right" }, el("span", { className: "row", style: "justify-content:flex-end;flex-wrap:nowrap" }, grams, el("span", { className: "muted", textContent: "g" }), spool, drop)));
     });
-    body.replaceChildren(...(rows.length ? rows : [el("tr", {}, el("td", { colSpan: 2, className: "muted", textContent: "No colour counted yet." }))]));
+    body.replaceChildren(...(rows.length ? rows : [el("tr", {}, el("td", { colSpan: 2, className: "muted", textContent: "No color counted yet." }))]));
   }
-  const pick = el("select", { id: "fh-color", style: "width:auto" }, el("option", { value: "", textContent: "Choose a colour" }),
+  const pick = el("select", { id: "fh-color", style: "width:auto" }, el("option", { value: "", textContent: "Choose a color" }),
     ...Object.keys(COLORS).filter(c => c !== "unknown").sort().map(c => el("option", { value: c, textContent: nice(c) })));
-  pick.setAttribute("aria-label", "Colour");
+  pick.setAttribute("aria-label", "Color");
   const amount = el("input", { type: "number", id: "fh-grams", min: 0, step: 50, value: (S.printer && S.printer.spool_g) || 1000, style: "width:7rem" });
   amount.setAttribute("aria-label", "Grams");
   const add = el("button", { className: "btn small", type: "button" }, ico("plus"), "Add");
   add.onclick = () => {
     const v = Number(amount.value);
-    if (!pick.value) { msg.textContent = "Choose the colour first."; pick.focus(); return; }
+    if (!pick.value) { msg.textContent = "Choose the color first."; pick.focus(); return; }
     if (!(v > 0)) { msg.textContent = "Give the grams to add, more than 0."; amount.focus(); return; }
     put(pick.value, (stock[pick.value] || 0) + v);
   };
@@ -259,6 +259,6 @@ function filamentPanel() {
     cardTitle("spool", "Filament on hand", "What you have, so the tracker says what to buy"),
     el("div", { className: "tablewrap" }, el("table", {}, body)),
     el("div", { className: "row" }, pick, amount, el("span", { className: "muted", textContent: "g" }), add),
-    el("p", { className: "note", textContent: "The tracker compares each colour still to print with what you have here." }),
+    el("p", { className: "note", textContent: "The tracker compares each color still to print with what you have here." }),
     msg);
 }

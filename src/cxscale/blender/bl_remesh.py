@@ -13,7 +13,7 @@ staircase. So once the part is remeshed (and decimated), every corner is moved o
 own surface, when one is within ``SNAP`` voxels and faces the same way: curves land on the true curve, and
 corners near an edge land on one face or the other, which squares the edge up.
 
-That leaves the surface within about a fortieth of a millimetre at 2x, mostly where a decimated triangle cuts across a
+That leaves the surface within about a fortieth of a millimeter at 2x, mostly where a decimated triangle cuts across a
 curve or a sharp edge. With ``refine`` in remesh.json (mm) the solid is then refined to within that of LDraw's surface:
 each edge that crosses a crease between two of LDraw's faces gets a corner on the crease (``crease``), and each edge
 whose middle is still off gets one on the surface (``refine``), a few rounds; faces are added only where they are needed.
@@ -295,7 +295,7 @@ def _on_surface(tree, co, nor, reach):
 
 
 def crease(ob, tree, tol, reach):
-    """Square up the sharp edges the voxels leave bevelled. An edge whose two corners lie on two of LDraw's faces
+    """Square up the sharp edges the voxels leave beveled. An edge whose two corners lie on two of LDraw's faces
     that meet at an angle crosses the crease between them: it is split, and the new corner put on the crease, where
     the two faces' planes meet, nearest the edge's middle (and only if LDraw's surface is there). Both halves then
     lie on their own face. Returns the corners put on a crease."""

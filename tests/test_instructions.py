@@ -177,7 +177,7 @@ def test_the_largest_triangles_are_kept_when_a_part_has_too_many(tmp_path):
 
 def test_each_step_drawn_from_one_fill_of_each_triangle_is_the_same_picture_as_filling_them_all_again():
     """``layers`` and ``step_picture`` (each triangle filled once, as its number) against ``draw_step`` (every
-    triangle of every step filled again, in colour), pixel for pixel: triangles crossing each other and the edge,
+    triangle of every step filled again, in color), pixel for pixel: triangles crossing each other and the edge,
     thin and empty ones, a step that adds nothing and steps whose triangles lie in front of and behind earlier ones."""
     import numpy as np
 
@@ -191,8 +191,8 @@ def test_each_step_drawn_from_one_fill_of_each_triangle_is_the_same_picture_as_f
     polys[4] = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0]                # a point
     step = rng.integers(0, 6, size=n)
     step[step == 3] = 4                                            # step 3 adds nothing
-    colour = lambda: [tuple(int(c) for c in rng.integers(0, 256, 3)) for _ in range(n)]  # noqa: E731
-    d = ins.Drawing(polys=polys, step=step, full=colour(), faded=colour())
+    color = lambda: [tuple(int(c) for c in rng.integers(0, 256, 3)) for _ in range(n)]  # noqa: E731
+    d = ins.Drawing(polys=polys, step=step, full=color(), faded=color())
     for i, (shown, mine) in enumerate(ins.layers(d, 6)):
         new = np.asarray(ins.step_picture(d, shown, mine))
         assert np.array_equal(new, np.asarray(ins.draw_step(d, i))), f"step {i} differs"

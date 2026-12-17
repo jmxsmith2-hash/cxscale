@@ -166,7 +166,7 @@ def test_a_part_the_set_no_longer_has_drops_off_the_lists(built, tmp_path):
         progress.reprint("demo", 1, N)
 
 
-def test_the_filament_left_is_broken_down_by_colour(built):
+def test_the_filament_left_is_broken_down_by_color(built):
     v = progress.view("demo", 1, N)
     assert v.colors_left and {c["color"] for c in v.colors_left} == {p.color for p in v.plates}
     assert sum(c["grams"] for c in v.colors_left) == pytest.approx(v.filament_g_left, abs=0.1 * len(v.colors_left))
@@ -181,7 +181,7 @@ def test_the_filament_left_is_broken_down_by_colour(built):
     assert all(p.color in left for p in after.plates if not p.done)
 
 
-def test_the_command_line_lists_the_colours_still_to_load(built, capsys):
+def test_the_command_line_lists_the_colors_still_to_load(built, capsys):
     from cxscale import cli
     with pytest.raises(SystemExit):
         cli.main(["progress", "demo", "--scale", "1", "--clearance", "normal"])

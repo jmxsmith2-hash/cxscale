@@ -13,7 +13,7 @@ of that by position (PyMuPDF):
 4. each count's step: the step number nearest below its box, else the nearest on the page.
 
 ``match`` then sorts the pictures into pieces (the same image, or one that looks the same) and gives each piece one
-part and colour of the set (``SetDef.parts``), by its count in the parts list, its colour and its outline against
+part and color of the set (``SetDef.parts``), by its count in the parts list, its color and its outline against
 the part's own outline drawn from LDraw. The answer is a ``booklet`` for the set and a ``Reading`` of how sure each
 piece is; ``review_page`` shows both, picture beside part, and a step list (``to_csv``/``from_csv``) can be
 fixed by hand and loaded again. ``check`` compares any booklet with the set's parts list.
@@ -38,7 +38,7 @@ from cxscale.sets.model import BookletStep, SetDef, SetPart
 COUNT = re.compile(r"^(\d{1,3})\s*[x×X]$")
 ELEMENT = re.compile(r"^\d{6,8}$")
 NUMBER = re.compile(r"^\d{1,4}$")
-CSV_HEADER = ["step", "part", "colour", "qty", "bag", "book", "page"]
+CSV_HEADER = ["step", "part", "color", "qty", "bag", "book", "page"]
 DPI = 150                       # pictures are drawn from the page at this
 MASK = 48                       # outlines are compared at this many pixels across
 BIG_IMAGE = 0.4                 # an image wider or taller than this share of the page is a step's picture, not a piece
@@ -54,7 +54,7 @@ class Check:
     """A booklet against the set's parts list."""
     over: list[str] = field(default_factory=list)      # pieces the steps use more of than the set has: errors
     unknown: list[str] = field(default_factory=list)   # pieces the set doesn't have at all: errors
-    left: list[tuple[str, str, int]] = field(default_factory=list)  # (id, colour, copies) no step adds: spares
+    left: list[tuple[str, str, int]] = field(default_factory=list)  # (id, color, copies) no step adds: spares
 
     @property
     def ok(self) -> bool:
@@ -89,7 +89,7 @@ def check(s: SetDef, booklet: Sequence[BookletStep]) -> Check:
 
 
 def to_csv(s: SetDef, booklet: Sequence[BookletStep] | None = None) -> str:
-    """The step list: a line for each part and colour each step adds (``CSV_HEADER``)."""
+    """The step list: a line for each part and color each step adds (``CSV_HEADER``)."""
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(CSV_HEADER)
@@ -114,10 +114,10 @@ def from_csv(text: str) -> list[BookletStep]:
     keys = {k.strip().lower(): k for k in rows[0] if k}
     for need in ("step", "part"):
         if need not in keys:
-            raise StepListError(f"the step list has no {need!r} column (it needs step, part, colour and qty)")
+            raise StepListError(f"the step list has no {need!r} column (it needs step, part, color and qty)")
 
     def get(row: dict, name: str) -> str:
-        k = keys.get(name) or (keys.get("color") if name == "colour" else None)
+        k = keys.get(name) or (keys.get("colour") if name == "color" else None)
         return (row.get(k) or "").strip() if k else ""
 
     steps: dict[tuple[int, str], BookletStep] = {}
@@ -136,7 +136,7 @@ def from_csv(text: str) -> list[BookletStep]:
         pid = get(row, "part")
         if pid and qty > 0:
             try:
-                st.parts.append(SetPart(id=pid, qty=qty, color=get(row, "colour") or colors.UNKNOWN))
+                st.parts.append(SetPart(id=pid, qty=qty, color=get(row, "color") or colors.UNKNOWN))
             except ValueError as e:
                 raise StepListError(f"line {n}: {e}") from None
     return list(steps.values())
@@ -153,7 +153,7 @@ class Span:
 
 @dataclass
 class Picture:
-    """A piece's picture: drawn from the page, its outline (``mask``), median colour, and the image's digest."""
+    """A piece's picture: drawn from the page, its outline (``mask``), median color, and the image's digest."""
     page: int
     box: tuple[float, float, float, float]
     digest: str                     # the image's own (same image, same piece); "" for a part of a drawn page
@@ -216,7 +216,7 @@ def _spans(page) -> list[Span]:
 
 
 def _picture(page, number: int, box: tuple[float, float, float, float], digest: str) -> Picture | None:
-    """The piece in ``box`` of the page, drawn: what differs from the box's edge colour is the piece."""
+    """The piece in ``box`` of the page, drawn: what differs from the box's edge color is the piece."""
     import pymupdf
 
     x0, y0, x1, y1 = box
@@ -243,7 +243,7 @@ def _picture(page, number: int, box: tuple[float, float, float, float], digest: 
 
 
 def _square(mask: np.ndarray) -> np.ndarray:
-    """A mask scaled, keeping its shape, to fill ``MASK`` x ``MASK`` (centred)."""
+    """A mask scaled, keeping its shape, to fill ``MASK`` x ``MASK`` (centered)."""
     h, w = mask.shape
     k = MASK / max(h, w)
     small = Image.fromarray(mask.astype(np.uint8) * 255).resize((max(1, round(w * k)), max(1, round(h * k))),
@@ -449,14 +449,14 @@ def _check_order(steps: list[tuple[str, int]], book: int, notes: list[str]) -> N
 # ----------------------------------------------------------------------------------------- pictures to set parts
 
 def _hash_distance(a: Picture, b: Picture) -> float:
-    """How different two pieces' pictures are: outline (share of pixels that differ) plus colour."""
+    """How different two pieces' pictures are: outline (share of pixels that differ) plus color."""
     shape = float(np.mean(a.mask != b.mask))
     col = float(np.abs(np.subtract(a.rgb, b.rgb)).sum()) / 765
     return shape + col
 
 
 def _groups(pictures: list[Picture], same: float = 0.12) -> list[int]:
-    """A group number for each picture: the same image, or near enough the same outline and colour."""
+    """A group number for each picture: the same image, or near enough the same outline and color."""
     out: list[int] = []
     firsts: list[Picture] = []
     by_digest: dict[str, int] = {}
@@ -532,7 +532,7 @@ class Piece:
     in_steps: int                   # copies the steps' boxes add up to
     in_list: int | None             # copies the parts list at the back says (None: not in it)
     element: str = ""
-    part: tuple[str, str] | None = None     # (id, colour) of the set, or None when no part was left for it
+    part: tuple[str, str] | None = None     # (id, color) of the set, or None when no part was left for it
     cost: float = 0.0
     margin: float = 0.0             # how much worse the second best part was
     others: list[tuple[str, str]] = field(default_factory=list)   # the next best parts, for the review
@@ -558,7 +558,7 @@ class Reading:
 
 
 def match(s: SetDef, books: list[BookRead], library=None) -> Reading:
-    """Give each kind of piece the booklets show a part and colour of the set, and make the set's booklet."""
+    """Give each kind of piece the booklets show a part and color of the set, and make the set's booklet."""
     from scipy.optimize import linear_sum_assignment
 
     callouts = [c for b in books for c in b.callouts]
@@ -588,9 +588,9 @@ def match(s: SetDef, books: list[BookRead], library=None) -> Reading:
         for j, (pid, _col, qty) in enumerate(lines):
             if pid not in shapes:
                 shapes[pid] = _outlines(library, pid)
-            colour = float(np.linalg.norm((lab - labs[j]) * [0.5, 1, 1])) / 40
+            color = float(np.linalg.norm((lab - labs[j]) * [0.5, 1, 1])) / 40
             count = 0.0 if want == qty else min(1.5, 0.4 + abs(want - qty) / max(want, qty))
-            cost[i, j] = colour + count + 1.2 * _shape_cost(pc.picture, shapes[pid])
+            cost[i, j] = color + count + 1.2 * _shape_cost(pc.picture, shapes[pid])
     if kinds and lines:
         rows, cols = linear_sum_assignment(cost)
         for i, j in zip(rows, cols, strict=True):
@@ -617,7 +617,7 @@ def match(s: SetDef, books: list[BookRead], library=None) -> Reading:
                 st = index[c.step] = BookletStep(number=c.step or "?", book=b.book, page=c.page)
                 booklet.append(st)
             st.parts.append(SetPart(id=part[0], color=part[1], qty=c.count))
-    for st in booklet:                              # one line per part and colour in a step
+    for st in booklet:                              # one line per part and color in a step
         merged: dict[tuple[str, str], int] = {}
         for p in st.parts:
             merged[p.id, p.color] = merged.get((p.id, p.color), 0) + p.qty
@@ -680,7 +680,7 @@ img{{max-width:110px;max-height:90px}} tr.unsure{{background:#fff1d6}}
 @media (prefers-color-scheme: dark){{body{{background:#1b1b19;color:#eee}} tr.unsure{{background:#4a3a14}}}}</style>
 </head><body><main><h1>{html.escape(s.name)}: steps read from the instructions</h1>
 <p>{html.escape(reading.summary())}. Pieces to check are first, shaded. To fix one, download the step list, change
-its part or colour, and load it again.</p>
+its part or color, and load it again.</p>
 {f"<h2>To look at</h2><ul>{problems}</ul>" if problems else ""}
 <h2>Pieces</h2><table>{''.join(rows)}</table><h2>Steps</h2><ol>{steps}</ol></main></body></html>"""
     out = folder / "review.html"
@@ -715,7 +715,7 @@ def read_set(set_id: str, pdfs: Sequence[bytes], progress: Progress | None = Non
 
 
 PICTURES_ONLY = ("no step numbers could be read: these instructions are pictures only (older LEGO booklets are), "
-                 "so the steps have to be written as a step list (CSV: step, part, colour, qty) and loaded; "
+                 "so the steps have to be written as a step list (CSV: step, part, color, qty) and loaded; "
                  "the set's steps are unchanged")
 
 

@@ -1,6 +1,6 @@
-"""The window's colours meet WCAG 2.2 AA contrast, in light and dark (app/static/app.css's tokens).
+"""The window's colors meet WCAG 2.2 AA contrast, in light and dark (app/static/app.css's tokens).
 
-Text needs 4.5:1 against what it sits on (1.4.3); the edges of controls and colours that carry a meaning, such as a
+Text needs 4.5:1 against what it sits on (1.4.3); the edges of controls and colors that carry a meaning, such as a
 clearance's chip, need 3:1 (1.4.11). Each pair below is one the stylesheet uses."""
 
 import math
@@ -23,7 +23,7 @@ TEXT = [
     ("head-ink", "head"), ("panel", "ink"), ("panel", "bad"), ("panel", "warn"), ("panel", "ok"),   # icons' marks
     *[(f"on-{c}", c) for c in ("firm", "press", "zero", "snug", "tight", "easy", "normal", "loose")],
 ]
-# colours that mean something, and the edges of fields, switches and choices (--control; buttons carry their own
+# colors that mean something, and the edges of fields, switches and choices (--control; buttons carry their own
 # label, and --line-strong only divides panels), against the surfaces they sit on: 3:1
 SHAPES = [
     *[(c, bg) for c in ("firm", "press", "zero", "snug", "tight", "easy", "normal", "loose")
@@ -46,7 +46,7 @@ def _tokens() -> dict[str, dict[str, str]]:
 
 
 def _srgb(value: str) -> tuple[float, float, float]:
-    """A token's colour as linear sRGB (0..1): #rgb, #rrggbb or oklch(L C H)."""
+    """A token's color as linear sRGB (0..1): #rgb, #rrggbb or oklch(L C H)."""
     v = value.strip()
     if v.startswith("#"):
         h = v[1:]
@@ -55,7 +55,7 @@ def _srgb(value: str) -> tuple[float, float, float]:
         rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb)  # type: ignore[return-value]
     m = re.fullmatch(r"oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)", v)
-    assert m, f"can't read colour {value!r}"
+    assert m, f"can't read color {value!r}"
     L, C, H = (float(x) for x in m.groups())
     a, b = C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
     l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
@@ -68,7 +68,7 @@ def _srgb(value: str) -> tuple[float, float, float]:
 
 
 def _resolve(tokens: dict[str, str], name: str) -> str:
-    if name.startswith("#"):                             # a literal colour, e.g. the dark type always used on tape
+    if name.startswith("#"):                             # a literal color, e.g. the dark type always used on tape
         return name
     v = tokens[name]
     while v.startswith("var("):
@@ -86,7 +86,7 @@ def contrast(fg: str, bg: str) -> float:
 
 def test_the_contrast_formula_matches_wcags_own_examples():
     assert contrast("#000000", "#FFFFFF") == pytest.approx(21.0)
-    assert contrast("#767676", "#FFFFFF") == pytest.approx(4.54, abs=0.01)      # the classic just-passing grey
+    assert contrast("#767676", "#FFFFFF") == pytest.approx(4.54, abs=0.01)      # the classic just-passing gray
     assert contrast("oklch(1 0 0)", "#000000") == pytest.approx(21.0, abs=0.01)
 
 
@@ -106,7 +106,7 @@ def test_meanings_and_edges_have_3_to_1(scheme, fg, bg):
     assert ratio >= 3.0, f"{scheme}: --{fg} against --{bg} is {ratio:.2f}:1"
 
 
-def test_every_set_mark_colour_takes_white_letters():
+def test_every_set_mark_color_takes_white_letters():
     js = (STATIC / "js" / "base.js").read_text(encoding="utf-8")
     swatches = re.findall(r"#[0-9A-Fa-f]{6}", js[js.index("const SWATCHES"):].split(chr(10), 1)[0])
     assert len(swatches) >= 8

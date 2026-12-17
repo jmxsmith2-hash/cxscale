@@ -17,7 +17,7 @@ def test_the_excavator_ships_with_the_app():
     assert [m.id for m in s.missing] == ["yellow-frame", "yellow-wedge", "yellow-lever"]      # the bucket halves are not wanted
 
 
-def test_the_same_part_and_colour_is_merged():
+def test_the_same_part_and_color_is_merged():
     s = make(parts=[{"id": "3749", "qty": 2, "color": "red"}, {"id": "3749", "qty": 3, "color": "red"},
                     {"id": "3749", "qty": 1, "color": "blue"}])
     assert {(p.color, p.qty) for p in s.parts} == {("red", 5), ("blue", 1)}
@@ -68,13 +68,13 @@ def test_unknown_and_unsafe_set_ids():
     assert store.delete("../x") is False
 
 
-def test_colours():
-    assert colors.normalise("Yellow") == "yellow"
-    assert colors.normalise("14") == "yellow" and colors.normalise(71) == "light-bluish-grey"
-    assert colors.normalise("Dark Bluish Gray") == "dark-bluish-grey"
-    assert colors.normalise("chartreuse") == colors.UNKNOWN and colors.normalise(None) == colors.UNKNOWN
+def test_colors():
+    assert colors.normalize("Yellow") == "yellow"
+    assert colors.normalize("14") == "yellow" and colors.normalize(71) == "light-bluish-gray"
+    assert colors.normalize("Dark Bluish Gray") == "dark-bluish-gray"
+    assert colors.normalize("chartreuse") == colors.UNKNOWN and colors.normalize(None) == colors.UNKNOWN
     assert colors.hex_of("yellow").startswith("#")
-    assert colors.normalise(40) == "trans-black" and colors.normalise("Pearl Light Gray") == "pearl-light-grey"
+    assert colors.normalize(40) == "trans-black" and colors.normalize("Pearl Light Gray") == "pearl-light-gray"
     assert all(n in colors.HEX for n in colors.BY_CODE.values())
 
 
@@ -100,7 +100,7 @@ MPD = """0 FILE main.ldr
 """
 
 
-def test_ldr_counts_submodels_and_inherits_colour():
+def test_ldr_counts_submodels_and_inherits_color():
     s = importers.from_ldr(MPD, "m-1", "Model")
     got = {(p.id, p.color): p.qty for p in s.parts}
     assert got == {("3749", "yellow"): 1, ("32316", "red"): 2, ("3001s01", "red"): 2}
@@ -162,7 +162,7 @@ def test_a_shortcut_is_split_into_its_parts_and_others_stay_whole(tmp_path):
     assert lib.pieces("chain") is None                                              # segments of one thing
 
 
-def test_a_set_builds_minifigure_legs_as_separate_parts_in_the_sets_colour(tmp_path):
+def test_a_set_builds_minifigure_legs_as_separate_parts_in_the_sets_color(tmp_path):
     from cxscale.sets.buildinfo import split_shortcuts
     from cxscale.sets.model import SetDef, SetPart
 
@@ -198,8 +198,8 @@ def test_mini_figure_extras_are_known_by_ldraw_short_name():
     assert not is_minifigure_part("Brick  2 x  2", "3003")
 
 
-def test_a_colour_named_after_a_toy_theme_is_read_by_its_new_name():
-    assert colors.normalise("Fabuland Brown") == "clay-brown" and colors.normalise(450) == "clay-brown"
+def test_a_color_named_after_a_toy_theme_is_read_by_its_new_name():
+    assert colors.normalize("Fabuland Brown") == "clay-brown" and colors.normalize(450) == "clay-brown"
 
 
 def test_joints_get_at_least_normal_clearance_whatever_the_set_uses():

@@ -89,7 +89,7 @@ def test_a_fit_test_has_each_joint_once_per_number_and_its_partners_once():
     assert r.clearances == ["tight", "normal", "loose"] and r.joints == list(fittest.ROWS)
     numbered = [p for p in r.pieces if p.number]
     hold = len(fittest.HOLD_LADDER)         # the pin hold row is numbered by its own ladder
-    assert len(numbered) == 3 * 9 + hold and all(p.labelled for p in numbered)
+    assert len(numbered) == 3 * 9 + hold and all(p.labeled for p in numbered)
     assert sorted(p.joint for p in r.pieces if p.number is None) == ["axle", "ball", "bar", "hip bar", "minifigure pin",
                                                                      "neck post", "pin", "pin hold hole"]
     names = _objects(r.file_3mf)

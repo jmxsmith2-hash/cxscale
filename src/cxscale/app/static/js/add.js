@@ -25,7 +25,7 @@ function addView(main) {
   const fetchGo = el("button", { className: "btn primary", type: "button", textContent: "Fetch the set" });
   const fetchMsg = el("p", { className: "muted", role: "status", id: "fetch-msg" });
   const officialGo = el("button", { className: "btn", type: "button", textContent: "Use its official model",
-    title: "The set's model from the LDraw library (library.ldraw.org): its parts and colours, and its building steps for instructions" });
+    title: "The set's model from the LDraw library (library.ldraw.org): its parts and colors, and its building steps for instructions" });
   officialGo.onclick = once(officialGo, async () => {
     const num = fetchNum.value.trim();
     if (!num) { fetchMsg.textContent = "Give the set number first, like 10019-1."; return; }
@@ -106,7 +106,7 @@ function addView(main) {
     el("div", {}, exGo));
   main.replaceChildren(el("div", { className: "wrap" },
     el("div", { className: "page-head" }, el("span", { className: "page-kicker", textContent: "New set" }), el("h1", { textContent: "Add a set" }),
-      el("p", { textContent: "Every part of the set is then built at the scale and clearance you pick, and packed onto plates one colour at a time." })),
+      el("p", { textContent: "Every part of the set is then built at the scale and clearance you pick, and packed onto plates one color at a time." })),
     el("div", { className: "add-grid" },
       exampleCard,
       el("section", { className: "panel card", "aria-label": "By set number" },
@@ -155,7 +155,7 @@ function combineCard() {
       el("span", { id: "comb-label", style: "font-size:.8125rem;font-weight:650;color:var(--ink-2)", textContent: "Sets to combine" }), list),
     el("div", { className: "field" }, el("label", { htmlFor: "comb-id", textContent: "New set number" }), id),
     el("div", { className: "field" }, el("label", { htmlFor: "comb-name", textContent: "Name" }), name),
-    el("p", { className: "note", textContent: "The same part in the same colour is counted together, so the plates fill up. Models keep their building steps, one after another; the sets themselves stay as they are." }),
+    el("p", { className: "note", textContent: "The same part in the same color is counted together, so the plates fill up. Models keep their building steps, one after another; the sets themselves stay as they are." }),
     el("div", {}, go), msg);
 }
 

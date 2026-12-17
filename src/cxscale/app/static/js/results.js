@@ -142,7 +142,7 @@ function showDisplay(out, r) {
   out.replaceChildren(
     el("div", { className: "panel summary" },
       el("h3", { textContent: `Scale display saved (${NAMES[r.clearance]}, ${r.color.replace(/-/g, " ")})` }),
-      el("p", { textContent: `scale_display.3mf has ${r.totals.on_plates} bricks laid out on plates, about ${r.totals.filament_g} g and ${r.totals.hours} h. Every brick also has its own file, studs up${r.bricks.some(b => b.labelled) ? ", with its scale cut into its side" : ""}.` }),
+      el("p", { textContent: `scale_display.3mf has ${r.totals.on_plates} bricks laid out on plates, about ${r.totals.filament_g} g and ${r.totals.hours} h. Every brick also has its own file, studs up${r.bricks.some(b => b.labeled) ? ", with its scale cut into its side" : ""}.` }),
       el("table", {}, el("thead", {}, el("tr", {}, ...["Scale", "Size", "Where", ""].map(t => el("th", { textContent: t })))), el("tbody", {}, ...rows)),
       folderRow(r.out_dir, { display: r.color, clearance: r.clearance })),
     ...(r.warnings.length ? [alertBox("warn", "Worth knowing", "", r.warnings)] : []));
@@ -184,17 +184,17 @@ function platesPanel(r) {
   const bambu = !!(S && S.setup && S.setup.bambu_studio);
   const byStep = r.plates.some(pl => (pl.steps || []).length);
   const rows = r.plates.map(pl => {
-    const cols = plateColours(pl);
+    const cols = plateColors(pl);
     return el("details", { className: "plate", style: "--pc:" + (COLORS[pl.color] || COLORS.unknown) },
     el("summary", {},
       el("span", { className: "n" }, `Plate ${pl.number}`),
       cols.length > 1
-        ? el("span", {}, ...cols.map(c => el("span", { className: "swatch", style: "background:" + (COLORS[c] || COLORS.unknown), title: c.replace(/-/g, " ") })), `${cols.length} colours`)
+        ? el("span", {}, ...cols.map(c => el("span", { className: "swatch", style: "background:" + (COLORS[c] || COLORS.unknown), title: c.replace(/-/g, " ") })), `${cols.length} colors`)
         : el("span", {}, el("span", { className: "swatch", style: "background:" + (COLORS[pl.color] || COLORS.unknown), title: pl.color }), pl.color.replace(/-/g, " ")),
       el("span", { className: "muted num", textContent: `${pl.pieces} piece${pl.pieces === 1 ? "" : "s"}` }),
       (pl.steps || []).length ? el("span", { className: "tag", textContent: stepsText(pl.step_labels && pl.step_labels.length ? pl.step_labels : pl.steps) }) : null,
       pl.minifigure ? el("span", { className: "tag", title: "Only mini figure parts are on this plate", textContent: "mini figures" }) : null,
-      pl.by_object ? el("span", { className: "tag", title: "Printed one piece at a time, colour by colour: Bambu Studio's print sequence “by object”", textContent: "by object" }) : null,
+      pl.by_object ? el("span", { className: "tag", title: "Printed one piece at a time, color by color: Bambu Studio's print sequence “by object”", textContent: "by object" }) : null,
       ...[...new Set(pl.parts.flatMap(p => partTags(p).map(t => t.textContent)))].map(t => el("span", { className: "tag", textContent: t }))),
     el("ul", {}, ...pl.parts.map(p => el("li", { className: "num" },
         p.color ? el("span", { className: "swatch", style: "background:" + (COLORS[p.color] || COLORS.unknown), title: p.color.replace(/-/g, " ") }) : null,
@@ -215,17 +215,17 @@ function platesPanel(r) {
   const grid = el("div", { className: "plate-grid" }, ...rows.slice(0, SHOWN));
   const more = rows.length > SHOWN ? el("button", { className: "btn small", type: "button", textContent: `Show all ${rows.length} plates` }) : null;
   if (more) more.onclick = () => { grid.replaceChildren(...rows); more.remove(); };
-  const byColour = {};
-  for (const pl of r.plates) for (const c of plateColours(pl)) byColour[c] = (byColour[c] || 0) + 1;
+  const byColor = {};
+  for (const pl of r.plates) for (const c of plateColors(pl)) byColor[c] = (byColor[c] || 0) + 1;
   const shared = r.plates.filter(pl => pl.by_object).length;
   return el("section", { className: "panel plates" },
-    cardTitle("plates", "Plates", `${r.plates.length} plate${r.plates.length === 1 ? "" : "s"}, ${byStep ? "in building order" : "one colour to a plate"}`),
+    cardTitle("plates", "Plates", `${r.plates.length} plate${r.plates.length === 1 ? "" : "s"}, ${byStep ? "in building order" : "one color to a plate"}`),
     el("p", { textContent: (whole ? "Every piece is accounted for: " : "") + r.plate_summary + ". "
-      + (byStep ? `In building order: print them in turn and build each step as its plates come off. ${shared ? `${shared} plate${shared === 1 ? " shares" : "s share"} a few colours, printed one piece at a time (by object), ` : ""}` : "One colour to a plate, ")
+      + (byStep ? `In building order: print them in turn and build each step as its plates come off. ${shared ? `${shared} plate${shared === 1 ? " shares" : "s share"} a few colors, printed one piece at a time (by object), ` : ""}` : "One color to a plate, ")
       + r.plate_gap_mm + " mm between parts." }),
     el("div", { className: "folder" }, folderBtn,
       ...(bambu ? everyPlateButtons(r, files) : []), status),
-    el("div", { className: "measure" }, ...Object.entries(byColour).map(([c, n]) => el("span", {},
+    el("div", { className: "measure" }, ...Object.entries(byColor).map(([c, n]) => el("span", {},
       el("span", { className: "swatch", style: "background:" + (COLORS[c] || COLORS.unknown) }), `${c.replace(/-/g, " ")}: `, el("b", { className: "num", textContent: n })))),
     grid, more ? el("div", {}, more) : null);
 }
@@ -234,7 +234,7 @@ function platesPanel(r) {
 // button for each, with the plates it holds
 const PER_FILE = 36;
 function everyPlateButtons(r, files) {
-  const all = r.plate_files && r.plate_files.length ? r.plate_files : [files.length > 1 ? "plates/all_colours.3mf" : files[0]];
+  const all = r.plate_files && r.plate_files.length ? r.plate_files : [files.length > 1 ? "plates/all_colors.3mf" : files[0]];
   if (all.length > 1 && all.every(f => f.startsWith("plates/steps/"))) {      // a file for each step: pick one
     const stepOf = f => { const m = f.match(/(step|minifigure)-0*(\d+)(?:_(\d+))?\.3mf$/); return m ? `${m[1] === "step" ? "Step" : "Minifigure"} ${m[2]}${m[3] ? ` (part ${m[3]})` : ""}` : "Pieces in no step"; };
     const pick = el("select", { id: "step-file", "aria-label": "Step file" }, ...all.map(f => el("option", { value: f, textContent: stepOf(f) })));
@@ -249,7 +249,7 @@ function everyPlateButtons(r, files) {
   });
 }
 
-function plateColours(pl) { return pl.colors && pl.colors.length ? pl.colors : [pl.color]; }
+function plateColors(pl) { return pl.colors && pl.colors.length ? pl.colors : [pl.color]; }
 // what steps a plate is for, by their names (run.steps_text): "Minifigure 1, steps 1–3", "step 7"
 function stepsText(steps) {
   if (!steps || !steps.length) return "";
@@ -278,7 +278,7 @@ function viewButton(r, p) {
 }
 
 // What a part's printed pattern costs on each plate it's on (rough, worked out before slicing), and a switch to
-// print it plain: in its own colour, the pattern left off, from the next build
+// print it plain: in its own color, the pattern left off, from the next build
 const COSTLY_HOURS = 1;
 function printCost(r, p) {
   if (!p.print_changes && !p.plain) return null;
@@ -291,7 +291,7 @@ function printCost(r, p) {
       ? (p.print_changes ? "Its print is left off from the next build. " : "Printed plain: its print is left off. ")
       : `Its print: about ${p.print_changes.toLocaleString()} filament change${p.print_changes === 1 ? "" : "s"}, ${Math.round(p.print_purge_g)} g purged and ${hrs(p.print_hours)} of changing on each plate it's on. `;
     btn.textContent = plain ? "Print its pattern" : "Print it plain";
-    btn.title = plain ? "Print it with its pattern again, from the next build" : "Print it in its own colour, its pattern left off, from the next build";
+    btn.title = plain ? "Print it with its pattern again, from the next build" : "Print it in its own color, its pattern left off, from the next build";
     if (changed) say.textContent += "Build again to make its plates so.";
   };
   btn.onclick = async () => {

@@ -34,7 +34,7 @@ class MergeBody(BaseModel):
 
 
 class StepPlatesBody(BaseModel):
-    mode: Literal["colour", "step", "files"]    # by colour; in step order, one file; a file for each step
+    mode: Literal["color", "step", "files"]    # by color; in step order, one file; a file for each step
 
 
 class PhoneBody(BaseModel):
@@ -50,7 +50,7 @@ class EmblemBody(BaseModel):
 
 class FilamentBody(BaseModel):
     color: str
-    grams: float | None = Field(None, ge=0, le=1_000_000)       # None: stop counting this colour
+    grams: float | None = Field(None, ge=0, le=1_000_000)       # None: stop counting this color
 
 
 class PrinterBody(BaseModel):
@@ -133,9 +133,9 @@ def set_step_files(body: MergeBody) -> dict[str, bool]:
 @router.put("/api/settings/step-plates")
 def set_step_plates(body: StepPlatesBody) -> dict[str, bool]:
     """How a set with building steps lays out its plates, both settings at once so they can't disagree:
-    ``colour`` (a plate per colour), ``step`` (in step order, one file) or ``files`` (a file for each step)."""
+    ``color`` (a plate per color), ``step`` (in step order, one file) or ``files`` (a file for each step)."""
     with settings_mod.changing() as st:
-        st.plates_by_step = body.mode != "colour"
+        st.plates_by_step = body.mode != "color"
         st.step_files = body.mode == "files"
     return {"plates_by_step": st.plates_by_step, "step_files": st.step_files}
 
@@ -171,7 +171,7 @@ def set_draft(body: MergeBody) -> dict[str, bool]:
 
 @router.put("/api/settings/merge-prints")
 def set_merge_prints(body: MergeBody) -> dict[str, bool]:
-    """Keep whether a print with more colours than the AMS holds is merged down to fit."""
+    """Keep whether a print with more colors than the AMS holds is merged down to fit."""
     with settings_mod.changing() as st:
         st.merge_prints = body.on
     return {"merge_prints": st.merge_prints}
@@ -203,10 +203,10 @@ def set_emblem(body: EmblemBody) -> dict[str, Any]:
 
 @router.put("/api/filament")
 def set_filament(body: FilamentBody) -> dict[str, Any]:
-    """What you have of a colour (None: stop counting it)."""
-    name = colors.normalise(body.color)
+    """What you have of a color (None: stop counting it)."""
+    name = colors.normalize(body.color)
     if name == colors.UNKNOWN:
-        raise HTTPException(400, f"{body.color!r} isn't a colour CXscale knows")
+        raise HTTPException(400, f"{body.color!r} isn't a color CXscale knows")
     st = settings_mod.load()
     if body.grams is None:
         st.filament_on_hand.pop(name, None)

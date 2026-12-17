@@ -11,7 +11,7 @@ from cxscale.library.ldraw import fit_kind
 from .helpers import make_library
 
 OVERRIDES = {"extra_holes": {}, "abs_holes": {}}
-MM = 1.0           # 1 LDU = 1 mm, so LDU numbers below are millimetres
+MM = 1.0           # 1 LDU = 1 mm, so LDU numbers below are millimeters
 EDGE = 0.1
 
 
@@ -137,12 +137,12 @@ def test_a_stated_seat_drawn_too_wide_is_built_in_to_its_radius_and_keeps_its_op
     mouth = trimesh.creation.cylinder(radius=5.0, height=20.0)
     mouth.apply_translation((0, 0, 12))
     part = trimesh.boolean.difference([block, cavity, mouth], engine="manifold")
-    centre = np.zeros(3)
-    assert joints.seat_reach(part, centre, 10.0) == pytest.approx(11.0, abs=0.05)
-    out = joints.snug_seats(part, [(centre, 10.0)], 0.2)
+    center = np.zeros(3)
+    assert joints.seat_reach(part, center, 10.0) == pytest.approx(11.0, abs=0.05)
+    out = joints.snug_seats(part, [(center, 10.0)], 0.2)
     assert out.is_watertight and out.volume > part.volume
-    assert joints.seat_reach(out, centre, 10.0) == pytest.approx(10.2, abs=0.05)
-    up = out.ray.intersects_location([centre], [[0, 0, 1]], multiple_hits=False)[0]
+    assert joints.seat_reach(out, center, 10.0) == pytest.approx(10.2, abs=0.05)
+    up = out.ray.intersects_location([center], [[0, 0, 1]], multiple_hits=False)[0]
     assert len(up) == 0                                     # straight up is still the way out
-    snug = joints.snug_seats(out, [(centre, 10.0)], 0.2)    # already right: left alone
+    snug = joints.snug_seats(out, [(center, 10.0)], 0.2)    # already right: left alone
     assert snug.volume == pytest.approx(out.volume)

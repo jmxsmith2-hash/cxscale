@@ -1,4 +1,4 @@
-"""Printed patterns: LDraw colours, stickers, painting a finished mesh, the part cache and the 3MF."""
+"""Printed patterns: LDraw colors, stickers, painting a finished mesh, the part cache and the 3MF."""
 
 from pathlib import Path
 
@@ -30,12 +30,12 @@ LDCONFIG = """0 LDraw.org Configuration File
 """
 
 
-def q(colour, *pts) -> str:
-    return f"4 {colour} " + " ".join(str(c) for p in pts for c in p)
+def q(color, *pts) -> str:
+    return f"4 {color} " + " ".join(str(c) for p in pts for c in p)
 
 
 def printed_cube(left, right) -> str:
-    """A 20 LDU cube cut in two halves at x = 10, so that its top face (z = 20) has a colour on each half."""
+    """A 20 LDU cube cut in two halves at x = 10, so that its top face (z = 20) has a color on each half."""
     lines = ["0 Printed Cube"]
     for a, b, top in ((0, 10, left), (10, 20, right)):
         lines += [q(16, (a, 0, 0), (b, 0, 0), (b, 0, 20), (a, 0, 20)),
@@ -54,7 +54,7 @@ def plain_cube(header="0 Plain Cube", extra="") -> str:
     return "\n".join([header, *(q(16, *f) for f in faces)]) + "\n" + extra
 
 
-# a thin slab 10 x 10 LDU, 0.2 high, on the top of the cube; its top is red (4), the rest takes the part's colour
+# a thin slab 10 x 10 LDU, 0.2 high, on the top of the cube; its top is red (4), the rest takes the part's color
 STICKER = ("0 Sticker Test\n"
            + "\n".join([q(16, (5, 5, 20), (15, 5, 20), (15, 5, 20.2), (5, 5, 20.2)),
                         q(16, (5, 15, 20), (15, 15, 20), (15, 15, 20.2), (5, 15, 20.2)),
@@ -73,12 +73,12 @@ def pattern_library(root: Path) -> Library:
         "parts/plain.dat": plain_cube(),
         "parts/stickered.dat": plain_cube("0 Cube with Sticker", "1 16 0 0 0 1 0 0 0 1 0 0 0 1 s\\sticker1.dat\n"),
         "parts/s/sticker1.dat": STICKER,
-        # a sub-file given red: its main-colour quad becomes red, its own blue quad stays blue
+        # a sub-file given red: its main-color quad becomes red, its own blue quad stays blue
         "p/topface.dat": q(16, (0, 0, 20), (10, 0, 20), (10, 20, 20), (0, 20, 20)) + "\n"
                          + q(1, (10, 0, 20), (20, 0, 20), (20, 20, 20), (10, 20, 20)) + "\n",
         "parts/subbed.dat": "0 Sub Test\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 topface.dat\n"
                             + q(16, (0, 0, 0), (20, 0, 0), (20, 20, 0), (0, 20, 0)) + "\n",
-        "parts/direct.dat": "0 Direct Colour\n" + q("0x2FF8000", (0, 0, 0), (20, 0, 0), (20, 20, 0), (0, 20, 0)) + "\n"
+        "parts/direct.dat": "0 Direct Color\n" + q("0x2FF8000", (0, 0, 0), (20, 0, 0), (20, 20, 0), (0, 20, 0)) + "\n"
                             + "3 16 0 0 0 20 0 0 0 20 0\n",
     }
     for name, text in files.items():
@@ -90,40 +90,40 @@ def builder(tmp_path) -> PartBuilder:
     return PartBuilder(library=pattern_library(tmp_path / "ld"), remesher=PassThroughRemesher())
 
 
-# -- LDraw colours ----------------------------------------------------------------------------------------
+# -- LDraw colors ----------------------------------------------------------------------------------------
 
-def test_a_part_with_no_coloured_polygons_has_nothing_painted(tmp_path):
+def test_a_part_with_no_colored_polygons_has_nothing_painted(tmp_path):
     lib = pattern_library(tmp_path / "ld")
     assert lib.load_painted("plain") is None and lib.load_painted("cube") is None and lib.load_painted("nope") is None
 
 
-def test_the_polygons_with_a_colour_of_their_own_are_returned_with_their_codes(tmp_path):
+def test_the_polygons_with_a_color_of_their_own_are_returned_with_their_codes(tmp_path):
     tris, codes = pattern_library(tmp_path / "ld").load_painted("printed")
     assert tris.shape == (4, 3, 3) and sorted(codes.tolist()) == [1, 1, 4, 4]       # a quad is two triangles, one code
     assert (tris[:, :, 2] == 20).all()                                               # only the top face
     assert set(codes[tris[:, :, 0].max(axis=1) <= 10].tolist()) == {4}
 
 
-def test_a_sub_file_passes_its_colour_to_its_main_colour_polygons_only(tmp_path):
+def test_a_sub_file_passes_its_color_to_its_main_color_polygons_only(tmp_path):
     tris, codes = pattern_library(tmp_path / "ld").load_painted("subbed")
     assert len(tris) == 4
     left = tris[:, :, 0].max(axis=1) <= 10
     assert set(codes[left].tolist()) == {4} and set(codes[~left].tolist()) == {1}
 
 
-def test_a_direct_colour_is_the_integer_it_spells(tmp_path):
+def test_a_direct_color_is_the_integer_it_spells(tmp_path):
     tris, codes = pattern_library(tmp_path / "ld").load_painted("direct")
     assert len(tris) == 2 and codes.tolist() == [0x2FF8000] * 2                      # the quad; the triangle is plain
 
 
-def test_colour_names_come_from_ldconfig(tmp_path):
+def test_color_names_come_from_ldconfig(tmp_path):
     lib = pattern_library(tmp_path / "ld")
-    assert lib.colour(0) == ("Black", "#05131D") and lib.colour(1) == ("Blue", "#0055BF")
-    assert lib.colour(77777) is None and lib.colour(16) is None
-    assert make_library(tmp_path / "bare").colour(0) is None                         # no LDConfig.ldr
+    assert lib.color(0) == ("Black", "#05131D") and lib.color(1) == ("Blue", "#0055BF")
+    assert lib.color(77777) is None and lib.color(16) is None
+    assert make_library(tmp_path / "bare").color(0) is None                         # no LDConfig.ldr
 
 
-def test_a_code_has_a_name_and_hex_from_the_table_or_the_colour_it_spells():
+def test_a_code_has_a_name_and_hex_from_the_table_or_the_color_it_spells():
     assert colors.of_code(4) == ("red", colors.HEX["red"])
     assert colors.of_code(0x2FF8000) == ("rgb-ff8000", "#FF8000")
     assert colors.of_code(0x2000000) == ("rgb-000000", "#000000")
@@ -138,7 +138,7 @@ def test_the_pattern_filament_is_the_tables_then_the_librarys_then_unknown(tmp_p
     assert pattern_filament(9999) == Filament(colors.UNKNOWN, colors.hex_of(colors.UNKNOWN))
 
 
-def test_the_print_colours_join_the_slots_after_the_parts_colours_by_name():
+def test_the_print_colors_join_the_slots_after_the_parts_colors_by_name():
     s = SetDef(id="x", name="x", parts=[{"id": "a", "qty": 3, "color": "yellow"}, {"id": "b", "qty": 1, "color": "red"}])
     red, blue, black, yellow = (Filament(n, colors.hex_of(n)) for n in ("red", "blue", "black", "yellow"))
     names = [f.name for f in filament_slots(s, [red, blue, black, yellow, blue])]
@@ -163,10 +163,10 @@ def test_a_part_number_with_a_sticker_suffix_falls_back_to_the_base_part():
 
 # -- painting a mesh --------------------------------------------------------------------------------------
 
-def top_pattern(x0, x1, colour):
-    """Two pattern triangles on the plane z = 5 over x0..x1 (y runs -6..6), all one colour."""
+def top_pattern(x0, x1, color):
+    """Two pattern triangles on the plane z = 5 over x0..x1 (y runs -6..6), all one color."""
     a, b, c, d = (x0, -6, 5), (x1, -6, 5), (x1, 6, 5), (x0, 6, 5)
-    return np.array([[a, b, c], [a, c, d]], dtype=float), np.array([colour, colour])
+    return np.array([[a, b, c], [a, c, d]], dtype=float), np.array([color, color])
 
 
 def box_and_top():
@@ -176,8 +176,8 @@ def box_and_top():
     return box, top
 
 
-def tree_colour(tree, corners, point) -> int:
-    """The colour of ``point`` in a face with these corners, by going down the tree."""
+def tree_color(tree, corners, point) -> int:
+    """The color of ``point`` in a face with these corners, by going down the tree."""
     it = iter(tree)
 
     def read():
@@ -205,7 +205,7 @@ def tree_colour(tree, corners, point) -> int:
 
 
 def sample(mesh, faces, result, expect, seed=1, n=300):
-    """Check ``expect(point) -> colour or None`` (None: do not check) at random points of ``faces``."""
+    """Check ``expect(point) -> color or None`` (None: do not check) at random points of ``faces``."""
     rng = np.random.default_rng(seed)
     checked = 0
     for i in faces:
@@ -216,44 +216,44 @@ def sample(mesh, faces, result, expect, seed=1, n=300):
             if want is None:
                 continue
             got = result.get(i, 0)
-            got = got if isinstance(got, int) else tree_colour(got, corners, p)
+            got = got if isinstance(got, int) else tree_color(got, corners, p)
             assert got == want, (i, p, got, want)
             checked += 1
     assert checked > n
 
 
-def test_a_pattern_over_a_whole_face_gives_the_colour_and_nothing_else_is_painted():
+def test_a_pattern_over_a_whole_face_gives_the_color_and_nothing_else_is_painted():
     box, top = box_and_top()
     result = paint.paint_faces(box.vertices, box.faces, *top_pattern(-6, 6, 3), tol_mm=0.3)
     assert result == {i: 3 for i in top}                  # the underside and the four walls are not in it
 
 
-def test_a_seam_between_two_pattern_triangles_of_one_colour_leaves_no_gap():
+def test_a_seam_between_two_pattern_triangles_of_one_color_leaves_no_gap():
     box, top = box_and_top()
     (a, ca), (b, cb) = top_pattern(-6, 0, 2), top_pattern(0, 6, 2)
     result = paint.paint_faces(box.vertices, box.faces, np.concatenate([a, b]), np.concatenate([ca, cb]), tol_mm=0.3)
     assert result == {i: 2 for i in top}                  # four equal pieces merge, so there is no tree
 
 
-def test_a_face_across_the_edge_of_a_colour_is_a_tree_with_the_right_colour_on_each_side():
+def test_a_face_across_the_edge_of_a_color_is_a_tree_with_the_right_color_on_each_side():
     box, top = box_and_top()
-    pattern, colours = top_pattern(-6, 0, 1)
-    result = paint.paint_faces(box.vertices, box.faces, pattern, colours, tol_mm=0.3)
+    pattern, colors = top_pattern(-6, 0, 1)
+    result = paint.paint_faces(box.vertices, box.faces, pattern, colors, tol_mm=0.3)
     assert set(result) == set(top)
     assert all(isinstance(t, list) and t[0] == paint.SPLIT for t in result.values())
-    assert paint.colours_used(result) == {1}
+    assert paint.colors_used(result) == {1}
     sample(box, top, result, lambda p: 1 if p[0] < -0.6 else 0 if p[0] > 0.6 else None)
 
 
-def test_two_colours_meeting_in_a_face_both_come_out():
+def test_two_colors_meeting_in_a_face_both_come_out():
     box, top = box_and_top()
     (a, ca), (b, cb) = top_pattern(-6, 0, 1), top_pattern(0, 6, 2)
     result = paint.paint_faces(box.vertices, box.faces, np.concatenate([a, b]), np.concatenate([ca, cb]), tol_mm=0.3)
-    assert paint.colours_used(result) == {1, 2}
+    assert paint.colors_used(result) == {1, 2}
     sample(box, top, result, lambda p: 1 if p[0] < -0.6 else 2 if p[0] > 0.6 else None)
 
 
-def test_a_curved_edge_is_followed_down_to_a_fifth_of_a_millimetre():
+def test_a_curved_edge_is_followed_down_to_a_fifth_of_a_millimeter():
     box, top = box_and_top()
     c = np.array([0.0, 0.0, 5.0])
     ring = [c + [2.5 * np.cos(t), 2.5 * np.sin(t), 0] for t in np.linspace(0, 2 * np.pi, 91)]
@@ -266,14 +266,14 @@ def test_a_curved_edge_is_followed_down_to_a_fifth_of_a_millimetre():
 
 def test_a_pattern_further_than_the_tolerance_from_the_surface_paints_nothing():
     box, top = box_and_top()
-    pattern, colours = top_pattern(-6, 6, 1)
+    pattern, colors = top_pattern(-6, 6, 1)
     pattern[:, :, 2] += 1.0
-    assert paint.paint_faces(box.vertices, box.faces, pattern, colours, tol_mm=0.3) == {}
+    assert paint.paint_faces(box.vertices, box.faces, pattern, colors, tol_mm=0.3) == {}
     pattern[:, :, 2] -= 0.85                              # now 0.15 mm above the surface
-    assert set(paint.paint_faces(box.vertices, box.faces, pattern, colours, tol_mm=0.3)) == set(top)
+    assert set(paint.paint_faces(box.vertices, box.faces, pattern, colors, tol_mm=0.3)) == set(top)
 
 
-def test_a_pattern_only_colours_faces_that_face_the_same_way_as_it_does():
+def test_a_pattern_only_colors_faces_that_face_the_same_way_as_it_does():
     box = trimesh.creation.box(extents=[10, 10, 10])
     a, b, c, d = (5, -6, -6), (5, 6, -6), (5, 6, 6), (5, -6, 6)                     # on the wall at x = 5
     result = paint.paint_faces(box.vertices, box.faces, np.array([[a, b, c], [a, c, d]], dtype=float),
@@ -288,9 +288,9 @@ def test_no_pattern_or_no_faces_paints_nothing():
     assert paint.paint_faces(box.vertices, np.zeros((0, 3), dtype=int), *top_pattern(-6, 6, 1), tol_mm=0.3) == {}
 
 
-def test_the_colours_a_paint_job_uses_leave_out_the_part_itself_and_the_splits():
-    assert paint.colours_used({0: 3, 1: [-1, 0, 2, 0, 4], 2: 3}) == {2, 3, 4}
-    assert paint.colours_used({}) == set()
+def test_the_colors_a_paint_job_uses_leave_out_the_part_itself_and_the_splits():
+    assert paint.colors_used({0: 3, 1: [-1, 0, 2, 0, 4], 2: 3}) == {2, 3, 4}
+    assert paint.colors_used({}) == set()
 
 
 # -- the paint code ---------------------------------------------------------------------------------------
@@ -327,7 +327,7 @@ def top_faces(mesh):
     return [i for i, f in enumerate(mesh.faces) if np.allclose(mesh.vertices[f][:, 2], z)]
 
 
-def test_a_printed_part_is_built_with_its_colours_stored_beside_it(tmp_path):
+def test_a_printed_part_is_built_with_its_colors_stored_beside_it(tmp_path):
     r = builder(tmp_path).build(["printed"], 1, Tolerance.NORMAL)[0]
     assert r.status == "ok" and r.watertight and r.paint_colors == [1, 4]
     assert Path(r.file).with_suffix(".paint.json").is_file()
@@ -381,8 +381,8 @@ def test_the_pre_build_takes_printed_parts_but_not_stickers_on_their_own(tmp_pat
 
 # -- a set ------------------------------------------------------------------------------------------------
 
-def printed_set(colour="yellow", part="printed"):
-    return SetDef(id="pr", name="Pr", parts=[{"id": part, "qty": 3, "color": colour}])
+def printed_set(color="yellow", part="printed"):
+    return SetDef(id="pr", name="Pr", parts=[{"id": part, "qty": 3, "color": color}])
 
 
 def read_part(out: Path, file_3mf: str):
@@ -393,7 +393,7 @@ def read_part(out: Path, file_3mf: str):
     return names, proj, painted
 
 
-def test_a_printed_part_in_a_set_has_its_print_on_the_slots_after_the_part_colours(tmp_path):
+def test_a_printed_part_in_a_set_has_its_print_on_the_slots_after_the_part_colors(tmp_path):
     r = build_set(printed_set(), 1, builder=builder(tmp_path))
     names, proj, painted = read_part(Path(r.out_dir), r.parts[0].file_3mf)
     assert names == ["yellow", "blue", "red"]                                         # blue (1) before red (4), by name
@@ -404,7 +404,7 @@ def test_a_printed_part_in_a_set_has_its_print_on_the_slots_after_the_part_colou
     assert len([t for t in plate.findall(".//c:triangle", NS) if t.get("paint_color")]) == 4
 
 
-def test_a_print_in_the_parts_own_colour_is_left_unpainted_and_gets_no_slot(tmp_path):
+def test_a_print_in_the_parts_own_color_is_left_unpainted_and_gets_no_slot(tmp_path):
     b = builder(tmp_path)
     r = build_set(printed_set("red"), 1, builder=b)
     names, proj, painted = read_part(Path(r.out_dir), r.parts[0].file_3mf)
@@ -422,10 +422,10 @@ def test_a_sticker_is_painted_as_trees_that_name_no_material(tmp_path):
     assert all(pid is None and p1 is None and code.endswith("3") for pid, p1, code in painted)
 
 
-def test_a_print_with_more_colours_than_the_ams_holds_is_merged_down_to_fit(tmp_path):
+def test_a_print_with_more_colors_than_the_ams_holds_is_merged_down_to_fit(tmp_path):
     b = builder(tmp_path)
     r = build_set(printed_set(), 1, builder=b, settings=Settings(ams_slots=2))
-    assert any(w.startswith("printed Printed Cube: print reduced from 3 to 2 colours") for w in r.warnings)
+    assert any(w.startswith("printed Printed Cube: print reduced from 3 to 2 colors") for w in r.warnings)
     assert not any("its print needs" in w for w in r.warnings)
     assert not any("its print" in w or "print reduced" in w
                    for w in build_set(printed_set(), 1, builder=b, settings=Settings(ams_slots=3)).warnings)
@@ -433,7 +433,7 @@ def test_a_print_with_more_colours_than_the_ams_holds_is_merged_down_to_fit(tmp_
     assert not any("its print" in w for w in r.warnings)                               # red and blue are two
 
 
-def test_with_the_merge_off_every_print_colour_stays_and_the_ams_warning_says_so(tmp_path):
+def test_with_the_merge_off_every_print_color_stays_and_the_ams_warning_says_so(tmp_path):
     b = builder(tmp_path)
     for r in (build_set(printed_set(), 1, builder=b, settings=Settings(ams_slots=2, merge_prints=False)),
               build_set(printed_set(), 1, builder=b, settings=Settings(ams_slots=2), merge_prints=False)):

@@ -1,14 +1,14 @@
 """What Bambu Studio needs beside the mesh to open a 3MF with the right filaments.
 
-Bambu Studio ignores the core-spec colour. It reads its own files, and only from a 3MF whose ``Application``
+Bambu Studio ignores the core-spec color. It reads its own files, and only from a 3MF whose ``Application``
 metadata says Bambu Studio wrote it:
 
 - ``Metadata/model_settings.config`` gives each object its filament slot (``extruder``) and lists the plates.
-- ``Metadata/project_settings.config`` holds the filament colours. It is the whole project, so it must also
-  hold every printer, process and filament setting: with only the colours, Bambu Studio throws away the
+- ``Metadata/project_settings.config`` holds the filament colors. It is the whole project, so it must also
+  hold every printer, process and filament setting: with only the colors, Bambu Studio throws away the
   printer and process presets, and with only the preset names it replaces every filament after the first
   with a blank one. ``data/bambu_project.json`` is that full set, saved from Bambu Studio with one filament,
-  and the filament is repeated here for each colour.
+  and the filament is repeated here for each color.
 - A painted triangle carries ``paint_color``: the filament slot as a code (see ``paint_code``).
 
 A slot can be TPU, for a cloth part (a cape, a skirt) printed flat and soft: it gets the printer's own Generic TPU
@@ -27,7 +27,7 @@ A printer with two nozzles (H2D, H2D Pro, X2D, H2C) has the same settings with t
 values Bambu Studio fills in when it saves a project rather than takes from a preset; its entry there is from
 projects Bambu Studio saved for the H2D and the H2C (whose right nozzle is a rack of six hotends). Its filaments all
 start on the first nozzle with Bambu Studio's "Auto For Flush" filament map, which puts each where it purges least
-when it slices, and each extruder gets the purge between every two colours (``flush_volumes_matrix``).
+when it slices, and each extruder gets the purge between every two colors (``flush_volumes_matrix``).
 """
 
 from __future__ import annotations
@@ -151,7 +151,7 @@ def _tpu(filament: dict[str, Any], model: str | None = None) -> dict[str, Any] |
 def _rack(base: dict[str, Any]) -> dict[str, Any]:
     """A printer with a rack of hotends on its one extruder (the H3C: ``handle_hotend_as_extruder``) gets every
     slot of the rack, as Bambu Studio fills them in when it saves a project for it: no preset has them, and with the
-    one slot of a one-nozzle printer Bambu Studio would print every colour through one hotend, purging at each
+    one slot of a one-nozzle printer Bambu Studio would print every color through one hotend, purging at each
     change. Each slot's kind is the printer's ``default_nozzle_volume_type`` (the H3C's eighth is for TPU), and a
     rack of more than one kind is "Hybrid"."""
     if str(base.get("handle_hotend_as_extruder", "0")) != "1":
@@ -235,13 +235,13 @@ def _leaf(slot: int) -> str:
     return f"{slot << 2:X}" if slot < 3 else f"{slot - 3:X}C"
 
 
-def _rgb(hex_colour: str) -> tuple[int, int, int]:
-    h = hex_colour.lstrip("#")
+def _rgb(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.lstrip("#")
     return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
 
 
 def flush_mm3(src: str, dst: str, extra: float) -> int:
-    """How much filament Bambu Studio purges when it changes from colour ``src`` to ``dst``.
+    """How much filament Bambu Studio purges when it changes from color ``src`` to ``dst``.
 
     This is Bambu Studio's own estimate (it matches the table in a project it saved): going lighter costs
     far more than going darker, and ``extra`` is the nozzle's volume.
@@ -264,12 +264,12 @@ def flush_mm3(src: str, dst: str, extra: float) -> int:
     return int(max(vol, MIN_FLUSH_MM3)) + int(extra)
 
 
-def project_settings(colours: Sequence[str], plates: int = 1, tower: tuple[float, float] | None = None,
+def project_settings(colors: Sequence[str], plates: int = 1, tower: tuple[float, float] | None = None,
                      overrides: dict[str, Any] | None = None,
                      bed: tuple[float, float, float] | None = None, model: str | None = None,
                      nozzle: float | None = None, materials: Sequence[str] | None = None,
                      bed_temp: int | None = None) -> str:
-    """``Metadata/project_settings.config`` for a project whose filaments have these colours, slot 1 first.
+    """``Metadata/project_settings.config`` for a project whose filaments have these colors, slot 1 first.
 
     ``bed_temp`` (C) is the bed's temperature for every filament on every plate type, first layer included; left
     out, it is the settings' ``bed_temp_c``, and when that is unset each filament preset's own.
@@ -282,11 +282,11 @@ def project_settings(colours: Sequence[str], plates: int = 1, tower: tuple[float
     height in mm; left out, the bed is the printer's own. ``model`` is the Bambu Lab printer (see
     :func:`printer_model`) and ``nozzle`` its nozzle in mm (see :func:`nozzle_mm`).
     """
-    if not colours:
+    if not colors:
         raise ValueError("a project needs at least one filament")
     model = printer_model(model)
     base, filament, per_filament = _profile(model, nozzle)
-    n = len(colours)
+    n = len(colors)
     out: dict[str, Any] = dict(base)
     if bed:
         out.update(_bed_keys(bed, model))
@@ -295,7 +295,7 @@ def project_settings(colours: Sequence[str], plates: int = 1, tower: tuple[float
             for i in range(n)]
     for key, one in filament.items():
         out[key] = list(one) if key in ONCE else [v for fil in each for v in fil[key]]
-    cols = [f"#{c.lstrip('#').upper()}" for c in colours]
+    cols = [f"#{c.lstrip('#').upper()}" for c in colors]
     extra = float(base["nozzle_volume"][0])
     temp = bed_temp if bed_temp is not None else settings.load().bed_temp_c
     if temp is not None:
@@ -413,7 +413,7 @@ def layer_mm(model: str | None = None) -> float:
 
 
 def nozzle_volume_mm3(model: str | None = None) -> float:
-    """What the nozzle holds, purged on top of the colour's own flush at every change (``flush_mm3``'s extra)."""
+    """What the nozzle holds, purged on top of the color's own flush at every change (``flush_mm3``'s extra)."""
     return float(_profile(model)[0]["nozzle_volume"][0])
 
 

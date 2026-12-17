@@ -30,7 +30,7 @@ def builder():
 
 
 def finished(builder, pid, tol, scale=SCALE):
-    """(the finished mesh, its fits with centres in the mesh's own millimetres, millimetres per LDU, the corner)."""
+    """(the finished mesh, its fits with centers in the mesh's own millimeters, millimeters per LDU, the corner)."""
     r = builder.build([pid], scale, tol)[0]
     assert r.status == "ok" and r.watertight and r.corner_mm
     mesh = load_mesh(r.file)
@@ -42,7 +42,7 @@ def finished(builder, pid, tol, scale=SCALE):
 
 
 def ldraw_mesh(builder, pid, mm):
-    """LDraw's own triangles in millimetres: the nominal shape (not a closed mesh)."""
+    """LDraw's own triangles in millimeters: the nominal shape (not a closed mesh)."""
     tris, _ = builder.library.load_part(builder.library.resolve_part(pid))
     v, f = weld(tris)
     return trimesh.Trimesh(v * mm, f, process=False)
@@ -95,8 +95,8 @@ def test_a_ball_socket_is_smaller_than_ldraw_draws_it_by_the_clearance(builder, 
     mesh, specs, mm, corner = finished(builder, "14704", tol)               # plate 1 x 2 with a ball socket
     socket = next(s for s in specs if s["kind"] == "socket")
 
-    def radius(m, centre):
-        d = measure.cavity_radii(m, centre)
+    def radius(m, center):
+        d = measure.cavity_radii(m, center)
         return float(np.median(d[(d > 4.8 * mm) & (d < 11.2 * mm)]))        # the walls about a ball's radius away
 
     drawn = radius(ldraw_mesh(builder, "14704", mm), socket["c"] + corner)
@@ -109,18 +109,18 @@ def test_a_gear_flank_is_fatter_by_half_the_clearance_along_the_whole_tooth(buil
     mesh, specs, mm, corner = finished(builder, "3647", tol)                # 8 teeth
     drawn = ldraw_mesh(builder, "3647", mm)
     origins = np.array([s["c"] + corner for s in specs if s["kind"] == "tooth"])
-    centre, axle, u, v = gears.gear_frame(origins)
-    rel = origins - centre
+    center, axle, u, v = gears.gear_frame(origins)
+    rel = origins - center
     root = float(np.linalg.norm(rel - np.outer(rel @ axle, axle), axis=1).mean())
-    at = np.asarray(drawn.vertices) - centre
+    at = np.asarray(drawn.vertices) - center
     radius = np.hypot(at @ u, at @ v)
     height = float(radius.max()) - root
     along = (at @ axle)[radius > root + 0.5 * height]
     radii = np.linspace(root + (gears.FADE + 0.02) * height, root + 0.97 * height, 12)
     heights = np.linspace(along.min(), along.max(), 9)[1:-1]
     teeth = len(origins)
-    before = measure.tooth_half_widths(drawn, centre, axle, u, v, teeth, radii, heights)
-    after = measure.tooth_half_widths(mesh, centre - corner, axle, u, v, teeth, radii, heights)
+    before = measure.tooth_half_widths(drawn, center, axle, u, v, teeth, radii, heights)
+    after = measure.tooth_half_widths(mesh, center - corner, axle, u, v, teeth, radii, heights)
     assert (before > 0).all() and (after > 0).all()
     taken = before - after                                                  # negative: the flank moved out
     assert (taken < 0).all()

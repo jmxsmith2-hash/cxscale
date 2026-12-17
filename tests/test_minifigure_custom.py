@@ -53,15 +53,15 @@ def test_a_side_print_is_painted_on_that_side_only_and_the_right_way_round(tmp_p
     slab = slab.subdivide().subdivide().subdivide()
     got = figure.paint_region(slab, lambda pts: pts, r, pp, [1, 2], own_slot=1)
     assert got
-    normals, centres = slab.face_normals, slab.triangles_center
+    normals, centers = slab.face_normals, slab.triangles_center
     assert all(normals[f][0] * sx > 0.5 for f in got)                 # nothing off that side: not the ends, front or back
     black = [f for f, t in got.items() if t == 2 or (isinstance(t, list) and 2 in t)]
     assert black
-    across = centres[black][:, 2] * (-1 if r.mirror else 1)            # where the photo says: its left half
+    across = centers[black][:, 2] * (-1 if r.mirror else 1)            # where the photo says: its left half
     mid = (min(vx) + max(vx)) / 2
     assert (across < mid + 1.0).all()
     plain = [f for f in np.flatnonzero(normals[:, 0] * sx > 0.5) if f not in got]
-    assert plain and (centres[plain][:, 2] * (-1 if r.mirror else 1) > mid - 1.0).all()    # the red half stays the part's own
+    assert plain and (centers[plain][:, 2] * (-1 if r.mirror else 1) > mid - 1.0).all()    # the red half stays the part's own
 
 
 def test_the_left_and_right_sides_show_the_front_on_opposite_hands():
@@ -81,7 +81,7 @@ def _box(path, size=(10.0, 10.0, 10.0), at=(0.0, 0.0, 0.0)):
     return path
 
 
-def test_a_model_is_millimetres_at_1x_or_ldraw_units(tmp_path):
+def test_a_model_is_millimeters_at_1x_or_ldraw_units(tmp_path):
     p = _box(tmp_path / "hat.stl", (20, 20, 10))
     assert custom.load(p).extents.tolist() == pytest.approx([20, 20, 10])
     assert custom.load(p, ldu=True).extents.tolist() == pytest.approx([8, 8, 4])      # 1 LDU is 0.4 mm
@@ -177,7 +177,7 @@ def test_a_build_prints_your_model_on_the_plates_with_the_figure(tmp_path):
     hat = _box(tmp_path / "hat.stl", (20, 20, 12), (0, 0, 5))
     sword = _box(tmp_path / "sword.stl", (4, 4, 30))
     spec = _spec(tmp_path, (hat, {"name": "wizard hat", "color": "blue", "on": "head"}),
-                 (sword, {"color": "light-bluish-grey", "on": "hand_right", "ldu": False}))
+                 (sword, {"color": "light-bluish-gray", "on": "hand_right", "ldu": False}))
     r = figure.build_minifigure(spec, builder=StubBuilder(tmp_path), settings=Settings(), out=tmp_path / "out")
     mine = [p for p in r.parts if p.slot == "model"]
     assert [p.pid for p in mine] == ["wizard hat", "sword"]
@@ -256,11 +256,11 @@ def test_a_side_print_lands_on_the_real_torso_side_and_arm_outer_side(tmp_path, 
     pp = photo.PhotoPrint(photo.load(p), corners, r.quad, [RED, BLACK])
     got = figure.paint_region(mesh, lambda pts: pts, r, pp, [1, 2], own_slot=1)
     assert len(got) > 5
-    centres = mesh.triangles_center[sorted(got)]
+    centers = mesh.triangles_center[sorted(got)]
     # on the outer half (an arm's round shoulder, finely rounded, has a facet turned 57 degrees out near its middle,
     # which the region's min_facing takes)
-    assert (centres[:, 0] * r.facing[0] > 0).all()
-    lo, hi = centres.min(axis=0), centres.max(axis=0)
+    assert (centers[:, 0] * r.facing[0] > 0).all()
+    lo, hi = centers.min(axis=0), centers.max(axis=0)
     vx = [q[0] for q in r.quad]
     assert lo[1] >= r.quad[0][1] - 2 and hi[1] <= r.quad[2][1] + 2         # a face on the edge counts
     assert lo[2] >= (-max(vx) if r.mirror else min(vx)) - 2 and hi[2] <= (-min(vx) if r.mirror else max(vx)) + 2

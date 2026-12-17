@@ -4,10 +4,10 @@ You photograph the part (or use a picture of it) and click the four corners of i
 right, bottom right, bottom left, as you look at it. Those four points fix where every point of the part's face
 is in the photo (a homography: exact for a flat face seen in perspective, and close for a head, whose curve is
 gentle across the front). So nothing is warped or resampled ahead of time: when a face of the 3D part asks what
-colour it is, the point is looked up in the photo itself, at the photo's full resolution.
+color it is, the point is looked up in the photo itself, at the photo's full resolution.
 
-The colours are snapped to the filaments you have, by how alike they look (CIE Lab), since a print can only
-be made from those. Specks thinner than the nozzle draws are then voted away by their neighbours, so the
+The colors are snapped to the filaments you have, by how alike they look (CIE Lab), since a print can only
+be made from those. Specks thinner than the nozzle draws are then voted away by their neighbors, so the
 painted part has no flecks the printer would smear.
 """
 
@@ -23,7 +23,7 @@ from scipy import ndimage
 Point = tuple[float, float]
 MARGIN_PX = 4              # kept round the clicked corners when the photo is cropped to them
 OUTSIDE = -1               # a point outside the clicked area or the photo
-MIN_SHARE = 0.005          # a colour covering less of a print than this is left out of the suggestions
+MIN_SHARE = 0.005          # a color covering less of a print than this is left out of the suggestions
 
 
 def load(path: Path | str) -> np.ndarray:
@@ -32,10 +32,10 @@ def load(path: Path | str) -> np.ndarray:
         return np.asarray(ImageOps.exif_transpose(im).convert("RGB"))
 
 
-def hex_rgb(hex_colour: str) -> tuple[int, int, int]:
-    h = hex_colour.strip().lstrip("#")
+def hex_rgb(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.strip().lstrip("#")
     if len(h) != 6:
-        raise ValueError(f"not a #RRGGBB colour: {hex_colour!r}")
+        raise ValueError(f"not a #RRGGBB color: {hex_color!r}")
     return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
 
 
@@ -88,7 +88,7 @@ def inside_quad(quad: np.ndarray, pts: np.ndarray) -> np.ndarray:
 
 
 def snap(pixels: np.ndarray, palette: Sequence[str]) -> np.ndarray:
-    """The palette index nearest each pixel (H, W, 3), by how alike they look. Each distinct colour (to 2 bits
+    """The palette index nearest each pixel (H, W, 3), by how alike they look. Each distinct color (to 2 bits
     less than a camera's 8, far finer than any two filaments differ) is worked out once."""
     pal = lab(np.array([hex_rgb(c) for c in palette], dtype=np.float64))
     q = (np.asarray(pixels, dtype=np.int64).reshape(-1, 3) >> 2)
@@ -119,7 +119,7 @@ def majority(labels: np.ndarray, size: int, keep: np.ndarray | None = None) -> n
 
 
 class PhotoPrint:
-    """A print as clicked on a photo, ready to answer "what colour is here" for points on the part's face.
+    """A print as clicked on a photo, ready to answer "what color is here" for points on the part's face.
 
     ``view`` points are in the part's own face plane, in LDU (see ``body.Region``); ``quad`` is where the four
     clicked corners are in that plane. The answer is an index into ``palette``, or ``OUTSIDE``.
@@ -146,8 +146,8 @@ class PhotoPrint:
         pix = np.c_[xx.ravel() + 0.5, yy.ravel() + 0.5]
         inside = inside_quad(corners, pix).reshape(crop.shape[:2])
         if inside.any() and not inside.all():
-            # outside the corners takes the nearest colour inside, so the background can't bleed in along the
-            # edges when the noise is filtered (a grey table snaps to black, and would leave a dark rim)
+            # outside the corners takes the nearest color inside, so the background can't bleed in along the
+            # edges when the noise is filtered (a gray table snaps to black, and would leave a dark rim)
             _, (iy, ix) = ndimage.distance_transform_edt(~inside, return_indices=True)
             crop = crop[iy, ix]
         crop = np.asarray(Image.fromarray(crop).filter(ImageFilter.MedianFilter(3)))   # camera noise, JPEG blocks
@@ -177,7 +177,7 @@ class PhotoPrint:
         return out
 
     def flat(self, px_per_ldu: float = 16.0) -> Image.Image:
-        """The print laid flat (as on the part, face on) in its snapped colours: what will be painted.
+        """The print laid flat (as on the part, face on) in its snapped colors: what will be painted.
         Outside the clicked area is transparent."""
         lo, hi = self.quad.min(axis=0), self.quad.max(axis=0)
         w = max(1, int(np.ceil((hi[0] - lo[0]) * px_per_ldu)))
@@ -194,7 +194,7 @@ class PhotoPrint:
 
 
 def suggest(photo: np.ndarray, corners_px: Sequence[Point], k: int = 6) -> list[tuple[str, float]]:
-    """The main colours inside the clicked area, most common first, with the share of the area each covers:
+    """The main colors inside the clicked area, most common first, with the share of the area each covers:
     what filaments the print wants. (k-means on Lab, a few rounds.)"""
     corners = np.asarray(corners_px, dtype=np.float64)
     x0, y0 = np.floor(corners.min(axis=0)).astype(int).clip(0)
@@ -209,20 +209,20 @@ def suggest(photo: np.ndarray, corners_px: Sequence[Point], k: int = 6) -> list[
     sample = px[rng.choice(len(px), size=min(len(px), 20000), replace=False)]
     pts = lab(sample)
     k = max(1, min(k, len(pts)))
-    # seeded farthest first, so a small patch of a colour unlike the rest (a yellow dot on a red torso) gets a
-    # centre of its own instead of being outvoted by shades of the big colours
+    # seeded farthest first, so a small patch of a color unlike the rest (a yellow dot on a red torso) gets a
+    # center of its own instead of being outvoted by shades of the big colors
     seeds = [pts[np.argmin(((pts - np.median(pts, axis=0)) ** 2).sum(axis=1))]]
     gap = ((pts - seeds[0]) ** 2).sum(axis=1)
     for _ in range(k - 1):
         seeds.append(pts[int(gap.argmax())])
         gap = np.minimum(gap, ((pts - seeds[-1]) ** 2).sum(axis=1))
-    centres = np.array(seeds)
+    centers = np.array(seeds)
     for _ in range(12):
-        near = ((pts[:, None] - centres[None]) ** 2).sum(axis=2).argmin(axis=1)
+        near = ((pts[:, None] - centers[None]) ** 2).sum(axis=2).argmin(axis=1)
         for j in range(k):
             if (near == j).any():
-                centres[j] = pts[near == j].mean(axis=0)
-    near = ((pts[:, None] - centres[None]) ** 2).sum(axis=2).argmin(axis=1)
+                centers[j] = pts[near == j].mean(axis=0)
+    near = ((pts[:, None] - centers[None]) ** 2).sum(axis=2).argmin(axis=1)
     out = []
     for j in range(k):
         mine = near == j

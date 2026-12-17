@@ -1,5 +1,5 @@
 // The set as a 3D model (#model): every piece where the model file puts it (a parts list laid out on a tray), in
-// the set's colours now, the pieces off the printer solid and the rest see-through, beside things you know the size
+// the set's colors now, the pieces off the printer solid and the rest see-through, beside things you know the size
 // of. The drawing is viewer.js's modelView.
 "use strict";
 
@@ -88,17 +88,17 @@ function modelPage(main) {
   const stepField = el("div", { className: "field" }, el("label", { htmlFor: "model-step" }, "Building step ", stepOut), stepIn);
   showIf(stepField, false);
   const resetBtn = el("button", { className: "btn small", type: "button", disabled: true }, ico("rotate"), "Reset view");
-  const recolourBtn = el("button", { className: "btn small", type: "button", title: "Print one of the set's colours in another: the model shows it at once" }, "Recolour…");
-  recolourBtn.onclick = async () => {
+  const recolorBtn = el("button", { className: "btn small", type: "button", title: "Print one of the set's colors in another: the model shows it at once" }, "Recolor…");
+  recolorBtn.onclick = async () => {
     try { recolorDialog(s, (await api(`/api/sets/${encodeURIComponent(s.id)}/parts`)).parts, focus || null); }
     catch (e) { toast(e.message); }
   };
 
-  const chips = el("div", { className: "colour-chips", role: "group" });
+  const chips = el("div", { className: "color-chips", role: "group" });
   chips.setAttribute("aria-label", "Show beside the model");
   function drawChips() {
     chips.replaceChildren(...COMPARE.filter(([k]) => !(k === "set1x" && at === 1)).map(([k, t]) => {
-      const b = el("button", { type: "button", className: "colour-chip", textContent: t, style: "text-transform:none" });
+      const b = el("button", { type: "button", className: "color-chip", textContent: t, style: "text-transform:none" });
       b.setAttribute("aria-pressed", String(prefs.compare.has(k)));
       b.onclick = () => {
         if (prefs.compare.has(k)) prefs.compare.delete(k); else prefs.compare.add(k);
@@ -117,16 +117,16 @@ function modelPage(main) {
   box.append(status);
   const legend = el("div", { className: "legend", "aria-live": "polite" });
   const picked = el("p", { className: "note", "aria-live": "polite", textContent: "Click a piece to see what it is. Double-click to look closer there." });
-  const colours = el("div", { className: "colour-chips", role: "group" });
-  colours.setAttribute("aria-label", "Pick out one colour");
+  const colors = el("div", { className: "color-chips", role: "group" });
+  colors.setAttribute("aria-label", "Pick out one color");
   const source = el("p", { className: "note" });
 
   main.replaceChildren(el("div", { className: "wrap" },
     el("div", { className: "page-head" },
       el("span", { className: "page-kicker", textContent: s.name === s.id ? "Set · 3D model" : `Set ${s.id} · 3D model` }),
       el("h1", { textContent: s.name }),
-      el("p", { textContent: "The set put together at the scale you pick, beside things you know the size of. Pieces you've printed are solid; the rest are see-through until they come off the printer. Recolour a part and it shows here." }),
-      el("div", { className: "row" }, el("a", { className: "btn small", href: "#sets" }, "Back to the set"), recolourBtn, placeBtn, findBtn, forgetBtn, placeFile)),
+      el("p", { textContent: "The set put together at the scale you pick, beside things you know the size of. Pieces you've printed are solid; the rest are see-through until they come off the printer. Recolor a part and it shows here." }),
+      el("div", { className: "row" }, el("a", { className: "btn small", href: "#sets" }, "Back to the set"), recolorBtn, placeBtn, findBtn, forgetBtn, placeFile)),
     el("section", { className: "panel card", "aria-label": "3D model" },
       cardTitle("cube", "The model in 3D", "Drag to turn · right-drag or shift-drag to move · scroll or pinch to zoom · arrow keys turn it"),
       el("div", { className: "parts-tools" },
@@ -138,7 +138,7 @@ function modelPage(main) {
         resetBtn),
       el("div", { className: "field" }, el("label", { textContent: "Beside it" }), chips),
       box, legend, picked,
-      el("div", { className: "field" }, el("label", { textContent: "Colours (click one to pick it out)" }), colours),
+      el("div", { className: "field" }, el("label", { textContent: "Colors (click one to pick it out)" }), colors),
       source)));
 
   const niceC = c => c.replace(/-/g, " ");
@@ -169,9 +169,9 @@ function modelPage(main) {
       : " A parts list doesn't say where each piece goes, so they're laid out in rows. " + how;
     const count = {};
     d.pieces.forEach(p => { count[p.color] = (count[p.color] || 0) + 1; });
-    colours.replaceChildren(...Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b)).map(c => {
+    colors.replaceChildren(...Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b)).map(c => {
       const hex = (d.pieces.find(p => p.color === c) || {}).hex;
-      const b = el("button", { type: "button", className: "colour-chip" },
+      const b = el("button", { type: "button", className: "color-chip" },
         el("span", { className: "swatch", style: "background:" + hex }), niceC(c), el("b", { className: "num", textContent: String(count[c]) }));
       b.setAttribute("aria-pressed", String(focus === c));
       b.onclick = () => { focus = focus === c ? "" : c; describe(d); if (mv) mv.view.update({ focus }); };

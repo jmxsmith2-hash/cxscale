@@ -1,11 +1,11 @@
 """Your own 3D model on a minifigure: hair, a hat or an accessory LDraw doesn't have.
 
-The file (STL, 3MF or OBJ) is taken as millimetres at 1x, the original size, and grows with the figure; a file drawn
+The file (STL, 3MF or OBJ) is taken as millimeters at 1x, the original size, and grows with the figure; a file drawn
 in LDraw units says ``ldu``. It is read the way a 3D printer's slicer would: it must load, have faces and be
 closed (small holes are filled in), and be a sane size. Its frame is the usual one for 3D printing: z up, the
-front towards -y, x across, so an upright hat is modelled upright. Its origin is where it goes:
+front toward -y, x across, so an upright hat is modeled upright. Its origin is where it goes:
 
-- ``head``: the centre of the top of the head, under the stud (where LDraw's own hats and hair have theirs).
+- ``head``: the center of the top of the head, under the stud (where LDraw's own hats and hair have theirs).
 - ``hand_left`` / ``hand_right``: the middle of the hand's grip, with up going up through the fist, as for
   LDraw's lightsaber hilts.
 
@@ -24,7 +24,7 @@ from cxscale.core.scale import MM_PER_LDU_REAL
 
 SUFFIXES = (".stl", ".3mf", ".obj")
 MAX_MM_1X = 200.0           # the longest side of a model at 1x: bigger is a file in the wrong units
-MIN_MM_1X = 1.0             # smaller is nothing a printer could make at 1x, so most likely metres or LDU
+MIN_MM_1X = 1.0             # smaller is nothing a printer could make at 1x, so most likely meters or LDU
 ON = {"head": "the head", "hand_left": "the left hand", "hand_right": "the right hand"}
 # a model frame (z up, front -y) to LDraw's (y down, front -z): a turn, so nothing is mirrored
 TO_LDRAW = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]])
@@ -33,7 +33,7 @@ GRIP_IN_HAND = np.array([0.0, -0.8229, -9.8948])
 
 
 def load(path: Path | str, ldu: bool = False) -> trimesh.Trimesh:
-    """The model at 1x, in millimetres, in the model frame (z up). Raises ``ValueError`` saying in plain English
+    """The model at 1x, in millimeters, in the model frame (z up). Raises ``ValueError`` saying in plain English
     what is wrong when the file can't be used."""
     p = Path(path)
     shown = p.name
@@ -68,10 +68,10 @@ def load(path: Path | str, ldu: bool = False) -> trimesh.Trimesh:
     if longest >= MAX_MM_1X:
         units = "" if ldu else " If it is drawn in LDraw units, tick that option."
         raise ValueError(f"{shown} is {longest:.0f} mm long at 1x: over {MAX_MM_1X:.0f} mm is too big for a mini figure, "
-                         f"as the file is taken as millimetres at the original size.{units}")
+                         f"as the file is taken as millimeters at the original size.{units}")
     if longest < MIN_MM_1X:
         raise ValueError(f"{shown} is only {longest:.2f} mm long at 1x, too small to be a mini figure's hair or hat: "
-                         "is it drawn in metres or inches? Scale it up to millimetres and add it again")
+                         "is it drawn in meters or inches? Scale it up to millimeters and add it again")
     return mesh
 
 

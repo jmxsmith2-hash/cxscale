@@ -27,7 +27,7 @@
 <p align="center">
   <img src="docs/images/photos/vader.jpg" height="260" alt="A mini figure printed at 3.24x, holding its lightsaber, with its cape">
   <img src="docs/images/photos/car-side.jpg" height="260" alt="A racing car printed with CXscale: curved lime mudguards over a black wheel">
-  <img src="docs/images/photos/lightsaber.jpg" height="260" alt="The lightsaber at 3.24x: a grey hilt with its clip and a red blade">
+  <img src="docs/images/photos/lightsaber.jpg" height="260" alt="The lightsaber at 3.24x: a gray hilt with its clip and a red blade">
 </p>
 <p align="center"><sub>Printed on a Bambu Lab P2S, straight from CXscale's plates. The torso's print is filament too, not a sticker or
 paint.</sub></p>
@@ -35,11 +35,11 @@ paint.</sub></p>
 ---
 
 If you scale a brick part up 3x and print it, it won't fit. Your printer squeezes holes and fattens studs by a
-fraction of a millimetre, and that fraction doesn't grow with the scale. CXscale scales every part exactly,
+fraction of a millimeter, and that fraction doesn't grow with the scale. CXscale scales every part exactly,
 then adds back the clearance your printer needs on each joint: the studs, tubes, pin and axle holes, gear teeth,
 clips and ball sockets.
 
-Pick a set, choose a scale, press **Build**. You get print-ready plates, one colour per plate, that open straight
+Pick a set, choose a scale, press **Build**. You get print-ready plates, one color per plate, that open straight
 in Bambu Studio (or any slicer that reads 3MF). It's free and everything runs on your own computer.
 
 <p align="center">
@@ -60,11 +60,11 @@ filament.</sub></p>
 - 🎯 **Fit that's tuned to your printer.** Choose a clearance from -0.3 mm (a press fit) to 0.3 mm (loose), and
   another for Technic pins and axles if they like it different. A printable **fit test** finds the one your
   printer likes, and it is used for every build after that.
-- 🖨️ **Plates ready to print.** Each plate holds one colour, so there are no filament changes. Every part
+- 🖨️ **Plates ready to print.** Each plate holds one color, so there are no filament changes. Every part
   stands the best way up. Parts too big for the bed go on the diagonal or are cut into pinned pieces. Projects
   use your Bambu Lab printer's own presets.
-- 🎨 **Prints and stickers painted on**, one colour per filament, merged to fit your AMS when needed.
-- 📖 **Print in building order.** Plates by colour, in step order, or a file for each step: print step 1, build
+- 🎨 **Prints and stickers painted on**, one color per filament, merged to fit your AMS when needed.
+- 📖 **Print in building order.** Plates by color, in step order, or a file for each step: print step 1, build
   it, print step 2. The steps come from a model file, or are read from the set's instruction PDFs.
 - ✅ **Print tracking.** Tick plates off as they finish, reprint just the pieces that failed, and split the
   remaining plates between several printers.
@@ -158,7 +158,7 @@ foot of the sidebar goes green as each is found.
 
    <picture>
      <source media="(prefers-color-scheme: dark)" srcset="docs/images/results-dark.png">
-     <img src="docs/images/results-light.png" width="640" alt="The Porsche built at 3.24x: 69 of 69 parts, 169 pieces, about 2,616 g and 80 hours on 19 plates, one colour to a plate">
+     <img src="docs/images/results-light.png" width="640" alt="The Porsche built at 3.24x: 69 of 69 parts, 169 pieces, about 2,616 g and 80 hours on 19 plates, one color to a plate">
    </picture>
 
 5. **Print.** Press **Open in Bambu Studio** next to a plate, or **Open plates folder** and load the files into
@@ -204,7 +204,7 @@ their size. Print your fit test with those on (as the files have them) and the c
 ├── plates/
 │   ├── red.3mf               ← every red piece, packed onto plates, ready to print
 │   ├── yellow.3mf
-│   ├── all_colours.3mf       ← the whole set in one Bambu Studio project
+│   ├── all_colors.3mf       ← the whole set in one Bambu Studio project
 │   └── plates.txt            ← what's on each plate: "128 of 128 pieces on 9 plates"
 ├── red/ yellow/ …            ← one 3MF per part, quantity in the name (…_x12.3mf)
 ├── minifigures/                 ← the set's mini figure parts, on their own plates
@@ -256,7 +256,7 @@ All the commands are in the [guide](docs/guide.md#the-command-line).
 | | |
 | --- | --- |
 | [**Guide**](docs/guide.md) | Every page, button and command, what a build writes, and which joints get clearance |
-| [**Sets**](docs/sets.md) | Plates, colours, building steps, tracking a print, choosing clearances, importing |
+| [**Sets**](docs/sets.md) | Plates, colors, building steps, tracking a print, choosing clearances, importing |
 | [**Mini figures**](docs/minifigures.md) | Making a mini figure, painting it from photos, adding your own hair and accessories |
 | [**Development**](docs/development.md) | How the code is laid out, the part pipeline, and running the tests |
 | [**Changelog**](CHANGELOG.md) | What's new in each version |
@@ -283,13 +283,13 @@ and how the code fits together. Everyone is welcome: see the [code of conduct](C
 CXscale is free software under the **GNU Affero General Public License v3.0 or later** ([LICENSE](LICENSE)).
 
 CXscale is an independent project. It is not affiliated with, sponsored or endorsed by the LEGO Group or any other
-toy maker; LEGO® is a trademark of the LEGO Group. Brick shapes, colours and part numbers come from the community
+toy maker; LEGO® is a trademark of the LEGO Group. Brick shapes, colors and part numbers come from the community
 libraries below.
 
-| What | From | Licence |
+| What | From | License |
 | --- | --- | --- |
 | Every part's shape | The [LDraw.org Parts Library](https://library.ldraw.org), downloaded by the setup (not bundled) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The files CXscale makes are built from these parts, so each 3MF says so in its `LicenseTerms`. Credit LDraw.org if you share them. |
-| The example model, `examples/75895-1.mpd` | LDraw.org's [Official Model Repository](https://library.ldraw.org/omr/sets/1118), modelled by Magnus Forsberg | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) (the file says so in its `!LICENSE` line) |
+| The example model, `examples/75895-1.mpd` | LDraw.org's [Official Model Repository](https://library.ldraw.org/omr/sets/1118), modeled by Magnus Forsberg | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) (the file says so in its `!LICENSE` line) |
 | Bambu Lab printer presets and start G-code | [Bambu Studio](https://github.com/bambulab/BambuStudio)'s printer profiles (`scripts/bambu_printers.py`) | AGPL-3.0 |
 | The 3D views | [three.js](https://threejs.org) (`app/static/vendor`) | MIT |
 | The window's type | [Outfit](https://github.com/Outfitio/Outfit-Fonts) and [Figtree](https://github.com/erikdkennedy/figtree) (`app/static/fonts`) | SIL Open Font License 1.1 |

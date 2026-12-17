@@ -59,9 +59,9 @@ def test_each_sticker_goes_on_the_piece_its_stuck_to(lib):
     text = (stuck_dir() / f"{top}.dat").read_text(encoding="latin-1")
     assert text.splitlines()[0] == "0 Test Cube with Sticker 0.8 x 0.8 with Black Square"
     assert "1 16 0 0 0 1 0 0 0 1 0 0 0 1 cube.dat" in text
-    assert "1 15 10 0 10 1 0 0 0 1 0 0 0 1 sticker1.dat" in text       # where it is on the cube, in its colour
+    assert "1 15 10 0 10 1 0 0 0 1 0 0 0 1 sticker1.dat" in text       # where it is on the cube, in its color
     side_text = (stuck_dir() / f"{side}.dat").read_text(encoding="latin-1")
-    assert "1 16 20 10 10 0 1 0 -1 0 0 0 0 1 sticker1.dat" in side_text   # the model's colour 16: the cube's
+    assert "1 16 20 10 10 0 1 0 -1 0 0 0 0 1 sticker1.dat" in side_text   # the model's color 16: the cube's
     # the same again is the same part (and file); a model with no stickers is left alone
     assert stickers.stick(s, lib)[0].part_ids() == out.part_ids()
     plain = importers.from_ldr("1 4 0 0 0 1 0 0 0 1 0 0 0 1 cube.dat\n0 STEP\n1 4 0 -20 0 1 0 0 0 1 0 0 0 1 cube.dat\n", "p", "")
@@ -93,7 +93,7 @@ def test_a_build_prints_the_sticker_on_its_part(lib):
     for pid in ids:                                 # the cube's solid, not remeshed again
         note = SolidNote.read(wt, pid)
         assert note.ldraw_id == pid and note.solid == SolidNote.read(wt, "cube").solid
-    with zipfile.ZipFile(out_folder("stk", 2, Tolerance.NORMAL) / "plates" / "all_colours.3mf") as z:
+    with zipfile.ZipFile(out_folder("stk", 2, Tolerance.NORMAL) / "plates" / "all_colors.3mf") as z:
         model = "".join(z.read(n).decode() for n in z.namelist() if n.endswith(".model"))
     assert "paint_color=" in model                  # the sticker's print, painted on
 
@@ -133,7 +133,7 @@ def test_a_real_sticker_paints_as_ldraws_own_stickered_part():
 
 
 def _painted(set_id: str) -> str:
-    with zipfile.ZipFile(out_folder(set_id, 2, Tolerance.NORMAL) / "plates" / "all_colours.3mf") as z:
+    with zipfile.ZipFile(out_folder(set_id, 2, Tolerance.NORMAL) / "plates" / "all_colors.3mf") as z:
         return "".join(z.read(n).decode() for n in z.namelist() if n.endswith(".model"))
 
 

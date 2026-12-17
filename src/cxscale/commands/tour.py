@@ -61,7 +61,7 @@ STEPS: list[tuple[str, str, list[tuple[str, str]], Callable[..., list[str]] | No
     ("What CXscale does",
      "CXscale prints a brick set at any size from 1x to 10x. It takes each part's shape from the free LDraw library, "
      "repairs it once in Blender, makes it at your scale with a little clearance where parts meet (so they still "
-     "push together), and packs the pieces onto plates, one colour to a plate, as 3MF files for your slicer.",
+     "push together), and packs the pieces onto plates, one color to a plate, as 3MF files for your slicer.",
      [], None),
     ("Is everything ready?",
      "Two free things do the heavy lifting: LDraw (the shape of every part) and Blender (which repairs each shape "
@@ -76,7 +76,7 @@ STEPS: list[tuple[str, str, list[tuple[str, str]], Callable[..., list[str]] | No
       ("cxscale import model.ldr --id my-model", "a set from a model file (.ldr, .mpd, Studio .io or a .csv)")],
      _example_now),
     ("What's in a set",
-     "A set is its parts list: each part's number, colour and how many. Parts LDraw doesn't have are named, so you "
+     "A set is its parts list: each part's number, color and how many. Parts LDraw doesn't have are named, so you "
      "can swap them for one it has.",
      [("cxscale sets", "your sets"), (f"cxscale parts {EXAMPLE}", "its parts, with LDraw's names"),
       (f"cxscale parts {EXAMPLE} --missing", "only what LDraw lacks")], None),

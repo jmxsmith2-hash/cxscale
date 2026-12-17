@@ -85,7 +85,7 @@ def test_a_sets_cape_is_built_flat_in_tpu_on_a_plate_of_its_own(tmp_path):
     assert [(p.color, p.material, p.file) for p in r.plates] == [
         ("black", "PLA", "plates/black.3mf"), ("black", "TPU", "plates/black_tpu.3mf")]
     assert r.plates[1].parts[0].material == "TPU"
-    for f in ("plates/all_colours.3mf", "plates/black_tpu.3mf", cape.file_3mf):
+    for f in ("plates/all_colors.3mf", "plates/black_tpu.3mf", cape.file_3mf):
         _, model, proj = parts(out / f)
         assert proj["filament_type"] == ["PLA", "TPU"] and proj["filament_colour"] == ["#05131D", "#05131D"]
     _, model, _ = parts(out / "plates" / "black_tpu.3mf")
@@ -99,7 +99,7 @@ def test_a_sets_cape_is_built_flat_in_tpu_on_a_plate_of_its_own(tmp_path):
     assert "Plate 2 (black, TPU, mini figures) [plates/black_tpu.3mf plate 1]: 1 x 50231 Minifig Cape Cloth" in txt
 
 
-def test_cloth_has_tpu_slots_last_so_the_pla_colours_keep_theirs():
+def test_cloth_has_tpu_slots_last_so_the_pla_colors_keep_theirs():
     s = SetDef(id="x", name="x", parts=[{"id": "cube", "qty": 3, "color": "red"},
                                         {"id": "50231", "qty": 9, "color": "black"},
                                         {"id": "cube", "qty": 1, "color": "black"}])

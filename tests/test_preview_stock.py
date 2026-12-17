@@ -97,7 +97,7 @@ def test_cli_filament_keeps_count(capsys):
     code, out = run("red", "-250")
     assert code == 0 and json.loads(out.out) == {"red": 1750.0}
     assert run("Light Bluish Gray", "300")[0] == 0
-    assert settings_mod.load().filament_on_hand == {"red": 1750.0, "light-bluish-grey": 300.0}
+    assert settings_mod.load().filament_on_hand == {"red": 1750.0, "light-bluish-gray": 300.0}
     assert run("red", "0")[0] == 0 and "red" not in settings_mod.load().filament_on_hand
     assert run("mauve", "10")[0] == 2
     assert run("red")[0] == 2
@@ -123,8 +123,8 @@ def test_the_tracker_says_what_to_buy(lib):
 def test_the_window_keeps_the_filament_on_hand():
     client = TestClient(create_app())
     r = client.put("/api/filament", headers=H, json={"color": "Dark Bluish Gray", "grams": 750})
-    assert r.status_code == 200 and r.json()["filament_on_hand"] == {"dark-bluish-grey": 750.0}
-    assert client.get("/api/state", headers=H).json()["printer"]["filament_on_hand"] == {"dark-bluish-grey": 750.0}
-    assert client.put("/api/filament", headers=H, json={"color": "dark-bluish-grey", "grams": None}).json() == {"filament_on_hand": {}}
+    assert r.status_code == 200 and r.json()["filament_on_hand"] == {"dark-bluish-gray": 750.0}
+    assert client.get("/api/state", headers=H).json()["printer"]["filament_on_hand"] == {"dark-bluish-gray": 750.0}
+    assert client.put("/api/filament", headers=H, json={"color": "dark-bluish-gray", "grams": None}).json() == {"filament_on_hand": {}}
     assert client.put("/api/filament", headers=H, json={"color": "mauve", "grams": 1}).status_code == 400
     assert client.put("/api/filament", headers=H, json={"color": "red", "grams": -5}).status_code == 422

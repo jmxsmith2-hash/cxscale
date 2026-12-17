@@ -216,7 +216,7 @@ def _not_built(e: Any) -> str:
 
 
 def _stock_note(c: dict) -> str:
-    """"; you have 400 g: short 120 g, buy 1 spool" when you keep count of that colour."""
+    """"; you have 400 g: short 120 g, buy 1 spool" when you keep count of that color."""
     if c.get("on_hand") is None:
         return ""
     if not c.get("short_g"):
@@ -258,7 +258,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     r = build_set(s, args.scale, args.clearance, settings=settings, progress=progress, plates=not args.no_plates,
                   gap_mm=args.gap, merge_prints=args.merge, force=args.force, instructions=not args.no_instructions,
                   by_step=True if args.step_files else args.by_step, step_files=args.step_files, clock=clock,
-                  any_colour=args.any_colour)
+                  any_color=args.any_color)
     ok = [p for p in r.parts if p.status == "ok"]
     if not r.unchanged:
         from cxscale.core import phone
@@ -334,14 +334,14 @@ def cmd_progress(args: argparse.Namespace) -> int:
             progress.tick(*ref, n, done=False)
         if args.failed:
             color = args.color
-            if not color:                   # the part's one colour in the set, or say which there are
+            if not color:                   # the part's one color in the set, or say which there are
                 pid = args.failed.strip().lower()
                 there = list(dict.fromkeys(p.color for p in s.parts if p.id == pid))
                 if not there:
                     print(f"the set has no part {args.failed} (see: cxscale parts {s.id})", file=sys.stderr)
                     return 2
                 if len(there) > 1:
-                    print(f"{pid} is in {len(there)} colours: say which, " + " or ".join(f"--color {c}" for c in there),
+                    print(f"{pid} is in {len(there)} colors: say which, " + " or ".join(f"--color {c}" for c in there),
                           file=sys.stderr)
                     return 2
                 color = there[0]

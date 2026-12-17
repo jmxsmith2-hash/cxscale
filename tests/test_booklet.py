@@ -102,13 +102,13 @@ def test_step_files_change_the_build(tmp_path):
 def test_the_step_list_goes_out_and_back_the_same():
     s = booklet_set()
     text = booklet.to_csv(s)
-    assert text.splitlines()[0] == "step,part,colour,qty,bag,book,page"
+    assert text.splitlines()[0] == "step,part,color,qty,bag,book,page"
     assert booklet.from_csv(text) == s.booklet
 
 
 def test_a_step_list_is_checked_against_the_set():
     s = booklet_set()
-    got = booklet.check(s, booklet.from_csv("step,part,colour,qty\n1,cube,red,5\n1,tile,green,1\n"))
+    got = booklet.check(s, booklet.from_csv("step,part,color,qty\n1,cube,red,5\n1,tile,green,1\n"))
     assert not got.ok and "set has 3" in got.over[0] and "tile" in got.unknown[0]
     left = booklet.check(s, booklet.from_csv("step,part,color,qty\n1,cube,red,1\n"))
     assert left.ok and ("cube", "red", 2) in left.left and "in no step" in left.lines()[-1]
@@ -134,7 +134,7 @@ def test_the_window_and_command_line(tmp_path, capsys):
     assert r["steps"] == 3 and r["booklet"] == 3 and r["problems"] == [
         "1 piece in no step (they go on the plates after the last step): 1 x cube blue"]
     assert c.get("/api/sets/paper/booklet.csv").text == booklet.to_csv(booklet_set())
-    bad = c.put("/api/sets/paper/booklet", json={"text": "step,part,colour,qty\n1,cube,red,9\n"}, headers=h)
+    bad = c.put("/api/sets/paper/booklet", json={"text": "step,part,color,qty\n1,cube,red,9\n"}, headers=h)
     assert bad.status_code == 400
     assert c.delete("/api/sets/paper/booklet", headers=h).json()["booklet"] == 0
     assert c.post("/api/sets/paper/booklet/read", json={"files": ["aGVsbG8="]}, headers=h).status_code == 400
@@ -214,7 +214,7 @@ def test_the_pdf_reader_finds_steps_pieces_and_the_parts_list():
     assert not got.notes
 
 
-def test_pieces_read_are_matched_to_the_set_by_count_and_colour(tmp_path):
+def test_pieces_read_are_matched_to_the_set_by_count_and_color(tmp_path):
     s = SetDef(id="read", name="Read", parts=[
         {"id": "cube", "qty": 3, "color": "red"}, {"id": "bar", "qty": 1, "color": "blue"},
         {"id": "cube", "qty": 5, "color": "green"}])
@@ -245,7 +245,7 @@ def test_a_pictures_only_booklet_is_refused_and_the_steps_kept():
 
     s = SetDef(id="read3", name="Read", parts=[{"id": "cube", "qty": 3, "color": "red"}])
     store.save(s)
-    store.set_booklet("read3", booklet.from_csv("step,part,colour,qty\n1,cube,red,3\n"))
+    store.set_booklet("read3", booklet.from_csv("step,part,color,qty\n1,cube,red,3\n"))
     doc = pymupdf.open()
     page = doc.new_page()
     page.draw_rect(pymupdf.Rect(100, 100, 200, 200), color=(0, 0, 0), fill=(0.5, 0.5, 0.5))  # a picture, no text
@@ -271,11 +271,11 @@ def test_the_building_order_choice_sets_both_settings_at_once():
     from cxscale.app.server import create_app
 
     c, h = TestClient(create_app()), {"X-CXscale": "1"}
-    want = {"colour": (False, False), "step": (True, False), "files": (True, True)}
+    want = {"color": (False, False), "step": (True, False), "files": (True, True)}
     for mode, (by_step, files) in want.items():
         got = c.put("/api/settings/step-plates", json={"mode": mode}, headers=h).json()
         assert got == {"plates_by_step": by_step, "step_files": files}
         setup = c.get("/api/state").json()["setup"]
         assert (setup["plates_by_step"], setup["step_files"]) == (by_step, files)
     assert c.put("/api/settings/step-plates", json={"mode": "sideways"}, headers=h).status_code == 422
-    assert c.put("/api/settings/step-plates", json={"mode": "colour"}).status_code == 403   # no header
+    assert c.put("/api/settings/step-plates", json={"mode": "color"}).status_code == 403   # no header

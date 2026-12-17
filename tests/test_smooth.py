@@ -22,7 +22,7 @@ def drawn_arm() -> M:
     a = down
     u = np.array([1.0, 0.0, 0.0])
     forearm = forearm.transform(np.column_stack([u, np.cross(a, u), a, end - 25 * a]))
-    on, normal = smooth._mitre()
+    on, normal = smooth._miter()
     forearm = forearm.trim_by_plane(tuple(normal), float(on @ normal) - 0.6).trim_by_plane((-1.0, 0.0, 0.0), 0.0)
     arm = (upper + forearm) - smooth._cylinder(smooth.HOLE_R, end - 15 * down, end + down)
     pin = smooth._cylinder(5.0, np.zeros(3), np.array([7.0, 0.0, 0.0]))
@@ -55,13 +55,13 @@ def in_mm(solid: M) -> trimesh.Trimesh:
     return mesh_of(solid.scale((MM,) * 3))
 
 
-def spread(mesh: trimesh.Trimesh, at: np.ndarray, axis: np.ndarray, centre: np.ndarray, outside: float,
+def spread(mesh: trimesh.Trimesh, at: np.ndarray, axis: np.ndarray, center: np.ndarray, outside: float,
            off_face: float = -1.0, above: float = -99.0) -> np.ndarray:
-    """The radii (LDU) round ``centre`` of the outline more than ``outside`` from it, cut across ``axis`` at ``at``
+    """The radii (LDU) round ``center`` of the outline more than ``outside`` from it, cut across ``axis`` at ``at``
     (and at least ``off_face`` from x = 0, and above ``above`` in y)."""
     cut = mesh.section(plane_origin=at * MM, plane_normal=axis)
     p = cut.vertices / MM
-    r = p - centre
+    r = p - center
     r = np.linalg.norm(r - np.outer(r @ axis, axis), axis=1)
     return r[(r > outside) & (np.abs(p[:, 0]) >= off_face) & (p[:, 1] > above)]
 

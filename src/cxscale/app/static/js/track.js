@@ -63,8 +63,8 @@ async function trackPanel(box, ref) {
       };
       return el("div", { className: "track-row" + (pl.done ? " done" : "") },
         el("label", { htmlFor: id }, cb, `Plate ${pl.number}`),
-        el("span", { className: "what" }, ...plateColours(pl).map(c => el("span", { className: "swatch", title: c.replace(/-/g, " "), style: "background:" + (COLORS[c] || COLORS.unknown) })),
-          `${plateColours(pl).length > 1 ? plateColours(pl).length + " colours" : pl.color.replace(/-/g, " ")}${pl.material === "TPU" ? " TPU" : ""}, ${pl.pieces} piece${pl.pieces === 1 ? "" : "s"}${(pl.steps || []).length ? ", " + stepsText(pl.step_labels && pl.step_labels.length ? pl.step_labels : pl.steps) : ""}${pl.by_object ? ", by object" : ""}`),
+        el("span", { className: "what" }, ...plateColors(pl).map(c => el("span", { className: "swatch", title: c.replace(/-/g, " "), style: "background:" + (COLORS[c] || COLORS.unknown) })),
+          `${plateColors(pl).length > 1 ? plateColors(pl).length + " colors" : pl.color.replace(/-/g, " ")}${pl.material === "TPU" ? " TPU" : ""}, ${pl.pieces} piece${pl.pieces === 1 ? "" : "s"}${(pl.steps || []).length ? ", " + stepsText(pl.step_labels && pl.step_labels.length ? pl.step_labels : pl.steps) : ""}${pl.by_object ? ", by object" : ""}`),
         el("span", { className: "muted", textContent: `${pl.file}, plate ${pl.file_plate}` }), failBtn, form);
     });
     const reprintBox = [];
@@ -101,7 +101,7 @@ async function trackPanel(box, ref) {
           c.on_hand == null ? null : c.short_g > 0
             ? el("span", { className: "tag warn", style: "margin-left:.375rem", textContent: `have ${c.on_hand} g: buy ${c.spools_to_buy} spool${c.spools_to_buy === 1 ? "" : "s"}` })
             : el("span", { className: "tag ok", style: "margin-left:.375rem", textContent: `have ${c.on_hand} g` })))),
-        v.colors_left.some(c => c.on_hand == null) ? el("p", { className: "note", textContent: "Say what you have of each colour under Filament on hand on the Printer page, and this says what to buy." }) : null) : null,
+        v.colors_left.some(c => c.on_hand == null) ? el("p", { className: "note", textContent: "Say what you have of each color under Filament on hand on the Printer page, and this says what to buy." }) : null) : null,
       el("p", { className: "muted", textContent: "Tick a plate as it comes off the printer (Shift and a tick does every plate since the last one). If a piece came out wrong, say which and it goes on a reprint list: print just those, not the whole plate. It is kept if you build again." }),
       ...reprintBox,
       v.plates_left > 1 ? sharePanel(ref) : null,
@@ -113,7 +113,7 @@ async function trackPanel(box, ref) {
 }
 
 // Which plate to print next. With plates in step order, the next in that order (the model goes together as they
-// come off); else the one that needs the fewest colours the plate just ticked didn't have, so the AMS changes least
+// come off); else the one that needs the fewest colors the plate just ticked didn't have, so the AMS changes least
 // (the lower number first when they tie). ``after``: the plate ticked last, else the highest ticked.
 function nextPlate(v, after) {
   const left = v.plates.filter(p => !p.done).sort((a, b) => a.number - b.number);
@@ -121,10 +121,10 @@ function nextPlate(v, after) {
   if (v.plates.some(p => (p.steps || []).length)) return { pl: left[0], why: "steps" };
   const ref = v.plates.find(p => p.number === after && p.done) || v.plates.filter(p => p.done).sort((a, b) => b.number - a.number)[0];
   if (!ref) return { pl: left[0], why: "first" };
-  const have = new Set(plateColours(ref));
-  const fresh = p => plateColours(p).filter(c => !have.has(c));
+  const have = new Set(plateColors(ref));
+  const fresh = p => plateColors(p).filter(c => !have.has(c));
   const pl = left.slice().sort((a, b) => fresh(a).length - fresh(b).length || a.number - b.number)[0];
-  return { pl, ref, fresh: fresh(pl), why: left.length === 1 ? "last" : "colours", left: left.length };
+  return { pl, ref, fresh: fresh(pl), why: left.length === 1 ? "last" : "colors", left: left.length };
 }
 function nextLine(v, after) {
   const nx = nextPlate(v, after);

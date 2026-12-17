@@ -48,7 +48,7 @@ def test_how_a_part_stands_is_kept_beside_it(tmp_path, monkeypatch):
     real = orient.choose
     monkeypatch.setattr(orient, "choose", lambda *a, **k: looked.append(1) or real(*a, **k))
     first = build_set(SET, 2, Tolerance.NORMAL, builder=b)
-    assert len(looked) == 1                           # one part number, in two colours
+    assert len(looked) == 1                           # one part number, in two colors
     again = build_set(SET, 2, Tolerance.NORMAL, builder=b, force=True)
     assert len(looked) == 1 and again.parts[0].orientation == first.parts[0].orientation
 

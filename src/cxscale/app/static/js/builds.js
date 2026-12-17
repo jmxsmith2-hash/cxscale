@@ -350,7 +350,7 @@ async function showPastBuild(s, b, out) {
   out.scrollIntoView({ behavior: glide(), block: "start" });
 }
 
-// The set's parts list, fetched when first opened: search, a filter by colour, and a .csv that imports again.
+// The set's parts list, fetched when first opened: search, a filter by color, and a .csv that imports again.
 function partsPanel(s) {
   const body = el("div", { className: "parts-body" }, el("p", { className: "muted", textContent: "Loading…" }));
   const panel = el("details", { className: "panel parts-panel" },
@@ -370,15 +370,15 @@ function partsPanel(s) {
 }
 
 function drawParts(s, r, body) {
-  const byColour = {};
-  r.parts.forEach(p => { byColour[p.color] = (byColour[p.color] || 0) + p.qty; });
-  const colours = Object.keys(byColour).sort((a, b) => byColour[b] - byColour[a] || a.localeCompare(b));
+  const byColor = {};
+  r.parts.forEach(p => { byColor[p.color] = (byColor[p.color] || 0) + p.qty; });
+  const colors = Object.keys(byColor).sort((a, b) => byColor[b] - byColor[a] || a.localeCompare(b));
   let only = null, sortKey = "qty", missingOnly = false;
   const missing = r.parts.filter(p => p.in_ldraw === false).length;
   const search = el("input", { type: "search", id: "parts-search", placeholder: "Part number or name", autocomplete: "off" });
   search.setAttribute("aria-label", "Search the parts");
-  const chips = el("div", { className: "colour-chips", role: "group" });
-  chips.setAttribute("aria-label", "Show one colour");
+  const chips = el("div", { className: "color-chips", role: "group" });
+  chips.setAttribute("aria-label", "Show one color");
   const count = el("p", { className: "muted parts-count", "aria-live": "polite" });
   const tbody = el("tbody");
   const nice = c => c.replace(/-/g, " ");
@@ -391,15 +391,15 @@ function drawParts(s, r, body) {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  const recolorBtn = el("button", { className: "btn small", type: "button", title: "Print one of the set's colours in another" }, "Recolour…");
+  const recolorBtn = el("button", { className: "btn small", type: "button", title: "Print one of the set's colors in another" }, "Recolor…");
   recolorBtn.onclick = () => recolorDialog(s, r.parts, only);
   const sortSel = el("select", { id: "parts-sort" },
     el("option", { value: "qty", textContent: "Most pieces first" }),
-    el("option", { value: "color", textContent: "By colour" }),
+    el("option", { value: "color", textContent: "By color" }),
     el("option", { value: "id", textContent: "By part number" }));
   sortSel.setAttribute("aria-label", "Sort the parts");
   sortSel.onchange = () => { sortKey = sortSel.value; draw(); };
-  const missingBtn = missing ? el("button", { type: "button", className: "colour-chip", title: "Only the parts your LDraw library doesn't have" },
+  const missingBtn = missing ? el("button", { type: "button", className: "color-chip", title: "Only the parts your LDraw library doesn't have" },
     "Missing", el("b", { className: "num", textContent: String(missing) })) : null;
   if (missingBtn) {
     missingBtn.setAttribute("aria-label", `Only the ${missing} part${missing === 1 ? "" : "s"} not in your LDraw library`);
@@ -407,9 +407,9 @@ function drawParts(s, r, body) {
   }
 
   function draw() {
-    chips.replaceChildren(...colours.map(c => {
-      const b = el("button", { type: "button", className: "colour-chip" },
-        el("span", { className: "swatch", style: "background:" + (COLORS[c] || COLORS.unknown) }), nice(c), el("b", { className: "num", textContent: String(byColour[c]) }));
+    chips.replaceChildren(...colors.map(c => {
+      const b = el("button", { type: "button", className: "color-chip" },
+        el("span", { className: "swatch", style: "background:" + (COLORS[c] || COLORS.unknown) }), nice(c), el("b", { className: "num", textContent: String(byColor[c]) }));
       b.setAttribute("aria-pressed", String(only === c));
       b.onclick = () => { only = only === c ? null : c; draw(); };
       return b;
@@ -440,7 +440,7 @@ function drawParts(s, r, body) {
     r.ldraw ? null : el("p", { className: "note", textContent: "Names come from the LDraw library, once it is set up." }),
     count,
     el("div", { className: "tablewrap" }, el("table", {},
-      el("thead", {}, el("tr", {}, ...["Part", "Name", "Colour", "Qty"].map((h, i) => el("th", { className: i === 3 ? "r" : "", textContent: h })))),
+      el("thead", {}, el("tr", {}, ...["Part", "Name", "Color", "Qty"].map((h, i) => el("th", { className: i === 3 ? "r" : "", textContent: h })))),
       tbody))].filter(Boolean));
   draw();
 }
@@ -532,36 +532,36 @@ function smallDialog(title, sub, fields, label, act) {
   return dlg;
 }
 
-const niceColour = c => c.replace(/-/g, " ");
+const niceColor = c => c.replace(/-/g, " ");
 const dlgField = (label, input) => el("div", { className: "field" }, el("label", { htmlFor: input.id, textContent: label }), input);
 
-// Recolour: one of the set's colours (of every part, or one) printed in another.
+// Recolor: one of the set's colors (of every part, or one) printed in another.
 function recolorDialog(s, parts, from) {
-  const byColour = {};
-  parts.forEach(p => { byColour[p.color] = (byColour[p.color] || 0) + p.qty; });
-  const fromSel = el("select", { id: "rc-from" }, ...Object.keys(byColour).sort((a, b) => byColour[b] - byColour[a])
-    .map(c => el("option", { value: c, textContent: `${niceColour(c)} (${byColour[c]} piece${byColour[c] === 1 ? "" : "s"})` })));
+  const byColor = {};
+  parts.forEach(p => { byColor[p.color] = (byColor[p.color] || 0) + p.qty; });
+  const fromSel = el("select", { id: "rc-from" }, ...Object.keys(byColor).sort((a, b) => byColor[b] - byColor[a])
+    .map(c => el("option", { value: c, textContent: `${niceColor(c)} (${byColor[c]} piece${byColor[c] === 1 ? "" : "s"})` })));
   if (from) fromSel.value = from;
   const toSel = el("select", { id: "rc-to" }, ...Object.keys(COLORS).filter(c => c !== "unknown").sort()
-    .map(c => el("option", { value: c, textContent: niceColour(c) })));
-  toSel.value = fromSel.value === "light-bluish-grey" ? "dark-bluish-grey" : "light-bluish-grey";
+    .map(c => el("option", { value: c, textContent: niceColor(c) })));
+  toSel.value = fromSel.value === "light-bluish-gray" ? "dark-bluish-gray" : "light-bluish-gray";
   const partSel = el("select", { id: "rc-part" });
   const fillParts = () => partSel.replaceChildren(el("option", { value: "", textContent: "Every part" }),
     ...parts.filter(p => p.color === fromSel.value).map(p => el("option", { value: p.id, textContent: `${p.id} ${p.name || ""} (${p.qty})` })));
   fromSel.onchange = fillParts;
   fillParts();
-  smallDialog("Recolour", `Print one of ${s.name}'s colours in another. Plates are one colour each, so this changes which plate a piece is on.`,
-    [dlgField("Colour now", fromSel), dlgField("Print it in", toSel), dlgField("Parts", partSel)], "Recolour", async () => {
+  smallDialog("Recolor", `Print one of ${s.name}'s colors in another. Plates are one color each, so this changes which plate a piece is on.`,
+    [dlgField("Color now", fromSel), dlgField("Print it in", toSel), dlgField("Parts", partSel)], "Recolor", async () => {
       const r = await api(`/api/sets/${encodeURIComponent(s.id)}/recolor`, "POST",
         { from_color: fromSel.value, to_color: toSel.value, part: partSel.value || null });
       await load();
-      if (r.changed) undoToast(`${r.changed} piece${r.changed === 1 ? "" : "s"} of ${niceColour(fromSel.value)} now ${niceColour(toSel.value)}.`, () => undoEdit(s));
-      else notice(`${niceColour(fromSel.value)} is ${niceColour(toSel.value)} already: nothing changed.`);
+      if (r.changed) undoToast(`${r.changed} piece${r.changed === 1 ? "" : "s"} of ${niceColor(fromSel.value)} now ${niceColor(toSel.value)}.`, () => undoEdit(s));
+      else notice(`${niceColor(fromSel.value)} is ${niceColor(toSel.value)} already: nothing changed.`);
       return true;
     });
 }
 
-// Undo, after a recolour or swap: the set as it was before it
+// Undo, after a recolor or swap: the set as it was before it
 async function undoEdit(s) {
   await api(`/api/sets/${encodeURIComponent(s.id)}/undo`, "POST");
   await load();
@@ -571,7 +571,7 @@ async function undoEdit(s) {
 // Swap: a part (one LDraw doesn't have, say) replaced by another part number.
 function swapDialog(s, part) {
   const input = el("input", { type: "text", id: "sw-new", autocomplete: "off", placeholder: "3001", required: true });
-  smallDialog(`Swap ${part.id}`, `${part.name ? part.name + ": " : ""}use another part instead, in every colour of it in ${s.name}. Find its number on ldraw.org or BrickLink.`,
+  smallDialog(`Swap ${part.id}`, `${part.name ? part.name + ": " : ""}use another part instead, in every color of it in ${s.name}. Find its number on ldraw.org or BrickLink.`,
     [dlgField("Part number to use", input)], "Swap", async () => {
       const r = await api(`/api/sets/${encodeURIComponent(s.id)}/swap`, "POST", { old: part.id, new: input.value.trim() });
       await load();
@@ -580,7 +580,7 @@ function swapDialog(s, part) {
     });
 }
 
-// Copy: the set under another number, to change (recolour, say) without touching the first.
+// Copy: the set under another number, to change (recolor, say) without touching the first.
 function copyDialog(s) {
   const id = el("input", { type: "text", id: "cp-id", autocomplete: "off", value: `${s.id}-b`, required: true });
   const name = el("input", { type: "text", id: "cp-name", autocomplete: "off", maxLength: 80, value: `${s.name} (copy)` });

@@ -319,7 +319,7 @@ def test_the_blender_route_looks_again_and_remembers(client, monkeypatch, tmp_pa
 # -- a download cut off part way carries on; a finished one is used; a broken one is fetched afresh -----
 
 class _Server:
-    """A local web server for one file, that honours Range (or not), and can cut the connection part way."""
+    """A local web server for one file, that honors Range (or not), and can cut the connection part way."""
 
     def __init__(self, data: bytes, ranges: bool = True, cut_at: int | None = None):
         import http.server

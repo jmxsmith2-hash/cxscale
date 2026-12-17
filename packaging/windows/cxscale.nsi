@@ -1,5 +1,5 @@
 ; CXscale's Windows installer. build_installer.py compiles it, passing VERSION, VERSION4 (a.b.c.d), STAGE (the
-; folder to install: python\ with CXscale in it, the icon and the licence) and OUTFILE.
+; folder to install: python\ with CXscale in it, the icon and the license) and OUTFILE.
 ;
 ; For the one user, with no administrator rights: into %LOCALAPPDATA%\Programs\CXscale, with a Start menu and a
 ; desktop shortcut and an entry in Windows' list of apps. Sets and builds are in %USERPROFILE%\.cxscale, not here,

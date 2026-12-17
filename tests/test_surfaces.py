@@ -10,7 +10,7 @@ from cxscale.library.geometry import hole_axes
 from .helpers import make_library
 
 OVERRIDES = {"extra_holes": {}, "abs_holes": {}}
-MM = 1.0        # 1 LDU = 1 mm, so LDU numbers below are millimetres
+MM = 1.0        # 1 LDU = 1 mm, so LDU numbers below are millimeters
 EDGE = 0.1
 
 
@@ -320,7 +320,7 @@ def test_a_large_tube_loses_half_the_clearance_from_its_outside(tol):
 
 
 def arc_part(sweep: float, wall: bool) -> trimesh.Trimesh:
-    """A roof with the arc of a tube hanging from it, from +X round towards +Y (z up is the tube's length: it hangs
+    """A roof with the arc of a tube hanging from it, from +X round toward +Y (z up is the tube's length: it hangs
     down to z = -20), and, when ``wall``, a plate flush against the arc's radial end face so that cutting past the arc
     would carve it."""
     tube = trimesh.boolean.difference([cyl(8, -20, 1), cyl(6, -21, 0)], engine="manifold")

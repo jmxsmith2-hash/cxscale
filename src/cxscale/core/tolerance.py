@@ -1,4 +1,4 @@
-"""Print clearance presets: how much a hole is widened on each wall, in millimetres.
+"""Print clearance presets: how much a hole is widened on each wall, in millimeters.
 
 Below zero the fit goes the other way, for a press fit: holes are narrowed and studs thickened. The presets run
 as far each way, 0.3 mm: Jam, Wedge and Grip mirror Loose, Normal and Easy.
@@ -42,7 +42,7 @@ def choices() -> str:
 
 
 def parse(value: str | Tolerance) -> Tolerance:
-    """A preset by its name (``normal``) or its millimetres (``0.2``); ValueError otherwise."""
+    """A preset by its name (``normal``) or its millimeters (``0.2``); ValueError otherwise."""
     if isinstance(value, Tolerance):
         return value
     text = str(value).strip().lower()

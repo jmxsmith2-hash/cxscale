@@ -60,7 +60,7 @@ def test_photo_print_reads_the_face_through_the_corners(tmp_path):
     assert pp.flat(4).size == (80, 40)
 
 
-def test_suggest_finds_the_two_colours(tmp_path):
+def test_suggest_finds_the_two_colors(tmp_path):
     p, corners = _flat_photo(tmp_path)
     got = photo.suggest(photo.load(p), corners, k=2)
     assert len(got) == 2
@@ -88,7 +88,7 @@ def test_arms_start_on_the_shoulder_sockets_and_hands_sit_on_the_wrist_axis():
         assert abs(np.linalg.det(hand[:3, :3]) - 1) < 1e-6
 
 
-def test_a_moulded_head_sits_on_its_own_neck_and_its_photo_box_is_its_own(tmp_path):
+def test_a_molded_head_sits_on_its_own_neck_and_its_photo_box_is_its_own(tmp_path):
     root = tmp_path / "ld"
     (root / "parts").mkdir(parents=True)
     # a 'C-3PO' head drawn from its neck: x -13..13, y -31..0
@@ -183,12 +183,12 @@ def test_paint_region_paints_only_the_front_and_only_where_the_print_is(tmp_path
     assert got
     front = slab.face_normals[:, 2] < -0.5
     assert all(front[f] for f in got)                       # nothing painted off the front
-    centres = slab.triangles_center
+    centers = slab.triangles_center
     black = [f for f, t in got.items() if t == 2 or (isinstance(t, list) and 2 in t)]
     tri = slab.triangles
     assert black and all((tri[f][:, :2].min(axis=0) < 7).all() and (tri[f][:, :2].max(axis=0) > 3).all()
                          for f in black)                    # every face with black in it overlaps the black square
-    assert all(centres[f][0] < 10 for f in got)              # the right half of the photo is plain red
+    assert all(centers[f][0] < 10 for f in got)              # the right half of the photo is plain red
 
 
 def test_visible_hides_a_face_behind_another():
@@ -205,7 +205,7 @@ def test_color_hex_reads_names_and_hex():
     assert figure.color_hex("Light Gray") == "#9BA19D"
     assert figure.color_hex("#abcdef") == "#ABCDEF"
     with pytest.raises(ValueError):
-        figure.color_hex("not-a-colour")
+        figure.color_hex("not-a-color")
 
 
 def test_spec_refuses_unknown_regions_and_slots():
@@ -229,7 +229,7 @@ def test_hires_library_takes_the_48_sided_primitive(tmp_path):
 
 
 # -- plates --------------------------------------------------------------------------------------------------------
-def test_parts_of_one_colour_share_plates():
+def test_parts_of_one_color_share_plates():
     from cxscale.outputs.threemf import MeshBlock
 
     def mb(*painted):

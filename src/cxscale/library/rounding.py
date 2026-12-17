@@ -4,9 +4,9 @@ LDraw draws a circle as 16 straight sides (48 in its ``p/48`` folder). At 1x nob
 1 x 1 brick at 3x is a 16 sided prism with flats 3 mm wide, and every stud and tube shows them too.
 
 Each circle primitive is a unit circle round the Y axis, drawn segment by segment: a cylinder is one quad per
-segment between two angles, a disc a fan from the centre, a ring or cone a quad between two radii. So the
+segment between two angles, a disc a fan from the center, a ring or cone a quad between two radii. So the
 segments can be split exactly: a point between two corners is placed by angle, radius and height (polar
-interpolation), which puts it on the true cylinder, cone or ring, not on the flat between the corners. Neighbours
+interpolation), which puts it on the true cylinder, cone or ring, not on the flat between the corners. Neighbors
 that share an edge split it the same way, so the surface stays joined.
 
 Three kinds of primitive are understood:
@@ -17,7 +17,7 @@ Three kinds of primitive are understood:
             radius RRRR/10000 round it; ``o`` is the tube's outer quarter (from its outer equator to +Y), ``i`` its
             inner quarter (from +Y to its inner equator), ``q`` the whole tube. Edges along the big circle are cut
             as a cylinder's are (where the torus meets cylinders and rings); edges round the tube are cut by angle
-            round the tube's centre at that point of the big circle, so the tube comes out round too
+            round the tube's center at that point of the big circle, so the tube comes out round too
 ``flat``    flat pieces with a circle on one side (ndis, chrd, tang): only their arc edges are split, the rest
             is fanned from the corner
 ``sphere``  sphere pieces (sphe): split evenly and pushed out to the radius
@@ -104,8 +104,8 @@ def _polar(p: np.ndarray) -> tuple[float, float, float]:
 
 
 def _along(a: np.ndarray, b: np.ndarray, k: int) -> list[np.ndarray]:
-    """``k + 1`` points from ``a`` to ``b`` by angle, radius and height. A centre point (radius 0) takes the
-    other end's angle, so a line from the centre stays straight."""
+    """``k + 1`` points from ``a`` to ``b`` by angle, radius and height. A center point (radius 0) takes the
+    other end's angle, so a line from the center stays straight."""
     ra, ta, ya = _polar(a)
     rb, tb, yb = _polar(b)
     if ra < EPS:
@@ -157,7 +157,7 @@ class _Split:
         return splits(max(_on_tube(a)[2], _on_tube(b)[2]) * self.tube, self.sides)
 
     def tube_points(self, a: np.ndarray, b: np.ndarray) -> list[np.ndarray]:
-        """A torus edge round its tube, cut by angle round the tube's centre."""
+        """A torus edge round its tube, cut by angle round the tube's center."""
         return self.keep(_round_tube(a, b, self.round_tube(a, b)))
 
 
@@ -185,7 +185,7 @@ def _turned(poly: np.ndarray, cut: _Split) -> list[np.ndarray]:
             if _same_angle(b, c) and _same_angle(d, a) and not _same_angle(a, b) and not _same_angle(c, d):
                 return _zip(cut.points(a, b), cut.points(d, c))
         return [poly[[0, 1, 2]], poly[[0, 2, 3]]]
-    # a triangle: a fan from the centre, or a ladder from the corner that stands at an angle of its own
+    # a triangle: a fan from the center, or a ladder from the corner that stands at an angle of its own
     radii = [math.hypot(p[0], p[2]) for p in poly]
     for i in range(3):
         a, b, c = poly[i], poly[(i + 1) % 3], poly[(i + 2) % 3]
@@ -201,8 +201,8 @@ def _turned(poly: np.ndarray, cut: _Split) -> list[np.ndarray]:
 
 
 def _on_tube(p: np.ndarray) -> tuple[float, float, float]:
-    """A point of a torus as (angle round the Y axis, angle round the tube from its outer equator towards +Y,
-    distance from the tube's centre circle: radius 1 round the Y axis at y = 0)."""
+    """A point of a torus as (angle round the Y axis, angle round the tube from its outer equator toward +Y,
+    distance from the tube's center circle: radius 1 round the Y axis at y = 0)."""
     u = math.hypot(p[0], p[2]) - 1
     return math.atan2(p[2], p[0]), math.atan2(p[1], u), math.hypot(u, p[1])
 
@@ -217,7 +217,7 @@ def _turn(a: float, b: float) -> float:
 
 
 def _round_tube(a: np.ndarray, b: np.ndarray, k: int) -> list[np.ndarray]:
-    """``k + 1`` points from ``a`` to ``b`` by both angles of the torus and the distance from the tube's centre:
+    """``k + 1`` points from ``a`` to ``b`` by both angles of the torus and the distance from the tube's center:
     on the torus for an edge round the tube (or one across it), whichever primitive cuts it."""
     ta, pa, sa = _on_tube(a)
     tb, pb, sb = _on_tube(b)
@@ -475,7 +475,7 @@ def join(tris: np.ndarray, arcs: list[np.ndarray]) -> tuple[np.ndarray, list[np.
 # Free-form parts (wings, arches, round-cornered bricks, dishes) draw their curves as straight polygons in the part
 # file itself, not from a circle primitive. Where a run of those polygons' edges steps round a circle (every step
 # turning by the same angle, all in one plane, every point on one circle) the run is cut onto that circle the way a
-# primitive's arc is: the same number of pieces for the same radius and step, by angle round the circle's centre.
+# primitive's arc is: the same number of pieces for the same radius and step, by angle round the circle's center.
 
 RUN_TURN_EPS = math.radians(0.5)    # the steps of a run turn alike to within this
 RUN_MIN_TURN = math.radians(1.0)    # a turn smaller than this is a straight line, not a curve
@@ -486,11 +486,11 @@ RUN_MIN_POINTS = 4                  # at least three edges (two turns that agree
 
 
 class _Circle:
-    """A circle found in a part's hand-drawn edges, as the part places it: its centre, its own frame (rows: X, Y
+    """A circle found in a part's hand-drawn edges, as the part places it: its center, its own frame (rows: X, Y
     (the axis) and Z), radius and how many sides its full circle would have at the run's step."""
 
-    def __init__(self, centre: np.ndarray, axis: np.ndarray, radius: float, step: float):
-        self.centre, self.radius = centre, radius
+    def __init__(self, center: np.ndarray, axis: np.ndarray, radius: float, step: float):
+        self.center, self.radius = center, radius
         self.sides = max(3, round(2 * math.pi / step))
         u = np.cross(axis, [1.0, 0, 0] if abs(axis[0]) < 0.9 else [0, 0, 1.0])
         u /= np.linalg.norm(u)
@@ -501,14 +501,14 @@ class _Circle:
         k = splits(self.radius, self.sides)
         if k <= 1:
             return [a, b]
-        pts = _along((a - self.centre) @ self.frame.T, (b - self.centre) @ self.frame.T, k)
-        out = [p @ self.frame + self.centre for p in pts]
+        pts = _along((a - self.center) @ self.frame.T, (b - self.center) @ self.frame.T, k)
+        out = [p @ self.frame + self.center for p in pts]
         out[0], out[-1] = a.copy(), b.copy()
         return out
 
 
 def _fit_circle(pts: np.ndarray) -> tuple[np.ndarray, np.ndarray, float] | None:
-    """(centre, axis, radius) of the circle through ``pts`` when they all lie within ``RUN_FIT_LDU`` of it."""
+    """(center, axis, radius) of the circle through ``pts`` when they all lie within ``RUN_FIT_LDU`` of it."""
     mid = pts.mean(axis=0)
     _, _, vt = np.linalg.svd(pts - mid)
     axis = vt[2]
@@ -635,7 +635,7 @@ def hand_curves(polys: list[np.ndarray], straight: np.ndarray | None = None
     its circle, and the cut edges (for ``join`` and ``seams``); None when they have no circle run.
 
     A quad between two arcs (a wall, or a strip across a round face) is zipped from one arc to the other as a
-    cylinder's segment is; any other polygon is fanned from a corner on no arc (the centre of a fan, the far side
+    cylinder's segment is; any other polygon is fanned from a corner on no arc (the center of a fan, the far side
     of a face), or from its middle when every corner is on an arc.
 
     An arc edge that is also an edge of one of ``straight`` (the part's other triangles: a primitive's straight
@@ -770,8 +770,8 @@ class Surface:
         far = 1 + tube
         box = np.array([[x, y, z] for x in (-far, far) for y in ((-tube, tube) if tube else (0, 1)) for z in (-far, far)])
         world = box @ self.lin.T + self.off
-        self.centre = world.mean(axis=0)
-        self.reach = float(np.linalg.norm(world - self.centre, axis=1).max()) + 2 * WRAP_LDU
+        self.center = world.mean(axis=0)
+        self.reach = float(np.linalg.norm(world - self.center, axis=1).max()) + 2 * WRAP_LDU
         self.least = max(float(cols.min()), EPS)        # LDU to the primitive's unit, at the least
         # the same surface placed twice (two quarter tori of one ring, a cylinder in halves): one key
         axis = self.lin[:, 1] / max(float(cols[1]), EPS)
@@ -1100,7 +1100,7 @@ def _found(surfaces: list[Surface], pts: np.ndarray) -> Found:
             same.setdefault(u, []).append(g)
     tree = cKDTree(uniq)
     for k, s in enumerate(surfaces):
-        idx = np.array(tree.query_ball_point(s.centre, s.reach), dtype=np.int64)
+        idx = np.array(tree.query_ball_point(s.center, s.reach), dtype=np.int64)
         if not len(idx):
             continue
         hit, p, c = s.locate(uniq[idx])

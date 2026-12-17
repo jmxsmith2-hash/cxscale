@@ -51,8 +51,8 @@ def test_a_brick_bigger_than_the_bed_keeps_its_file_but_stays_off_the_plates(bui
     assert r.totals["on_plates"] == 5
 
 
-def test_an_unknown_colour_is_refused(builder):
-    with pytest.raises(ValueError, match="colour"):
+def test_an_unknown_color_is_refused(builder):
+    with pytest.raises(ValueError, match="color"):
         display.build_display(Tolerance.NORMAL, "plaid", builder=builder)
 
 
@@ -63,7 +63,7 @@ def test_bricks_are_turned_studs_up():
     assert up == pytest.approx([0, 0, 1.0])
 
 
-def test_the_window_refuses_a_bad_colour_or_clearance():
+def test_the_window_refuses_a_bad_color_or_clearance():
     from fastapi.testclient import TestClient
 
     from cxscale.app.server import create_app
@@ -76,7 +76,7 @@ def test_the_window_refuses_a_bad_colour_or_clearance():
 
 
 def test_each_brick_has_its_scale_on_its_side_unless_asked_not_to(builder):
-    labelled = display.build_display(Tolerance.NORMAL, "red", builder=builder, settings=Settings())
-    assert all(b.labelled for b in labelled.bricks) and not labelled.warnings
+    labeled = display.build_display(Tolerance.NORMAL, "red", builder=builder, settings=Settings())
+    assert all(b.labeled for b in labeled.bricks) and not labeled.warnings
     plain = display.build_display(Tolerance.NORMAL, "red", builder=builder, settings=Settings(), labels=False)
-    assert not any(b.labelled for b in plain.bricks)
+    assert not any(b.labeled for b in plain.bricks)

@@ -160,7 +160,7 @@ def _plane_cells(verts: np.ndarray, faces: np.ndarray, q: np.ndarray, normals: n
                  corner_faces: tuple[np.ndarray, np.ndarray], tree: cKDTree, on: np.ndarray, reach: float,
                  first_new: int, first_cell: int
                  ) -> tuple[np.ndarray, list[np.ndarray], list[np.ndarray], np.ndarray, np.ndarray] | None:
-    """The cells of one plane (its faces ``q``) round its faces with too many neighbours: (new corners, each cell's
+    """The cells of one plane (its faces ``q``) round its faces with too many neighbors: (new corners, each cell's
     triangles, each cell's id per triangle, the faces they replace, the corners on the plane). An empty tuple's
     first item when there is nothing to do; None when a cell can't be triangulated."""
     # ... the one of its largest face, which the others must lie in to within the reach
@@ -169,9 +169,9 @@ def _plane_cells(verts: np.ndarray, faces: np.ndarray, q: np.ndarray, normals: n
     d = float(verts[faces[big, 0]] @ n)
     q = q[(np.abs(verts[faces[q]] @ n - d) <= reach).all(axis=1)]
     pts = np.unique(faces[q])
-    centre = (verts[pts].min(axis=0) + verts[pts].max(axis=0)) / 2
-    radius = float(np.linalg.norm(verts[pts] - centre, axis=1).max()) + reach
-    near = np.asarray(tree.query_ball_point(centre, radius), np.int64)
+    center = (verts[pts].min(axis=0) + verts[pts].max(axis=0)) / 2
+    radius = float(np.linalg.norm(verts[pts] - center, axis=1).max()) + reach
+    near = np.asarray(tree.query_ball_point(center, radius), np.int64)
     flat = near[np.abs(verts[near] @ n - d) <= reach]
     flat = np.union1d(flat, pts)
     e1 = np.cross(n, [1.0, 0.0, 0.0] if abs(n[0]) < 0.9 else [0.0, 1.0, 0.0])
@@ -184,7 +184,7 @@ def _plane_cells(verts: np.ndarray, faces: np.ndarray, q: np.ndarray, normals: n
         return (p - origin) @ to2
 
     polys = shapely.polygons(flat2(verts[faces[q]].reshape(-1, 3)).reshape(-1, 3, 2))
-    # the faces that overlap or touch a face with too many neighbours, and those that touch them, and so on
+    # the faces that overlap or touch a face with too many neighbors, and those that touch them, and so on
     roots = _groups(len(q), *shapely.STRtree(polys).query(polys, predicate="intersects"))
     pick = np.isin(roots, roots[bad_face[q]])
     q, polys = q[pick], polys[pick]
@@ -278,8 +278,8 @@ def _split(verts: np.ndarray, faces: np.ndarray, tags: np.ndarray, corners: np.n
         pieces = np.maximum(1, np.ceil(span / SPLIT_PIECE_MM)).astype(np.int64)
         owner = np.repeat(np.arange(len(look)), pieces)
         step = (np.arange(len(owner)) - np.repeat(np.cumsum(pieces) - pieces, pieces) + 0.5) / pieces[owner]
-        centres = cKDTree(a[owner] + step[:, None] * (b - a)[owner])
-        near = centres.sparse_distance_matrix(tree, SPLIT_PIECE_MM / 2 + reach, output_type="ndarray")
+        centers = cKDTree(a[owner] + step[:, None] * (b - a)[owner])
+        near = centers.sparse_distance_matrix(tree, SPLIT_PIECE_MM / 2 + reach, output_type="ndarray")
         if not len(near):
             break
         both = np.unique(owner[near["i"]] * big + corners[near["j"]])

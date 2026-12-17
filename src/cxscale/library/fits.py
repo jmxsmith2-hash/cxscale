@@ -130,7 +130,7 @@ def _extra_specs(entries: list, mesh: trimesh.Trimesh, mm: float) -> list[dict]:
     """Holes stated outright: an axis ("shortest"/"mid"/"longest") and offsets along the part's length, in LDU."""
     out = []
     ext = mesh.bounds[1] - mesh.bounds[0]
-    centre = mesh.bounds.mean(axis=0)
+    center = mesh.bounds.mean(axis=0)
     order = np.argsort(ext)
     axmap = {"shortest": order[0], "mid": order[1], "longest": order[2]}
     for kind, which, offsets in entries:
@@ -142,13 +142,13 @@ def _extra_specs(entries: list, mesh: trimesh.Trimesh, mm: float) -> list[dict]:
         x[along] = 1.0
         z = np.cross(a, x)
         for off in offsets:
-            out.append({"kind": kind, "c": (centre + x * off * mm).tolist(), "a": a.tolist(),
+            out.append({"kind": kind, "c": (center + x * off * mm).tolist(), "a": a.tolist(),
                         "x": x.tolist(), "z": z.tolist(), "trusted": True})
     return out
 
 
 def scaled_specs(specs: list[dict], mm: float) -> list[dict]:
-    """Hole specs from the LDU-space primitives, centres moved to millimetres."""
+    """Hole specs from the LDU-space primitives, centers moved to millimeters."""
     return [dict(s, c=(np.asarray(s["c"]) * mm)) for s in specs]
 
 
@@ -156,7 +156,7 @@ def validated(specs: list[dict], mesh: trimesh.Trimesh, mm: float) -> list[dict]
     """Keep the holes that are real: in free space, and (unless trusted) enclosed by material."""
     centroid = mesh.bounds.mean(axis=0)
     # Candidates arrive once per hole END, and beamhol* scallops look like holes too. Collapse them to
-    # distinct AXIS LINES and test each at the point nearest the centroid: a centre on a face is a coin flip.
+    # distinct AXIS LINES and test each at the point nearest the centroid: a center on a face is a coin flip.
     lines: dict[tuple, dict] = {}
     for h in specs:
         c, a = np.asarray(h["c"], float), np.asarray(h["a"], float)
@@ -193,7 +193,7 @@ def candidates(pid: str, mesh: trimesh.Trimesh, stored: list[dict], mm: float, o
 
 
 def _surface_geometry(spec: dict, mm: float) -> tuple[np.ndarray, np.ndarray, float, float]:
-    """(start centre, direction the body runs, outer radius, length), in millimetres."""
+    """(start center, direction the body runs, outer radius, length), in millimeters."""
     a = np.asarray(spec["a"], float)
     return np.asarray(spec["c"], float) * mm, -a, float(spec["r"]) * mm, float(spec["len"]) * mm
 
@@ -202,7 +202,7 @@ def validated_surfaces(specs: list[dict], mesh: trimesh.Trimesh, mm: float) -> l
     """Keep the studs and tubes that are really there and have free air around them.
 
     The wall of the stud or tube must be material halfway along it, and a ring just outside must be
-    mostly air: otherwise the cut would carve into something else (a neighbouring wall or rib).
+    mostly air: otherwise the cut would carve into something else (a neighboring wall or rib).
     """
     keep = []
     for s in specs:
@@ -242,7 +242,7 @@ def restore_tubes(mesh: trimesh.Trimesh, specs: list[dict], mm: float) -> tuple[
     shows outside.
 
     BrickLink Studio's LDraw library draws those tubes whole instead, under an adapter (``6192s01``) whose top
-    follows the curve in straight slopes: the part comes out exact, but each tube stops a fifth of a millimetre (at
+    follows the curve in straight slopes: the part comes out exact, but each tube stops a fifth of a millimeter (at
     2x) short of the ceiling and touches it only along a line, so it would print all but loose. A tube that is
     there but is a body of its own, apart from the part's biggest, is joined up to the ceiling the same way.
     Returns (mesh, how many were put back or joined); the mesh is unchanged when the union fails."""
@@ -308,19 +308,24 @@ def surface_cutter(spec: dict, mm: float, tol: float, edge_mm: float) -> trimesh
     return interference.without_fillets(ring, spec, c, d, r + SURFACE_MARGIN_LDU * mm + 1.0, length)
 
 
+def _center(entry: dict) -> Any:
+    """An entry's ``center``: your own fit_overrides.json may spell it ``centre``, as CXscale once did."""
+    return entry["center"] if "center" in entry else entry["centre"]
+
+
 def _stated_gear(entry: dict | None) -> list[np.ndarray]:
     """The tooth roots (LDU) of a gear that LDraw draws without tooth primitives, from its entry in the overrides:
-    ``teeth`` of them on the circle of radius ``root`` round ``centre``, square to ``axle``, one towards ``first``."""
+    ``teeth`` of them on the circle of radius ``root`` round ``center``, square to ``axle``, one toward ``first``."""
     if not entry:
         return []
-    centre, axle = np.asarray(entry["centre"], float), np.asarray(entry["axle"], float)
+    center, axle = np.asarray(_center(entry), float), np.asarray(entry["axle"], float)
     axle = axle / np.linalg.norm(axle)
     u = np.asarray(entry["first"], float)
     u = u - axle * (u @ axle)
     u = u / np.linalg.norm(u)
     v = np.cross(axle, u)
     turn = 2 * np.pi * np.arange(int(entry["teeth"])) / int(entry["teeth"])
-    return list(centre + float(entry["root"]) * (np.outer(np.cos(turn), u) + np.outer(np.sin(turn), v)))
+    return list(center + float(entry["root"]) * (np.outer(np.cos(turn), u) + np.outer(np.sin(turn), v)))
 
 
 def _stated_rack(entry: dict | None) -> list[dict]:
@@ -360,12 +365,12 @@ ROOF_MAX_MM = 0.4              # the flat top of a pointed hole sits this far ab
 RELIEF_MAX_MM = 0.3            # the round notch in each inside corner of an axle hole: an eighth of the cross's arm, at most this
 BED_COS = 0.9                  # a mouth looking down more steeply than this ...
 BED_MM = 0.3                   # ... and this close to the bottom of the part opens on the plate
-FOOT_MM = 0.2                  # how far such a mouth is bevelled: the first layer's squeeze, no more
+FOOT_MM = 0.2                  # how far such a mouth is beveled: the first layer's squeeze, no more
 UPPER_SHARE = 0.25             # ... none in a corner higher than this share of the radius above the middle of one on its side
 
 
 def wall_stretches(mesh: trimesh.Trimesh, spec: dict, mm: float, tol: float, span: float) -> list[tuple[float, float]]:
-    """Where along a hole (mm from its centre ``c``, along ``a``) there is wall round the bore as cut, merged into
+    """Where along a hole (mm from its center ``c``, along ``a``) there is wall round the bore as cut, merged into
     runs; a hollow brick's hole has two (its front and back walls), a beam's one. Each run's ends are mouths."""
     inner = cutter(spec, mm, tol + WALL_PROBE_MM[0], span)
     outer = cutter(spec, mm, tol + WALL_PROBE_MM[1], span)
@@ -387,13 +392,13 @@ def wall_stretches(mesh: trimesh.Trimesh, spec: dict, mm: float, tol: float, spa
     return [(lo, hi) for lo, hi in merged if hi - lo >= MIN_WALL_MM]
 
 
-def _along(solid: trimesh.Trimesh, centre: np.ndarray, axis: np.ndarray, x: np.ndarray, t: float) -> trimesh.Trimesh:
-    """``solid`` (made round Z) placed with its Z along ``axis`` and its origin ``t`` mm along it from ``centre``."""
+def _along(solid: trimesh.Trimesh, center: np.ndarray, axis: np.ndarray, x: np.ndarray, t: float) -> trimesh.Trimesh:
+    """``solid`` (made round Z) placed with its Z along ``axis`` and its origin ``t`` mm along it from ``center``."""
     z = axis / np.linalg.norm(axis)
     xx = x - z * float(x @ z)
     xx /= max(float(np.linalg.norm(xx)), 1e-12)
     m = np.eye(4)
-    m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = xx, np.cross(z, xx), z, centre + z * t
+    m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = xx, np.cross(z, xx), z, center + z * t
     solid.apply_transform(m)
     return solid
 
@@ -444,8 +449,8 @@ def ease_holes(mesh: trimesh.Trimesh, specs: list[dict], tols: list[float], mm: 
 
     - a pin hole's mouths (each end of each run of wall, ``wall_stretches``) stay square: a pin's lip hooks behind
       them, and a bevel there would let it slide out as easily as it went in. Only a mouth that opens on the plate
-      (standing the part with ``up``) is bevelled, by ``FOOT_MM`` at 45 degrees, as the first layer's squeeze would
-      otherwise close it. An axle hole's mouths, which nothing hooks behind, are bevelled by ``pins.lead_mm``;
+      (standing the part with ``up``) is beveled, by ``FOOT_MM`` at 45 degrees, as the first layer's squeeze would
+      otherwise close it. An axle hole's mouths, which nothing hooks behind, are beveled by ``pins.lead_mm``;
     - a round hole that prints lying on its side (its axis within about 20 degrees of level, standing the part with
       ``up``, in the part's frame, upward) gets a pointed top: a bridge over a round hole sags, a 45 degree roof
       doesn't, and the pin still rests on the round lower part;
@@ -515,7 +520,7 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
     core.tolerance.JOINTS): studs with the tubes and posts, pin holes, axle holes, clip bores, ball sockets. The
     rest, gear teeth among them, get ``tol``.
 
-    Then each hole's mouths are bevelled, a round hole printed on its side (``up``: the way up the part prints, in
+    Then each hole's mouths are beveled, a round hole printed on its side (``up``: the way up the part prints, in
     its own frame; None: not known, no pointed tops) gets a pointed top, and an axle hole notched corners
     (``ease_holes``; not without ``ease``, which leaves each hole its bore alone); and each Technic pin end gets a lip ``grip`` mm proud of a pin hole cut with this clearance, a
     smaller collar and a fillet (``pins.shape``). Their counts are ``mouths``, ``roofs``, ``reliefs`` and ``pins``.
@@ -574,10 +579,10 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
         done["teeth"] += eased
     worm = overrides.get("worms", {}).get(pid)
     if worm and mesh.is_watertight and tol != 0:
-        mesh, eased = gears.ease_worm(mesh, np.asarray(worm["centre"], float) * mm, np.asarray(worm["axle"], float),
+        mesh, eased = gears.ease_worm(mesh, np.asarray(_center(worm), float) * mm, np.asarray(worm["axle"], float),
                                       float(worm["lead"]) * mm, float(worm["root"]) * mm, tol * SURFACE_SHARE)
         done["teeth"] += eased
-    seats = [{"kind": "socket", "c": list(map(float, e["centre"])), "seat": float(e["radius"])}
+    seats = [{"kind": "socket", "c": list(map(float, _center(e))), "seat": float(e["radius"])}
              for e in overrides.get("ball_seats", {}).get(pid, [])]
     sockets = [s for s in stored if s["kind"] == "socket"] + seats
     clips = [s for s in stored if s["kind"] == "clip"]

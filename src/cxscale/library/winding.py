@@ -13,7 +13,7 @@ by counting, along rays in x, y and z, the faces crossed going in less those cro
 when that winding number is at least one along two of the three axes (one stray crossing then spoils one axis, not
 the point). A face drawn inside a hole, front out of the material, counts as the hole's own wall.
 
-The grid is the body-centred lattice manifold3d's level set samples (two cubic grids, one shifted half a step), so
+The grid is the body-centered lattice manifold3d's level set samples (two cubic grids, one shifted half a step), so
 the level set only looks values up; specks of inside and small voids are cleared first, as Blender's remesh would.
 The result is closed and manifold, with about as many faces as a voxel remesh at the same step (a million or so);
 the build hands it to Blender to remesh and snap onto LDraw's surface like any part (``bl_remesh.py``, ``winding``).
@@ -134,7 +134,7 @@ def turned_like(mesh: trimesh.Trimesh, ref: np.ndarray) -> trimesh.Trimesh:
 
 def lattice(lo: np.ndarray, hi: np.ndarray, edge: float) -> tuple[np.ndarray, np.ndarray]:
     """manifold3d's level set over ``lo``..``hi`` with ``edge``: (each axis's step, its points along each axis for
-    the corner grid). The corners lie at ``lo + a * step`` and the centres half a step on; ``a`` runs from -1 to
+    the corner grid). The corners lie at ``lo + a * step`` and the centers half a step on; ``a`` runs from -1 to
     n + 1, one step past the box each way, which covers every point the level set asks for."""
     n = np.floor((hi - lo) / edge).astype(int)
     step = (hi - lo) / n
@@ -193,9 +193,9 @@ def winding_solid(mesh: trimesh.Trimesh, step: float) -> trimesh.Trimesh | None:
     lo = lo + np.array([0.1234, 0.2345, 0.3456]) * step
     steps, counts = lattice(lo, hi, step)
     corners = [lo[i] + steps[i] * (np.arange(counts[i]) - 1) for i in range(3)]
-    centres = [c + steps[i] / 2 for i, c in enumerate(corners)]
+    centers = [c + steps[i] / 2 for i, c in enumerate(corners)]
     fields = []
-    for axes in (corners, centres):
+    for axes in (corners, centers):
         inside = _inside(mesh, axes)
         fields.append(ndimage.gaussian_filter(inside.astype(np.float32), SMOOTH) - 0.5)
     if not any((f > 0).any() for f in fields):
@@ -211,7 +211,7 @@ def winding_solid(mesh: trimesh.Trimesh, step: float) -> trimesh.Trimesh | None:
         ru = round(u)
         if abs(u - ru) < 0.25:              # a corner
             a, b, c, base = ru, round(v), round(w), 0
-        else:                               # a centre
+        else:                               # a center
             a, b, c, base = int(u), int(v), int(w), half
         if not (0 <= a < nx and 0 <= b < ny and 0 <= c < nz):
             return -0.5

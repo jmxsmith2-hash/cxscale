@@ -1,4 +1,4 @@
-"""Plates hold every piece of a set in its real quantity, one colour to a plate, with the space between parts you chose."""
+"""Plates hold every piece of a set in its real quantity, one color to a plate, with the space between parts you chose."""
 
 import itertools
 import json
@@ -73,7 +73,7 @@ def counts(path: Path):
     return root, model, per_plate
 
 
-def test_every_piece_is_on_a_plate_in_its_real_quantity_one_colour_to_a_plate(tmp_path):
+def test_every_piece_is_on_a_plate_in_its_real_quantity_one_color_to_a_plate(tmp_path):
     r = build_set(small_set(), 2, builder=builder(tmp_path))
     out = Path(r.out_dir)
     want = {("cube", "red"): 5, ("bar", "blue"): 3, ("cube", "blue"): 4}          # the huge ones fit no plate
@@ -87,14 +87,14 @@ def test_every_piece_is_on_a_plate_in_its_real_quantity_one_colour_to_a_plate(tm
     assert r.plate_summary == f"12 of 14 pieces on {len(r.plates)} plates; 2 too big for the bed (own files)"
     by_id = {(b.id, b.color): b for b in r.parts}
     assert by_id[("huge", "red")].too_big == 2 and by_id[("huge", "red")].on_plates == 0
-    # the files say the same: an instance for each copy, and no plate mixes colours
-    root, model, per_plate = counts(out / "plates" / "all_colours.3mf")
+    # the files say the same: an instance for each copy, and no plate mixes colors
+    root, model, per_plate = counts(out / "plates" / "all_colors.3mf")
     assert len(root.findall("c:build/c:item", NS)) == 12 and len(per_plate) == len(r.plates)
     slot = extruders(model)
     assert len(model.findall("object")) == 3                                 # written once each, not once per copy
     for plate in per_plate:
         assert len({slot[oid] for oid, _ in plate}) == 1
-    assert sorted(p.name for p in (out / "plates").iterdir()) == ["all_colours.3mf", "blue.3mf", "plates.txt", "red.3mf"]
+    assert sorted(p.name for p in (out / "plates").iterdir()) == ["all_colors.3mf", "blue.3mf", "plates.txt", "red.3mf"]
     text = (out / "plates" / "plates.txt").read_text(encoding="utf-8")
     assert text.splitlines()[-1] == r.plate_summary
     assert "Plate 1 (blue)" in text or "Plate 1 (red)" in text
@@ -104,13 +104,13 @@ def test_every_piece_is_on_a_plate_in_its_real_quantity_one_colour_to_a_plate(tm
     assert sum(p["pieces"] for p in manifest["plates"]) == 12
 
 
-def test_a_colours_own_file_holds_the_same_plates(tmp_path):
+def test_a_colors_own_file_holds_the_same_plates(tmp_path):
     r = build_set(small_set(), 2, builder=builder(tmp_path))
     out = Path(r.out_dir)
-    for colour in ("red", "blue"):
-        _, _, mine = counts(out / "plates" / f"{colour}.3mf")
-        assert [len(p) for p in mine] == [pl.pieces for pl in r.plates if pl.color == colour]
-        files = [pl.file_plate for pl in r.plates if pl.color == colour]
+    for color in ("red", "blue"):
+        _, _, mine = counts(out / "plates" / f"{color}.3mf")
+        assert [len(p) for p in mine] == [pl.pieces for pl in r.plates if pl.color == color]
+        files = [pl.file_plate for pl in r.plates if pl.color == color]
         assert files == list(range(1, len(files) + 1))
 
 
@@ -234,7 +234,7 @@ def test_a_part_is_written_standing_the_way_orient_chose_and_the_cache_is_left_a
 
 def test_the_plate_files_list_every_instance_once(tmp_path):
     r = build_set(small_set(), 2, builder=builder(tmp_path))
-    with zipfile.ZipFile(Path(r.out_dir) / "plates" / "all_colours.3mf") as z:
+    with zipfile.ZipFile(Path(r.out_dir) / "plates" / "all_colors.3mf") as z:
         ET.fromstring(z.read("3D/3dmodel.model"))
         cfg = ET.fromstring(z.read("Metadata/model_settings.config"))
     pairs = [(meta(i, "object_id"), meta(i, "instance_id")) for i in cfg.iter("model_instance")]
@@ -328,22 +328,22 @@ def test_a_sets_minifigure_parts_are_also_in_a_minifigures_folder_with_a_plate_f
     assert all((out / f).is_file() for f in r.minifigure_files)
     assert sorted(f.name for f in (out / "minifigures").iterdir()) == sorted(Path(f).name for f in r.minifigure_files)
     plates = counts(out / "minifigures" / "minifigures.3mf")[2]
-    assert sum(len(pl) for pl in plates) == 3 and len(plates) == 2                    # one colour a plate
+    assert sum(len(pl) for pl in plates) == 3 and len(plates) == 2                    # one color a plate
     # the set's own plates: mini figure parts on none of the others', after them, and in that file
     assert [(pl.color, pl.minifigure, pl.file, pl.file_plate, {x.id for x in pl.parts}) for pl in r.plates] == [
         ("red", False, "plates/red.3mf", 1, {"cube"}), ("red", True, "minifigures/minifigures.3mf", 1, {"fighat"}),
         ("blue", True, "minifigures/minifigures.3mf", 2, {"fighat"})]
-    assert sorted(f.name for f in (out / "plates").iterdir()) == ["all_colours.3mf", "plates.txt", "red.3mf"]
+    assert sorted(f.name for f in (out / "plates").iterdir()) == ["all_colors.3mf", "plates.txt", "red.3mf"]
     assert "Plate 2 (red, mini figures) [minifigures/minifigures.3mf plate 1]" in \
         (out / "plates" / "plates.txt").read_text(encoding="utf-8")
     assert r.accounting["on_plates"] == r.accounting["pieces"] == 6
     assert build_set(SetDef(id="none", name="None", parts=[{"id": "cube", "qty": 1, "color": "red"}]), 2,
                      builder=b).minifigure_files == []
-    # one colour: two files all the same, so one with every plate too
+    # one color: two files all the same, so one with every plate too
     one = build_set(SetDef(id="one", name="One", parts=[{"id": "fighat", "qty": 1, "color": "red"},
                                                         {"id": "cube", "qty": 1, "color": "red"}]), 2, builder=b)
     assert [(pl.file, pl.pieces) for pl in one.plates] == [("plates/red.3mf", 1), ("minifigures/minifigures.3mf", 1)]
-    assert one.plate_files == ["plates/all_colours.3mf"]
+    assert one.plate_files == ["plates/all_colors.3mf"]
     figs = build_set(SetDef(id="only", name="Only", parts=[{"id": "fighat", "qty": 1, "color": "red"}]), 2, builder=b)
     assert [pl.file for pl in figs.plates] == figs.plate_files == ["minifigures/minifigures.3mf"]
 

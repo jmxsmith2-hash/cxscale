@@ -1,7 +1,7 @@
 """A figure's arms and hands without flats.
 
 LDraw's circle primitives are made truly round (``rounding``), but the minifigure arm (3818, 3819 and their prints) and
-hand (3820) are drawn by hand: flat faces a millimetre to three wide at 3x, which show on the print. Moving the corners
+hand (3820) are drawn by hand: flat faces a millimeter to three wide at 3x, which show on the print. Moving the corners
 of those faces onto curves can't make them clean (the solid's points sit unevenly on them, and leave lumps), so the
 outside is made afresh, and what fits is cut back exactly:
 
@@ -53,7 +53,7 @@ ACROSS = np.array([0.0, 1.0, 1.0]) / math.sqrt(2)       # across it
 FOREARM = np.array([-5.0, 9.0, 0.0])                    # a point on its axis ...
 FOREARM_R = 5.0                                         # ... its radius
 SLEEVE = np.array([-5.0, 18.9, -9.9])                   # the middle of the sleeve's end
-MITRE = ((8.42, -6.54), (10.65, 5.42))                  # (y, z) of the two ends of the line where forearm meets upper arm
+MITER = ((8.42, -6.54), (10.65, 5.42))                  # (y, z) of the two ends of the line where forearm meets upper arm
 HOLE_R, HOLE_DEEP = 2.5, 15.0                           # the hole for the hand's post
 BORE_R, BORE_FROM = 2.0, -3.0                           # the bore behind the pin
 PIN_NECK = (5.3, 1.5)                                   # the pin is no wider than this up to this far from the face ...
@@ -169,16 +169,16 @@ def _upper_arm() -> np.ndarray:
            np.array([[0.0, 2.45, 6.5]])]
     t = np.linspace(0, 2 * math.pi, 64)
     out.append(np.column_stack([-5 + 5.03 * np.cos(t), 8.05 + 0 * t, 6.5 * np.sin(t)]))      # round the elbow
-    on, normal = _mitre()
+    on, normal = _miter()
     ring = FOREARM + FOREARM_R * (np.cos(t)[:, None] * [1.0, 0.0, 0.0] + np.sin(t)[:, None] * ACROSS)
-    out.append(ring + DOWN * (((on - ring) @ normal) / (DOWN @ normal))[:, None])               # and the mitre
+    out.append(ring + DOWN * (((on - ring) @ normal) / (DOWN @ normal))[:, None])               # and the miter
     points = np.vstack(out)
     return np.vstack([points, points * [-1.0, 1.0, 1.0]])         # mirrored, so the blur leaves its side at x = 0 square
 
 
-def _mitre() -> tuple[np.ndarray, np.ndarray]:
-    """A point on the plane where forearm and upper arm meet, and its normal (towards the hand)."""
-    (y0, z0), (y1, z1) = MITRE
+def _miter() -> tuple[np.ndarray, np.ndarray]:
+    """A point on the plane where forearm and upper arm meet, and its normal (toward the hand)."""
+    (y0, z0), (y1, z1) = MITER
     normal = np.array([0.0, z1 - z0, -(y1 - y0)])
     return np.array([0.0, y0, z0]), normal / np.linalg.norm(normal)
 
@@ -193,7 +193,7 @@ def _arm_outside() -> manifold3d.Manifold:
     upper = np.empty(len(p), dtype=np.float32)
     for k in range(0, len(p), 50000):           # how far outside the upper arm's hull (or inside: a little less)
         upper[k:k + 50000] = (p[k:k + 50000] @ planes[:, :3].T + planes[:, 3]).max(axis=1)
-    on, normal = _mitre()
+    on, normal = _miter()
     distance: np.ndarray = upper
     for side in (1.0, -1.0):                    # (the forearm mirrored too, or its side at x = 0 has a notch)
         r = p * [side, 1.0, 1.0] - FOREARM
@@ -252,7 +252,7 @@ def _distance(inside: np.ndarray) -> np.ndarray:
 
 
 def _slice(solid: manifold3d.Manifold, z: float, xs: np.ndarray, ys: np.ndarray, fine: int = 4) -> np.ndarray:
-    """How much of each cell (centred on ``xs`` x ``ys``) at height ``z`` is in ``solid``, from 0 to 1."""
+    """How much of each cell (centered on ``xs`` x ``ys``) at height ``z`` is in ``solid``, from 0 to 1."""
     step = float(xs[1] - xs[0])
     w, h = len(xs) * fine, len(ys) * fine
     x0, y0 = xs[0] - step / 2, ys[0] - step / 2

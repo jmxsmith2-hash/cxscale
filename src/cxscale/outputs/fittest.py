@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from pydantic import BaseModel
+from pydantic import AliasChoices, BaseModel, Field
 
 from cxscale.core import settings as settings_mod
 from cxscale.core.paths import builds_dir, clear_folder
@@ -41,13 +41,13 @@ PLATES_FILE = "fit_test.3mf"
 GUIDE_FILE = "fit_test.txt"
 # five steps round the usual choice: snug 0.05 to loose 0.3 mm a wall
 LADDER: tuple[Tolerance, ...] = (Tolerance.SNUG, Tolerance.TIGHT, Tolerance.EASY, Tolerance.NORMAL, Tolerance.LOOSE)
-COLOR = ("light-grey", "#9BA19D")
+COLOR = ("light-gray", "#9BA19D")
 
 
 class FitPiece(BaseModel):
     joint: str
     number: int | None = None       # None: a partner at its real size, tried in every numbered piece
-    labelled: bool = False
+    labeled: bool = Field(False, validation_alias=AliasChoices("labeled", "labelled"))     # (a fit test made before: labelled)
 
 
 class FitTest(BaseModel):
@@ -100,7 +100,7 @@ def _along_x(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
 def _beam_hole(kind: str, mm: float, tol: float, edge: float, up: np.ndarray = UP) -> trimesh.Trimesh:
     """A one-hole slice of a beam, its hole lying on its side as a brick's or a beam's does when it prints: the hole
     as LDraw draws it (a pin hole with its counterbore at each end), then cut the way a set's are: widened by ``tol``,
-    its mouths bevelled, a pin hole given a pointed top and an axle hole notched corners (``fits.cut_clearance``)."""
+    its mouths beveled, a pin hole given a pointed top and an axle hole notched corners (``fits.cut_clearance``)."""
     h = BEAM
     block = coupon._box(h, h, 0, h, mm)
     cuts = [_along_x(fits.CUTTERS[kind](mm, 0.0, (h + 2) * mm))]
@@ -355,11 +355,11 @@ def make(scale: float, clearances: list[Tolerance] | None = None, settings: Sett
                      else [(f"{tol.value}, {tol.mm:g} mm", tol.mm) for tol in steps])
         for n, (what, v) in enumerate(ladder_of, start=1):
             for joint, fn in sockets:
-                mesh, labelled = _number(_on_bed(fn(mm, v, edge, svg, st.emblem_depth_mm)), joint, n)
-                if not labelled:
+                mesh, labeled = _number(_on_bed(fn(mm, v, edge, svg, st.emblem_depth_mm)), joint, n)
+                if not labeled:
                     warnings.append(f"{joint} {n}: its number could not be cut into it; tell it by its name in "
                                     "Bambu Studio's object list")
-                pieces.append(FitPiece(joint=joint, number=n, labelled=labelled))
+                pieces.append(FitPiece(joint=joint, number=n, labeled=labeled))
                 meshes.append((mesh, f"{n} {joint} ({what})"))
         if partner:
             pieces.append(FitPiece(joint=partner[0]))

@@ -1,4 +1,4 @@
-"""Mini figures: a custom one from its parts and pictures, and a photo's colours."""
+"""Mini figures: a custom one from its parts and pictures, and a photo's colors."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from cxscale.core.scale import label
 
 
 def cmd_minifigure(args: argparse.Namespace) -> int:
-    """A whole mini figure from a .json: parts, colours, and photos of its prints with their corners."""
+    """A whole mini figure from a .json: parts, colors, and photos of its prints with their corners."""
     from cxscale.minifigure import figure
 
     path = Path(args.spec)
@@ -60,7 +60,7 @@ def cmd_minifigure(args: argparse.Namespace) -> int:
 
 
 def cmd_photo_colors(args: argparse.Namespace) -> int:
-    """The main colours of a print on a photo: the filaments it wants."""
+    """The main colors of a print on a photo: the filaments it wants."""
     from cxscale.minifigure import figure, photo
 
     try:
@@ -68,6 +68,6 @@ def cmd_photo_colors(args: argparse.Namespace) -> int:
     except (OSError, ValueError) as e:
         print(str(e), file=sys.stderr)
         return 2
-    _out(args, rows, "\n".join(f"{r['hex']}  {r['share'] * 100:5.1f}%  (nearest LDraw colour: {r['nearest']})"
+    _out(args, rows, "\n".join(f"{r['hex']}  {r['share'] * 100:5.1f}%  (nearest LDraw color: {r['nearest']})"
                                 for r in rows))
     return 0

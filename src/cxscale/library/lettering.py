@@ -3,7 +3,7 @@
 The letters are strokes (lines on a grid 4 wide and 6 tall) thickened with round ends, so they print cleanly
 at any size: there is no font file to find. Only what a scale needs is drawn: the digits, a dot and ``x``.
 
-The text goes on the part's front face (the side facing -y), centred on the flat part of that face, and reads
+The text goes on the part's front face (the side facing -y), centered on the flat part of that face, and reads
 the right way looking at it with z up. It is cut ``depth`` mm in, but never more than ``WALL_SHARE`` of the
 wall there, so a thin wall (a hollow brick at 1x) is never cut through.
 """

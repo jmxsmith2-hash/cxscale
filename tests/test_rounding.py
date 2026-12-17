@@ -79,7 +79,7 @@ def test_a_sphere_piece_is_pushed_out_to_the_radius():
 
 def _torus_quads(r: float, tube_from: float, tube_to: float, tube_steps: int, major_steps: int) -> list[str]:
     """A torus primitive's quads as LDraw writes them: corners to four decimals, each quad a ring step by a tube
-    step (angles in degrees; the tube angle runs from the outer equator towards +Y)."""
+    step (angles in degrees; the tube angle runs from the outer equator toward +Y)."""
     def at(t: int, f: int) -> str:
         th = math.radians(22.5 * t)
         ph = math.radians(tube_from + (tube_to - tube_from) * f / tube_steps)
@@ -142,8 +142,8 @@ def test_a_minifigure_head_stays_closed_with_its_tori_rounded_round_the_tube():
     # lies on the squashed tube
     pts = np.unique(np.round(rnd.reshape(-1, 3), 4), axis=0)
     rim = pts[(np.hypot(pts[:, 0], pts[:, 2]) > 8.1) & ((pts[:, 1] < 3.9) | (pts[:, 1] > 17.1))]
-    centre_y = np.where(rim[:, 1] < 10, 4.0, 17.0)
-    tube = np.hypot((np.hypot(rim[:, 0], rim[:, 2]) - 8) / 5, (rim[:, 1] - centre_y) / 4)
+    center_y = np.where(rim[:, 1] < 10, 4.0, 17.0)
+    tube = np.hypot((np.hypot(rim[:, 0], rim[:, 2]) - 8) / 5, (rim[:, 1] - center_y) / 4)
     assert len(rim) > 2 * len(np.unique(np.round(flat.reshape(-1, 3), 4), axis=0)) / 3
     assert tube == pytest.approx(1.0, abs=2e-3)
 

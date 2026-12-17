@@ -1,6 +1,6 @@
 # Sets
 
-A set is a JSON file: the parts it needs, how many of each and in what colour, the parts LDraw
+A set is a JSON file: the parts it needs, how many of each and in what color, the parts LDraw
 doesn't have, and the clearance you chose.
 
 ```json
@@ -14,9 +14,9 @@ doesn't have, and the clearance you chose.
 }
 ```
 
-- Part ids are LDraw part numbers (`32316`, `32123a`). The same part in the same colour is counted once.
-- Colours are names (`yellow`, `light-bluish-grey`, `dark-red` ...) or LDraw colour numbers (Rebrickable uses the same numbers for solid colours, not for every transparent one);
-  anything else is `unknown` (grey).
+- Part ids are LDraw part numbers (`32316`, `32123a`). The same part in the same color is counted once.
+- Colors are names (`yellow`, `light-bluish-gray`, `dark-red` ...) or LDraw color numbers (Rebrickable uses the same numbers for solid colors, not for every transparent one);
+  anything else is `unknown` (gray).
 - `tolerance` is the clearance for every scale without its own entry in `tolerance_by_scale`. Both use
   `jam` (-0.3 mm), `wedge` (-0.2), `grip` (-0.15), `firm` (-0.1), `press` (-0.05), `zero` (0), `snug` (0.05),
   `tight` (0.1), `easy` (0.15), `normal` (0.2) or `loose` (0.3); the five below zero are press fits. Scales are `1x` to `10x` in steps of 0.5, plus `3.24x`.
@@ -25,12 +25,12 @@ doesn't have, and the clearance you chose.
 Your sets live in `~/.cxscale/sets/`. (CXscale can also ship sets of its own, though none ship yet: one of
 yours with the same id replaces it, and deleting yours brings the original back.)
 
-## Colours and filament slots
+## Colors and filament slots
 
-A build gives the set one list of filaments. The colour with the most pieces is slot 1, then the next most,
-and colours with the same count go by name. Every 3MF of the build uses that list, so a colour is the same
-slot in the part files and in `plates/`. Every plate holds one colour, so a plate never changes filament, however
-many colours the set has.
+A build gives the set one list of filaments. The color with the most pieces is slot 1, then the next most,
+and colors with the same count go by name. Every 3MF of the build uses that list, so a color is the same
+slot in the part files and in `plates/`. Every plate holds one color, so a plate never changes filament, however
+many colors the set has.
 
 ### Cloth parts print flat, in TPU
 
@@ -40,10 +40,10 @@ figure ("Minifig Cape Cloth (Formed)", 50231c01), and an old number can be one o
 older inventories list): the build uses the flat sheet instead (50231) and says so in the warnings
 (`Library.flat_cloth`, `run.flat_cloth`).
 
-Cloth gets a TPU slot of its own for each of its colours, after the PLA ones, so black PLA and black TPU are two
-slots and the PLA colours keep their numbers. In Bambu Studio that slot is the printer's own Generic TPU (240 °C,
+Cloth gets a TPU slot of its own for each of its colors, after the PLA ones, so black PLA and black TPU are two
+slots and the PLA colors keep their numbers. In Bambu Studio that slot is the printer's own Generic TPU (240 °C,
 slow, `tpu` in `data/bambu_printers.json`, from `scripts/bambu_printers.py --tpu`), not its Generic PLA. Its parts go
-on plates of their own (`plates/black_tpu.3mf`, and their own plates in `all_colours.3mf`), named "... (TPU)" in
+on plates of their own (`plates/black_tpu.3mf`, and their own plates in `all_colors.3mf`), named "... (TPU)" in
 Bambu Studio, with "TPU" beside them in the window and in `plates.txt`. A printer Bambu Studio has no Generic TPU
 for (the P3C) keeps PLA settings on that slot, with a warning to choose a TPU before slicing.
 
@@ -55,12 +55,12 @@ with `cxscale build SET --cloth MM`.
 
 ## Plates
 
-`plates/` holds every piece of the set in its real quantity. Each colour's pieces are packed onto plates of their
-own (`plates/<colour>.3mf`), and `plates/all_colours.3mf` has all of them, colour after colour. Copies of one part
+`plates/` holds every piece of the set in its real quantity. Each color's pieces are packed onto plates of their
+own (`plates/<color>.3mf`), and `plates/all_colors.3mf` has all of them, color after color. Copies of one part
 are instances of one object, so forty 2x4 bricks cost one mesh. The packing puts the biggest footprints down first
 and turns a part a quarter turn where that fits it better (MaxRects, `outputs/packing.py`). A part bigger than the
 bed straight or turned but inside it on the diagonal goes across the bed at the angle with the most room (45°
-first, in 0.5° steps), on a plate of its own colour, and the corners are filled with smaller parts of that colour;
+first, in 0.5° steps), on a plate of its own color, and the corners are filled with smaller parts of that color;
 the gap and the margin are checked between the parts' outlines, not their boxes.
 
 A part that does not fit even across is cut (`outputs/split.py`; with `split_big` off it stays out of the plates and
@@ -68,7 +68,7 @@ keeps its own file). Of all the ways of cutting it tried (even grids, the bigges
 and again, single cuts at 48 places and 12 angles), the one kept has the fewest pieces; then no sliver under 12 mm;
 then all of it on the fewest plates; then the most cuts with room for a pin. A cut that leaves loose bits counts each
 as a piece. The packing keeps a copy's pieces and pins together (`packing._clustered`): on one plate if they fit one,
-else on plates one after the other, with the room left filled with other parts of the colour.
+else on plates one after the other, with the room left filled with other parts of the color.
 
 Mini figure parts go on plates with nothing else on them, after the others (`run.FIGURES`).
 
@@ -90,14 +90,14 @@ piece count; if not, it fails instead of handing you a set with a piece missing.
 The space between parts (`plate_gap_mm`, 6 by default, 2 to 30) is set beside the build button or with
 `cxscale build SET --gap MM`. A mini figure's plates keep at least 15 mm for their tree supports.
 
-A printed or stickered part brings the colours of its print. Those that no part of the set has as its own
-colour get the slots after the part colours, by name. A print in the part's own colour is not painted at all.
-A part whose print needs more filaments than the AMS holds (`ams_slots`, its own colour included) has its print
-colours merged down to fit (`sets/print_colours.py`). Colours within ΔE 1 are one filament anyway; after that the
-cheapest merge goes first, where the cost is the colour distance (CIE Lab) times the square root of the smaller
-colour's painted area (`AREA_POWER`). With the area itself small details always went first: Vader's torso lost its
-red buttons, and with the square root it merges metallic silver into pearl grey instead. The report names each
-merge. `merge_prints` off (the window's **Fit prints to the AMS**, `--no-merge`) keeps every colour and warns
+A printed or stickered part brings the colors of its print. Those that no part of the set has as its own
+color get the slots after the part colors, by name. A print in the part's own color is not painted at all.
+A part whose print needs more filaments than the AMS holds (`ams_slots`, its own color included) has its print
+colors merged down to fit (`sets/print_colors.py`). Colors within ΔE 1 are one filament anyway; after that the
+cheapest merge goes first, where the cost is the color distance (CIE Lab) times the square root of the smaller
+color's painted area (`AREA_POWER`). With the area itself small details always went first: Vader's torso lost its
+red buttons, and with the square root it merges metallic silver into pearl gray instead. The report names each
+merge. `merge_prints` off (the window's **Fit prints to the AMS**, `--no-merge`) keeps every color and warns
 instead; **Make a mini figure** follows the same setting.
 
 ### Plates by building step
@@ -107,28 +107,28 @@ A set from a model file with steps (`.ldr`, `.mpd`, Studio `.io`) can have its p
 --by-step` (`--no-by-step` for once without it), `plates_by_step` in the settings. The first plates then hold the
 first steps' pieces, so you can start building while the rest prints. Each plate says the steps it is for, in
 the window, `plates.txt` and the manifest (`steps`); the tracker and the building instructions use these plates.
-Everything goes in one file, `plates/by_step.3mf`, plate after plate in order (no colour files: they would be
+Everything goes in one file, `plates/by_step.3mf`, plate after plate in order (no color files: they would be
 another numbering of the same pieces).
 
 The steps are taken a few at a time, about two plates' worth of pieces each (`sets/stepplates.py`), and each
-batch's pieces go on plates of one colour, as always, so those plates never change filament. A piece no step
-places goes after the last step. A model has many colours with only a few pieces each in a batch, though, and each
+batch's pieces go on plates of one color, as always, so those plates never change filament. A piece no step
+places goes after the last step. A model has many colors with only a few pieces each in a batch, though, and each
 would be a plate nearly empty. Those are put together on one plate printed **by object** (Bambu Studio's print
-sequence, set on that plate alone in the 3MF): each piece is printed whole before the next, a colour's pieces one
-after another, so the plate changes filament once per colour instead of on every layer, and no prime tower is
+sequence, set on that plate alone in the 3MF): each piece is printed whole before the next, a color's pieces one
+after another, so the plate changes filament once per color instead of on every layer, and no prime tower is
 needed. Printing by object has rules Bambu Studio checks, and the plate keeps them: the pieces stand the
 toolhead's clearance radius apart (`extruder_clearance_max_radius`, 72 mm on the saved P2S project), so such a
 plate holds only about nine small pieces; at most one piece is taller than the clearance under the gantry's rod
-(32.5 mm), and it is printed last; and no more colours than the AMS holds. A printed part, which changes
-filament itself, keeps to plates of its own. Colours that can't share stay on plates of their own. On the
+(32.5 mm), and it is printed last; and no more colors than the AMS holds. A printed part, which changes
+filament itself, keeps to plates of its own. Colors that can't share stay on plates of their own. On the
 13-step example model at 2x: 8 plates instead of 10, two of them by object.
 
 **A file per step** (the third choice in the Building order card, `cxscale build SET --step-files`, `step_files` in
 the settings) gives every step a 3MF of its own instead: `plates/steps/step-001.3mf`, `step-002.3mf` ..., each with
 as many plates as that step needs, and `not_in_a_step.3mf` for the pieces no step adds (spares).
-The card's three choices (`PUT /api/settings/step-plates` with `colour`, `step` or `files`) set `plates_by_step`
+The card's three choices (`PUT /api/settings/step-plates` with `color`, `step` or `files`) set `plates_by_step`
 and `step_files` together, so they can't disagree; it lists the files the build will write. Print step 1's
-file, build step 1, and so on. Inside a step the same rules hold: one colour a plate, a step's few-piece colours
+file, build step 1, and so on. Inside a step the same rules hold: one color a plate, a step's few-piece colors
 sharing a plate printed by object, printed parts and mini figure parts apart. The plates are still numbered through
 the whole set, and the window's "Open this step in Bambu Studio" picks the file.
 
@@ -138,12 +138,12 @@ A set with only a parts list can get its steps from LEGO's instruction PDFs (leg
 instructions (PDF)** in the Building order card, or `cxscale steps SET book1.pdf book2.pdf`. `sets/booklet.py` reads each
 step's box of new pieces (each picture and its "2x" under it), the step numbers (sub-assembly steps count as the main
 step they're in), and the parts list at the back (count and element id). Each kind of piece is then given a part
-and colour of the set's parts list, by its count, its colour and its outline against the part's own. The steps are
+and color of the set's parts list, by its count, its color and its outline against the part's own. The steps are
 kept in the set's JSON (`booklet`: number, book, page, bag, parts) and plates by step follow them.
 
 Reading is not always right, so check it: **Review** (and the path `cxscale steps` prints) shows each kind of piece's
 picture beside the part it was given, the unsure ones first, and what didn't add up. To fix one, **Download the step
-list** (a CSV: `step,part,colour,qty,bag,book,page`), change it, and **Load a step list** (`cxscale steps SET --list
+list** (a CSV: `step,part,color,qty,bag,book,page`), change it, and **Load a step list** (`cxscale steps SET --list
 steps.csv`). A list that uses more of a piece than the set has, or a piece it hasn't got, is refused; pieces no step
 uses are listed and go after the last step. The PDFs are kept in `~/.cxscale/booklets/<set>/` with the review.
 
@@ -155,7 +155,7 @@ be any text ("B5", "G7-2"), and a part built twice (a pair of wings) is the step
 ## Building instructions
 
 A set added from an LDraw model (`.ldr`, `.mpd`) or a Studio `.io` keeps the model's steps in the set's JSON
-file as `steps`: for each step the pieces it adds, each with its part id, its colour as the set uses it and its
+file as `steps`: for each step the pieces it adds, each with its part id, its color as the set uses it and its
 4x4 placement in the model (`SetDef.steps`, `sets/model.py`). A set from Rebrickable or a CSV has none, and a set
 saved before this existed loads without the field. A model that has no `0 STEP` line is one picture, so
 its steps are not kept.
@@ -166,16 +166,16 @@ How the steps are read (`parse_steps` in `sets/importers.py`):
 - In an .mpd, a sub-model is built where the main model places it: its own steps come first, in its own order, as
   steps of their own, then the step that places it carries on with its other pieces. Every time the main model
   places it, its steps come again. Placements are multiplied through, so every piece's matrix is in the main
-  model's space. A colour of 16 takes the colour of whoever placed it, as in the parts count.
+  model's space. A color of 16 takes the color of whoever placed it, as in the parts count.
 - Pieces with no LDraw part number (custom or Studio-only parts) are left out, as in the parts count.
 
 Each build of such a set writes `instructions/` in the build's folder: `step-001.png` and so on, and
 `index.html`, one page that opens in any browser with the pictures inside it. A step's section lists its new
-pieces: quantity, part, name, colour and the plate numbers (those of `plates.txt`) it is printed on, or says it is
+pieces: quantity, part, name, color and the plate numbers (those of `plates.txt`) it is printed on, or says it is
 only in its own file when it fit no plate. The pictures (`sets/instructions.py`) are isometric views of the model
 so far, drawn with Pillow: each part's triangles from the LDraw library placed by the step's matrices, sorted back
-to front, filled with the colour shaded by the face's angle to a light. The pieces a step adds are drawn in full
-colour and the earlier ones faded. A part is drawn from its largest 2,500 triangles at most, and fewer in a big
+to front, filled with the color shaded by the face's angle to a light. The pieces a step adds are drawn in full
+color and the earlier ones faded. A part is drawn from its largest 2,500 triangles at most, and fewer in a big
 model (about 90,000 triangles in all), so a 400 piece model takes about ten seconds. The instructions come with
 the plates: `--no-plates` skips them, and `--no-instructions` (or `instructions=False` to `build_set`) skips just
 them. The build's report has `instructions`, the page's path from the build's folder, and the window shows
@@ -185,25 +185,25 @@ them. The build's report has `instructions`, the page's path from the build's fo
 
 `cxscale progress SET` (or **Track printing** in the window) ticks plates off as they come off the printer
 (`--done N`, `--undo N`), puts a failed piece on a reprint list (`--failed ID --color C`) and shows what is left:
-pieces, grams and hours, and `colors_left`, the filament still to print by colour (grams, pieces and plates
+pieces, grams and hours, and `colors_left`, the filament still to print by color (grams, pieces and plates
 each), so you know what to load in the AMS for the remaining plates. The same list is in the JSON.
 
 **Costs.** Give the printer's filament a price (`cxscale printer --spool-price 21.99 --spool-g 1000 --currency
 "$"`, or **Filament cost** on the **Printer** page) and a build's results and the tracker say what the filament
-costs as well as its grams (on the command line, `fit-test --plan` and `display` do too) (`cost_left`, and `cost` for each colour). With no price (the default)
+costs as well as its grams (on the command line, `fit-test --plan` and `display` do too) (`cost_left`, and `cost` for each color). With no price (the default)
 only grams are shown. Each printer keeps its own price, as it keeps its own filament.
 
 **Sharing between printers.** `cxscale share SET --printers P2S H2D` (or **Share between printers** under
 Track printing) deals the plates not yet ticked between those printers, so the set finishes sooner: which plates
 each prints (file and plate number), its hours and grams, and the spools it needs. `--count 3` shares them between
 three printers like the one in use. Each printer's time is worked out at its own speed (`flow_mm3_per_s`), and a
-printer whose bed is smaller than the one the plates were packed for is left out, with the reason. Each colour is
-kept on one printer where that keeps them even (each extra spool counts as 10 minutes), and plates of a colour are
+printer whose bed is smaller than the one the plates were packed for is left out, with the reason. Each color is
+kept on one printer where that keeps them even (each extra spool counts as 10 minutes), and plates of a color are
 split only to bring the end sooner. Nothing is saved: share again after ticking plates and it deals what is left.
 
 ## Clearance
 
-The clearance is a gap in millimetres, whatever the scale.
+The clearance is a gap in millimeters, whatever the scale.
 
 - **Holes** (pin and axle): each wall moves out by the whole clearance. Pins and axles stay at their
   real size.
@@ -218,14 +218,14 @@ The clearance is a gap in millimetres, whatever the scale.
   ends of small bevel teeth at 1x and 2x).
 - **Ball sockets and clip bores**: the socket or bore widens by the whole clearance, and the ball or bar
   stays at its real size (like a pin). A ball and a bar can come from any part, so the clearance goes on
-  the side we can always find. The socket's radius is measured from the part (rays from its centre), and
+  the side we can always find. The socket's radius is measured from the part (rays from its center), and
   a socket or bore is only cut if it is really there: free space in the middle, walls found around it.
   Ones with a slit to snap the ball or bar in are fine.
 - **Bearings**: nothing separate. An axle, bush or pin that turns in a hole is covered by the hole fit.
 - **Mini figure folder**: a set's mini figure parts are also copied into `minifigures/`: the body parts found by name or
   number (`minifigures.slots_of`), anything LDraw names "Mini figure ..." (hair, helmets, capes, accessories) and lightsaber
-  blades (`is_minifigure_part`). `minifigures/minifigures.3mf` holds every copy of them packed on plates, one colour to a
-  plate; these are the set's own plates for them (and a cape's, which is also in its colour's TPU file), so the set's
+  blades (`is_minifigure_part`). `minifigures/minifigures.3mf` holds every copy of them packed on plates, one color to a
+  plate; these are the set's own plates for them (and a cape's, which is also in its color's TPU file), so the set's
   accounting counts each piece once. Each of those plates has `minifigure` set in the manifest, and the
   manifest lists the folder's files under `minifigure_files`.
 - **Mini figure joints**: a set's mini figure parts are found by their LDraw names (torso, hips, legs, arms, hands,
@@ -260,8 +260,8 @@ because its thin prongs flex, but a pin printed 3.24 times as thick is far stiff
   (8017's guns) so far. A few rarer ones are drawn that way too (2705, 24375, 44225, 45575, 79505) and are not listed yet.
 
 Holes are made to print round (`fits.ease_holes`): a pin hole's edges stay square, as they are what a pin's lip
-hooks behind, except one that opens on the plate, bevelled 0.2 mm so the first layer's squeeze doesn't close it; an
-axle hole's mouths are bevelled (nothing hooks behind them); a round hole printed on its side gets a 45 degree
+hooks behind, except one that opens on the plate, beveled 0.2 mm so the first layer's squeeze doesn't close it; an
+axle hole's mouths are beveled (nothing hooks behind them); a round hole printed on its side gets a 45 degree
 pointed top cut flat 0.4 mm above the bore (it prints without sagging or supports; the pin still rests on the round
 part), and an axle hole gets a small notch in each inside corner (in one on its side, only the corners below the
 middle). How a part will stand is worked out before the cut (`orient.choose`) and kept beside it (`.stand.json`), so
@@ -383,8 +383,8 @@ not really there is rejected: a stated hole is cut only where the part has no ma
 The same file states the gears and worms that LDraw draws polygon by polygon, with nothing to find them by:
 
 ```json
-"gears": { "6589": { "teeth": 12, "root": 10.0, "centre": [0, 0, 3], "axle": [0, 0, 1], "first": [1, 0, 0] } },
-"worms": { "4716": { "centre": [0, 0, 0], "axle": [0, 0, 1], "lead": 8.0, "root": 7.0 } }
+"gears": { "6589": { "teeth": 12, "root": 10.0, "center": [0, 0, 3], "axle": [0, 0, 1], "first": [1, 0, 0] } },
+"worms": { "4716": { "center": [0, 0, 0], "axle": [0, 0, 1], "lead": 8.0, "root": 7.0 } }
 ```
 
 A gear needs its tooth count, the radius its teeth stand on, a point on its axle, the axle's direction and the
@@ -396,24 +396,24 @@ that lead is left alone.
 
 - **CSV**: columns `Part` (or `Part Num`), `Color`, `Quantity`; spare parts are skipped.
 - **BrickLink wanted list (.xml)**: the `<INVENTORY>` BrickLink and Studio save, one `<ITEM>` per part with its
-  `ITEMID`, `COLOR` and `MINQTY` (or `QTY`). BrickLink numbers its colours its own way (its 11 is black, LDraw's 11
-  light turquoise), so the numbers are read as BrickLink's; a chrome, glitter, speckle or glow colour LDraw has no
+  `ITEMID`, `COLOR` and `MINQTY` (or `QTY`). BrickLink numbers its colors its own way (its 11 is black, LDraw's 11
+  light turquoise), so the numbers are read as BrickLink's; a chrome, glitter, speckle or glow color LDraw has no
   match for is left as unknown and said. Mini figures, sets and gear in the list are left out and said: add their
   parts instead, or fetch the set by number.
-- **.ldr / .mpd**: every part is counted, sub-models included, and a part keeps the colour of the
+- **.ldr / .mpd**: every part is counted, sub-models included, and a part keeps the color of the
   model line that placed it.
 - **Studio .io**: a zip with the model inside (`model.ldr`, or `model2.ldr`), read as an `.ldr`. Studio locks the
   zip with a password every copy of Studio shares, which is tried after none; a file locked another way (a
   newer Studio's encryption, which Python's zip reader can't open) says to export as `.ldr`.
 - **By number, from Rebrickable** (`cxscale fetch 42115-1`, or **Fetch the set**): the set's parts and its
-  mini figures' parts, spares left out. A part or colour is taken by its LDraw number when Rebrickable gives one,
+  mini figures' parts, spares left out. A part or color is taken by its LDraw number when Rebrickable gives one,
   else by Rebrickable's own. It needs a free API key (rebrickable.com, Settings, API), kept as
   `rebrickable_api_key` in `settings.json` (or `REBRICKABLE_API_KEY`); it is never shown back in the window.
 
 Nothing is dropped or guessed without saying. After an import the command line and the window list what could
 not be matched: parts left out (not a part number CXscale can look up, a Studio-only or custom part, an unusable
 CSV row), Rebrickable parts with no LDraw number that your LDraw library doesn't have either (Rebrickable only
-gives an LDraw number where the two differ, so its own is usually LDraw's), Rebrickable colours with no LDraw
-match (and the colour used, from Rebrickable's colour name), and colours left as `unknown` (an LDraw colour code or
-CSV colour not in the table). With `--json` they are the `report` list; the window's import and fetch answers carry
+gives an LDraw number where the two differ, so its own is usually LDraw's), Rebrickable colors with no LDraw
+match (and the color used, from Rebrickable's color name), and colors left as `unknown` (an LDraw color code or
+CSV color not in the table). With `--json` they are the `report` list; the window's import and fetch answers carry
 the same `report`. Any other part missing from the library is listed when the set is built.

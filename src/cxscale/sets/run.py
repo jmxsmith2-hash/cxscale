@@ -1,4 +1,4 @@
-"""Building a set: every part at one scale and clearance, one coloured 3MF each, plates, and a manifest."""
+"""Building a set: every part at one scale and clearance, one colored 3MF each, plates, and a manifest."""
 
 from __future__ import annotations
 
@@ -22,13 +22,13 @@ from cxscale.core.tolerance import Tolerance
 from cxscale.library import paint
 from cxscale.library.build import BuildPaused, PartBuilder, Progress, part_paint
 from cxscale.library.geometry import load_mesh
-from cxscale.library.ldraw import MAIN_COLOUR, SEARCH_DIRS, Library
+from cxscale.library.ldraw import MAIN_COLOR, SEARCH_DIRS, Library
 from cxscale.outputs import bambu, estimate, packing, printcost
 from cxscale.outputs.threemf import MeshBlock, Plate, slot_of
-from cxscale.sets import colors, minifigures, print_colours, stepplates
+from cxscale.sets import colors, minifigures, print_colors, stepplates
 from cxscale.sets import instructions as instructions_mod
 from cxscale.sets.buildinfo import (
-    ALL_COLOURS,
+    ALL_COLORS,
     ALL_FOLDER,
     BY_STEP,
     FIGURES,
@@ -47,7 +47,7 @@ from cxscale.sets.buildinfo import (
     _plate_name,
     filament_slots,
     flat_cloth,
-    in_any_colour,
+    in_any_color,
     mixed_clearances,
     out_folder,
     pattern_filament,
@@ -87,12 +87,12 @@ NOT_BUILT_FROM = frozenset({"filament_on_hand", "spool_price", "spool_g", "curre
                             "printers", "clearance_by_scale", "joint_clearance_by_scale", "phone_alert_url",
                             "phone_alert_minutes"})
 SET_NOT_BUILT_FROM = frozenset({"placed", "placed_own", "notes", "tolerance", "tolerance_by_scale", "plain",
-                                "any_colour"})
+                                "any_color"})
 
 
 def _fingerprint_of(s: SetDef, scale: float, tol: Tolerance, joints: dict[str, Tolerance], gap: float, merge: bool,
                     plates: bool, settings: Settings, builder: PartBuilder, instructions: bool = True,
-                    by_step: bool = False, step_files: bool = False, any_colour: bool = False) -> dict[str, str]:
+                    by_step: bool = False, step_files: bool = False, any_color: bool = False) -> dict[str, str]:
     """Everything a set's files are made from, each a short digest by name (``settings.<name>`` for each setting):
     the set itself, the scale and clearances, the settings, the LDraw library (its folder, and when a part was last
     added to it), and the versions of the steps that make parts. ``_why`` names the ones that changed."""
@@ -117,8 +117,8 @@ def _fingerprint_of(s: SetDef, scale: float, tol: Tolerance, joints: dict[str, T
         "print": QUALITY}
     if s.plain:                 # (only then: a set with none keeps its last build's fingerprint)
         what["plain"] = sorted(s.plain)
-    if any_colour:              # (the same)
-        what["any_colour"] = True
+    if any_color:              # (the same)
+        what["any_color"] = True
     figures = [lab for lab in s.step_labels(figure_test(lib)) if lab.startswith(FIGURE_STEP)] if s.steps else []
     if figures:                 # its minifigure steps are named apart (only then, so other sets' builds still stand)
         what["step_names"] = figures
@@ -140,13 +140,13 @@ def _fingerprint(*args: Any, **kwargs: Any) -> str:
 
 
 WHY = {"set": "the set's parts", "scale": "the scale", "clearance": "the clearance", "joints":
-       "the joints' clearances", "gap": "the space between parts on a plate", "merge": "merging colours to fit the AMS",
+       "the joints' clearances", "gap": "the space between parts on a plate", "merge": "merging colors to fit the AMS",
        "plates": "plates on or off", "instructions": "instructions on or off", "by_step": "plates by building step",
        "step_files": "a file for each step",
        "hires": "the detail of the parts", "closed": "how parts are closed", "overrides": "the parts' own fixes",
        "ldraw": "the LDraw library", "versions": "CXscale was updated", "print": "the print settings",
        "voxel": "how big parts are made", "step_names": "the minifigure steps are named apart",
-       "plain": "the parts printed plain", "any_colour": "plates in any colour or the set's own"}
+       "plain": "the parts printed plain", "any_color": "plates in any color or the set's own"}
 
 SETTING_WHY = {"bed_mm": "the printer's bed size", "nozzle_mm": "the nozzle", "bambu_model": "the printer model",
                "ams_slots": "the AMS slots", "split_big": "cutting big parts to fit the bed",
@@ -156,7 +156,7 @@ SETTING_WHY = {"bed_mm": "the printer's bed size", "nozzle_mm": "the nozzle", "b
                "voxel_mm_per_scale": "the parts' detail", "remesh_adaptivity": "the parts' detail",
                "remesh_snap_voxels": "the parts' detail", "remesh_refine_mm_per_scale": "the parts' detail",
                "max_voxels_across": "the parts' detail", "draft": "draft quality", "plate_gap_mm":
-               "the space between parts on a plate", "merge_prints": "merging colours to fit the AMS",
+               "the space between parts on a plate", "merge_prints": "merging colors to fit the AMS",
                "plates_by_step": "plates by building step", "step_files": "a file for each step"}
 
 
@@ -208,14 +208,14 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
               gap_mm: float | None = None, merge_prints: bool | None = None, force: bool = False,
               instructions: bool = True, by_step: bool | None = None, step_files: bool | None = None,
               clock: BuildClock | None = None, stop: Callable[[], bool] | None = None,
-              any_colour: bool | None = None) -> SetBuild:
+              any_color: bool | None = None) -> SetBuild:
     """Build ``s`` at ``scale``. The clearance is ``tol``, else the set's choice for that scale, else the
     printer's (from a fit test), else the set's clearance for every scale. Unless ``tol`` is given, the joints the
     printer gave a number of their own at that scale (a fit test's, or Technic pins and axles chosen apart from
     the studs) get that, whichever of those the rest has.
 
     ``plates`` also writes the ``plates`` folder: every piece of the set, in its real quantity, on plates of one
-    colour each (a file for each colour, and one with them all), and ``plates.txt`` saying what is on which. Mini
+    color each (a file for each color, and one with them all), and ``plates.txt`` saying what is on which. Mini
     figure parts are on plates of their own, after the rest and in the minifigures folder's file, and a part too big
     for the bed has its pieces and pins side by side.
     ``gap_mm`` is the space kept between parts on a plate, over the settings' ``plate_gap_mm``.
@@ -236,9 +236,9 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     ``stop``, when it says so, pauses the build at a safe point (``BuildPaused``): the parts it finished are kept, so
     building it again carries on from there.
 
-    ``any_colour`` (else the set's ``any_colour``) prints every piece in one filament, whatever is loaded: the
-    plates are packed by size alone, a part in several colours is one line, and prints are left off (a build to use
-    up old spools). The building instructions keep the set's own colours, with the any-colour plates' numbers.
+    ``any_color`` (else the set's ``any_color``) prints every piece in one filament, whatever is loaded: the
+    plates are packed by size alone, a part in several colors is one line, and prints are left off (a build to use
+    up old spools). The building instructions keep the set's own colors, with the any-color plates' numbers.
     """
     scale = check_scale(scale)
     settings = settings or settings_mod.load()
@@ -255,10 +255,10 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     s, stuck = stickers.stick(s, builder.library)       # a model's stickers printed on the parts they're stuck to
     s = split_shortcuts(s, builder.library)
     s, cloth = flat_cloth(s, builder.library)
-    mixed = s.any_colour if any_colour is None else any_colour
-    own_colours = s                 # the set as it is, for the fingerprint and the instructions' pictures
+    mixed = s.any_color if any_color is None else any_color
+    own_colors = s                 # the set as it is, for the fingerprint and the instructions' pictures
     if mixed:
-        s = in_any_colour(s)
+        s = in_any_color(s)
     tpu = set(cloth.values())
     merge = settings.merge_prints if merge_prints is None else merge_prints
     out = out_folder(s.id, scale, tol, getattr(builder, "draft", False))
@@ -272,7 +272,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     step_mode = plates and bool(step_list) and (
         (settings.plates_by_step or wants_files) if by_step is None else by_step)
     per_step = step_mode and wants_files
-    made_of = _fingerprint_of(own_colours, scale, tol, joints, gap, merge, plates, settings, builder, instructions,
+    made_of = _fingerprint_of(own_colors, scale, tol, joints, gap, merge, plates, settings, builder, instructions,
                               step_mode, per_step, mixed)
     fingerprint = hashlib.sha256(json.dumps(made_of, sort_keys=True).encode()).hexdigest()[:20]
     before = _last(out)
@@ -285,7 +285,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
                      else "it was built by an older CXscale"]
     n_parts, n_files = len(s.part_ids()), len(s.parts)
     n_units = len({(p.id, p.color) for p in s.parts})
-    # the bar covers building the parts, getting each part and colour's mesh ready, writing a file for each entry,
+    # the bar covers building the parts, getting each part and color's mesh ready, writing a file for each entry,
     # and the plates
     total = n_parts + n_units + n_files + 1
     if clock:
@@ -346,8 +346,8 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     if tpu and not bambu.has_tpu():
         warnings.append(f"Bambu Studio has no Generic TPU for the {bambu.printer_model()}: the cloth parts' TPU slot "
                         "has PLA settings, so choose a TPU for it before slicing")
-    # the printed pattern of each part that has one, its colours merged down to what the AMS holds
-    # (by part and colour: one part in two colours has two own colours to keep)
+    # the printed pattern of each part that has one, its colors merged down to what the AMS holds
+    # (by part and color: one part in two colors has two own colors to keep)
     prints: dict[tuple[str, str], tuple[list[int], paint.Paint] | None] = {}
     for p in s.parts:
         if (p.id, p.color) in prints:
@@ -357,14 +357,14 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
         if found and p.id in s.plain:          # printed plain, as the set asks
             found = None
         if found and mixed:                    # one filament for everything: no print
-            warnings.append("the printed parts are printed plain: the plates are in any colour")
+            warnings.append("the printed parts are printed plain: the plates are in any color")
             found = None
-        if found and p.id in tpu:              # cloth prints in one TPU colour
-            warnings.append(f"{p.id} {r.name or p.id}: printed in one colour of TPU, so its print is left off")
+        if found and p.id in tpu:              # cloth prints in one TPU color
+            warnings.append(f"{p.id} {r.name or p.id}: printed in one color of TPU, so its print is left off")
             found = None
         if merge and found and r.file and len(found[0]) >= settings.ams_slots:
             fils = [pattern_filament(c, builder.library) for c in found[0]]
-            kept, fitted, note = print_colours.reduce_part(
+            kept, fitted, note = print_colors.reduce_part(
                 colors.hex_of(p.color), found[0], [f.hex for f in fils], found[1],
                 load_mesh(r.file).area_faces, settings.ams_slots, [f.name for f in fils])
             found = (kept, fitted)
@@ -395,7 +395,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
         numbers[name][plate.add(block, label_, slot, group, copies, own, cluster, each)] = index
 
     def painted_as(p: SetPart) -> dict | None:
-        """A part's printed faces as this set's slots; a print in the part's own colour is no print."""
+        """A part's printed faces as this set's slots; a print in the part's own color is no print."""
         found = prints[p.id, p.color]
         if not found:
             return None
@@ -406,7 +406,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
                 for face, tree in found[1].items()}
 
     figures = {p.id for p in s.parts if minifigures.is_minifigure_part(results[p.id].name or p.id, p.id)}
-    # a file with every colour's plates too, when there is more than the one colour's file (the mini figures' is another)
+    # a file with every color's plates too, when there is more than the one color's file (the mini figures' is another)
     several = len(slots) > 1 or 0 < len(figures) < len(s.part_ids())
     units = {(p.id, p.color): (results[p.id], painted_as(p)) for p in s.parts
              if results[p.id].status == "ok" and results[p.id].file}
@@ -456,7 +456,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
             if len({slot, *block.painted}) > settings.ams_slots:
                 warnings.append(f"{p.id} {bp.name}: its print needs {len({slot, *block.painted})} filaments and "
                                 f"the AMS holds {settings.ams_slots}")
-            fn = f"{_folder_name(p.color)}/{_file_name(r, p.color, p.qty, material)}"      # one folder per colour
+            fn = f"{_folder_name(p.color)}/{_file_name(r, p.color, p.qty, material)}"      # one folder per color
             (out / fn).parent.mkdir(exist_ok=True)
             size, supports, brim, fit, across = _standing(block, stance, scale, room, how)
             # a pin laid on its flat (``pins.flatten``) hangs only inside its hollow, a small round tunnel that bridges:
@@ -471,7 +471,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
                 supports = supports or (cut is not None and any(_hangs(m) for m in cut.pieces))
             own = {**(bambu.support_settings() if supports else {}), **(bambu.brim_settings() if brim else {}),
                    **bambu.strength_settings(r.name or p.id, r.pins_shaped)}
-            if fn not in writing:           # (two lines of the same part, colour and count are one file)
+            if fn not in writing:           # (two lines of the same part, color and count are one file)
                 also = [out / ALL_FOLDER / Path(fn).name] + ([out / MINIFIGURE_FOLDER / Path(fn).name] if is_fig else [])
                 writing[fn] = writers.submit(_write_part, out / fn, block, title, p.color,
                                              {"PartId": p.id, "Quantity": str(p.qty), **about}, slots, own, also,
@@ -479,7 +479,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
             patterned = bool(block.painted)         # a printed part changes filament: plates of its own, with the prime tower
             if is_fig:
                 fig_files.append(f"{MINIFIGURE_FOLDER}/{Path(fn).name}")
-                if plates and fit:              # every mini figure piece, one colour a plate
+                if plates and fit:              # every mini figure piece, one color a plate
                     put(MINIFIGURE_FOLDER, f"{s.name}: mini figures", block, title, slot,
                         2 * (slot - 1) + int(patterned), (i, 0), p.qty, own)
             pieces: list[tuple[MeshBlock, str, int, int]] = [(block, title, p.qty, 0)]   # what goes on the plates
@@ -505,7 +505,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
                                 f"glued together after printing{glue} ({pieces_fn})")
                 if block.painted:
                     warnings.append(f"{p.id} {bp.name}: its print is not kept on the pieces")
-            if plates:                      # every copy on a plate of its colour, and again on the plates of every colour
+            if plates:                      # every copy on a plate of its color, and again on the plates of every color
                 if (fit or cut is not None) and step_mode:
                     steps_of = _take_steps(step_queue, (p.id, p.color), p.qty, len(step_list))
                     pad = float(own.get("brim_width", 0)) if own.get("brim_type", "no_brim") != "no_brim" else 0.0
@@ -528,7 +528,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
                             put(name, f"{s.name}: {p.color}" + (" TPU" if material == bambu.TPU else ""), b, label_,
                                 slot, after + int(patterned), (i, k), copies, own, together, each)
                         if several:
-                            put(ALL_COLOURS, s.name, b, label_, slot, after + 2 * (slot - 1) + int(patterned),
+                            put(ALL_COLORS, s.name, b, label_, slot, after + 2 * (slot - 1) + int(patterned),
                                 (i, k), copies, own, together, each)
                 else:
                     too_big[i] = p.qty
@@ -537,8 +537,8 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
                                         f"but not inside the plates' margins, so it only has its own file")
             dims = [round(float(d), 2) for d in size]
             if ready.changes and block.painted and cut is None:
-                colour_of = {0: slots[slot - 1].hex, **{k: slots[k - 1].hex for k in block.painted}}
-                spent = printcost.cost(ready.changes, colour_of, bambu.nozzle_volume_mm3())
+                color_of = {0: slots[slot - 1].hex, **{k: slots[k - 1].hex for k in block.painted}}
+                spent = printcost.cost(ready.changes, color_of, bambu.nozzle_volume_mm3())
                 bp = bp.model_copy(update={"print_changes": spent["changes"], "print_purge_g": spent["purge_g"],
                                            "print_hours": spent["hours"]})
             bp = bp.model_copy(update={
@@ -620,14 +620,14 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     plate_list = [pl.model_copy(update={"step_labels": [labels[n - 1] if n <= len(labels)
                                                         else str(real_steps + n - len(labels)) for n in pl.steps]})
                   if pl.steps else pl for pl in plate_list]
-    masters = sheets or [ALL_COLOURS if ALL_COLOURS in files else next(iter(files), "")]
+    masters = sheets or [ALL_COLORS if ALL_COLORS in files else next(iter(files), "")]
     plate_files = list(dict.fromkeys(f for m in masters for f, _ in files.get(m, [])))
     for m in s.missing:
         warnings.append(f"{m.id} {m.name}: not in LDraw, skipped" + (f" ({m.note})" if m.note else ""))
     if any(b.studs_eased or b.tubes_eased or b.teeth_eased for b in built):
         warnings += mixed_clearances(out, scale, tol)
 
-    warnings = list(dict.fromkeys(warnings))      # one line per problem, not one per colour
+    warnings = list(dict.fromkeys(warnings))      # one line per problem, not one per color
     ok = [b for b in built if b.status == "ok"]
     totals = {
         "parts": float(len(ok)),
@@ -665,14 +665,14 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
                 if pl.file not in files_of_step.setdefault(st - 1, []):
                     files_of_step[st - 1].append(pl.file)
         plates_of = _step_plates(s, built, builder.library, cloth, mixed)
-        if mixed:       # the pictures in the set's own colours, each piece with its any-colour plates
-            plates_of = {(pid, colour): plates_of.get((pid, colors.ANY), [])
-                         for step in own_colours.step_pieces() for pid, colour in step}
+        if mixed:       # the pictures in the set's own colors, each piece with its any-color plates
+            plates_of = {(pid, color): plates_of.get((pid, colors.ANY), [])
+                         for step in own_colors.step_pieces() for pid, color in step}
         if s.steps:
-            page = instructions_mod.write(own_colours.steps, Library(builder.library.root, round_curves=False), out,
+            page = instructions_mod.write(own_colors.steps, Library(builder.library.root, round_curves=False), out,
                                           s.name, plates_of, files_of_step=files_of_step, labels=labels, stems=stems)
         else:
-            page = instructions_mod.write_booklet(own_colours, builder.library, out, plates_of, files_of_step)
+            page = instructions_mod.write_booklet(own_colors, builder.library, out, plates_of, files_of_step)
         timings["instructions"] = round(time.perf_counter() - lap, 2)
     timings["total"] = round(time.perf_counter() - started, 2)
     report = SetBuild(
@@ -691,10 +691,10 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
 
 
 def _step_plates(s: SetDef, built: list[BuiltPart], library: Library, cloth: dict[str, str] | None = None,
-                 any_colour: bool = False) -> dict[tuple[str, str], list[int]]:
-    """The plate numbers of each (part id, colour) a step places. A shortcut the build split into separate parts
+                 any_color: bool = False) -> dict[tuple[str, str], list[int]]:
+    """The plate numbers of each (part id, color) a step places. A shortcut the build split into separate parts
     (minifigure legs, say) gets the plates of those parts; a cloth part built flat (``cloth``) those of its flat one.
-    ``any_colour``: every piece is ``colors.ANY``, the colours a shortcut gives its parts too."""
+    ``any_color``: every piece is ``colors.ANY``, the colors a shortcut gives its parts too."""
     have: dict[tuple[str, str], set[int]] = {}
     for b in built:
         have.setdefault((b.id, b.color), set()).update(b.plate_numbers)
@@ -703,28 +703,28 @@ def _step_plates(s: SetDef, built: list[BuiltPart], library: Library, cloth: dic
         for key in step:
             if key in out:
                 continue
-            pid_, colour = key
-            numbers = set(have.get(key, ())) | have.get(((cloth or {}).get(pid_, pid_), colour), set())
+            pid_, color = key
+            numbers = set(have.get(key, ())) | have.get(((cloth or {}).get(pid_, pid_), color), set())
             for pid, code in library.pieces(library.resolve_part(pid_) or pid_) or []:
-                own = colors.normalise(code) if code != MAIN_COLOUR and not any_colour else colour
-                numbers |= have.get((pid, own if own != colors.UNKNOWN else colour), set())
+                own = colors.normalize(code) if code != MAIN_COLOR and not any_color else color
+                numbers |= have.get((pid, own if own != colors.UNKNOWN else color), set())
             out[key] = sorted(numbers)
     return out
 
 
 def _step_queue(s: SetDef, library: Library | None, cloth: dict[str, str] | None = None,
-                any_colour: bool = False) -> dict[tuple[str, str], list[int]]:
-    """(part id, colour) -> the step (0 is the first) of each copy the model places, in building order. A shortcut
+                any_color: bool = False) -> dict[tuple[str, str], list[int]]:
+    """(part id, color) -> the step (0 is the first) of each copy the model places, in building order. A shortcut
     the build split into separate parts (minifigure legs, say) gives its step to each of those parts, and a cloth
     part built flat (``cloth``: its id -> the flat one's) to its flat one."""
     out: dict[tuple[str, str], list[int]] = {}
     for n, step in enumerate(s.step_pieces()):
-        for pid_, colour in step:
-            out.setdefault(((cloth or {}).get(pid_, pid_), colour), []).append(n)
+        for pid_, color in step:
+            out.setdefault(((cloth or {}).get(pid_, pid_), color), []).append(n)
             found = library.pieces(library.resolve_part(pid_) or pid_) if library is not None else None
             for pid, code in found or []:
-                own = colors.normalise(code) if code != MAIN_COLOUR and not any_colour else colour
-                out.setdefault((pid, own if own != colors.UNKNOWN else colour), []).append(n)
+                own = colors.normalize(code) if code != MAIN_COLOR and not any_color else color
+                out.setdefault((pid, own if own != colors.UNKNOWN else color), []).append(n)
     return out
 
 
@@ -759,15 +759,15 @@ def _plate_list(s: SetDef, built: list[BuiltPart], layouts: dict[str, list[list[
                 by_object: dict[str, set[int]] | None = None, files: dict[str, list[tuple[str, int]]] | None = None,
                 figures: set[str] | None = None, sheets: list[str] | None = None
                 ) -> tuple[list[PlateInfo], list[BuiltPart]]:
-    """The plates of the set: number, colour, and the copies of each part on it, from the plate files' own layouts.
+    """The plates of the set: number, color, and the copies of each part on it, from the plate files' own layouts.
 
-    The numbers are those of the file holding every colour (or the one colour's file); a colour's own file
+    The numbers are those of the file holding every color (or the one color's file); a color's own file
     has the same plates, numbered from its first. Every part's copies are counted and compared with its
     quantity: a build that lost or doubled a piece raises instead of looking complete. A part cut into pieces
     (``per_copy``: its pieces and pins for each copy) is counted by its pieces.
 
     Plates by step (``sheets``: their files in building order, ``BY_STEP`` or one per step) are numbered through
-    those files: a plate can have several colours, ``step_of`` gives the building step (0 is the first) of each
+    those files: a plate can have several colors, ``step_of`` gives the building step (0 is the first) of each
     entry of each file, and ``by_object`` each file's plates (from 1) printed so.
     ``files`` gives each plate file's (file, plate in it) for each of its plates, when it is in several files.
     ``figures`` are the ids of mini figure parts, which are on plates of nothing else.
@@ -778,7 +778,7 @@ def _plate_list(s: SetDef, built: list[BuiltPart], layouts: dict[str, list[list[
     if not plates:
         return [], built
     stepped = bool(sheets)
-    masters = list(sheets or []) or [ALL_COLOURS if ALL_COLOURS in layouts else next(iter(layouts), "")]
+    masters = list(sheets or []) or [ALL_COLORS if ALL_COLORS in layouts else next(iter(layouts), "")]
     step_of, by_object = step_of or {}, by_object or {}
     seen: dict[str, int] = {}
     info: list[PlateInfo] = []
@@ -794,7 +794,7 @@ def _plate_list(s: SetDef, built: list[BuiltPart], layouts: dict[str, list[list[
         for (i, _k), n in counts.items():
             tally[s.parts[i].color] = tally.get(s.parts[i].color, 0) + n
             kinds.add(built[i].material)
-        colour = max(tally, key=lambda c: (tally[c], c))
+        color = max(tally, key=lambda c: (tally[c], c))
         if len(kinds) > 1:
             raise RuntimeError(f"plate {number} mixes PLA and TPU")
         material = kinds.pop() if kinds else "PLA"
@@ -807,11 +807,11 @@ def _plate_list(s: SetDef, built: list[BuiltPart], layouts: dict[str, list[list[
                 (f"{PLATES_FOLDER}/{master}.3mf", in_file)
         else:
             if len(tally) > 1:
-                raise RuntimeError(f"plate {number} mixes colours")
-            name = _plate_name(colour, material, figure)
+                raise RuntimeError(f"plate {number} mixes colors")
+            name = _plate_name(color, material, figure)
             seen[name] = seen.get(name, 0) + 1
             file, file_plate = files[name][seen[name] - 1] if name in files else (f"{PLATES_FOLDER}/{name}.3mf", seen[name])
-            # the colour's own file holds the same plate
+            # the color's own file holds the same plate
             own = layouts[name][seen[name] - 1]
             mine: dict[tuple[int, int], int] = {}
             for e in own:
@@ -823,7 +823,7 @@ def _plate_list(s: SetDef, built: list[BuiltPart], layouts: dict[str, list[list[
             on[i] += n
             if number not in where[i]:
                 where[i].append(number)
-        info.append(PlateInfo(number=number, color=colour, file=file, file_plate=file_plate,
+        info.append(PlateInfo(number=number, color=color, file=file, file_plate=file_plate,
                               pieces=sum(counts.values()),
                               parts=[PlatePart(id=s.parts[i].id, name=built[i].name, copies=n,
                                                supports=built[i].supports, brim=built[i].brim,

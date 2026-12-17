@@ -37,7 +37,7 @@ class PlainBody(BaseModel):
     plain: bool = True
 
 
-class AnyColourBody(BaseModel):
+class AnyColorBody(BaseModel):
     on: bool = True
 
 
@@ -129,11 +129,11 @@ def set_plain(set_id: str, body: PlainBody) -> dict[str, Any]:
     return {"set": s.id, "plain": s.plain}
 
 
-@router.put("/api/sets/{set_id}/any-colour")
-def set_any_colour(set_id: str, body: AnyColourBody) -> dict[str, Any]:
-    """Print a set in any colour (every piece on one filament, plates packed by size alone), or in its own colours."""
+@router.put("/api/sets/{set_id}/any-color")
+def set_any_color(set_id: str, body: AnyColorBody) -> dict[str, Any]:
+    """Print a set in any color (every piece on one filament, plates packed by size alone), or in its own colors."""
     try:
-        s = store.set_any_colour(set_id, body.on)
+        s = store.set_any_color(set_id, body.on)
     except store.UnknownSet:
         raise HTTPException(404, "no such set") from None
     except ValueError as e:
@@ -225,7 +225,7 @@ def edit_set(set_id: str, body: SetEditBody) -> dict[str, Any]:
 
 @router.get("/api/sets/{set_id}/parts")
 def set_parts(set_id: str) -> dict[str, Any]:
-    """The set's parts list: each part, its colour and count, and its name from LDraw when LDraw is there."""
+    """The set's parts list: each part, its color and count, and its name from LDraw when LDraw is there."""
     try:
         s = store.get(set_id)
     except store.UnknownSet:
@@ -286,7 +286,7 @@ def set_fit(set_id: str, scale: float | None = None, width: float | None = None,
 
 @router.get("/api/sets/{set_id}/model")
 def set_model(set_id: str, scale: float, clearance: str | None = None, arrange: str = "packed") -> dict[str, Any]:
-    """The set as a 3D model at ``scale``: each piece, its colour now, and whether it is printed (from the
+    """The set as a 3D model at ``scale``: each piece, its color now, and whether it is printed (from the
     tracker of the build at that scale, and ``clearance`` when given). ``arrange``: how pieces with no place in
     a model file go (packed into a block, or a tray of rows)."""
     from cxscale.sets import model3d
@@ -401,7 +401,7 @@ def delete_booklet(set_id: str) -> dict[str, Any]:
 
 @router.post("/api/sets/official")
 def add_official(body: OfficialBody) -> dict[str, Any]:
-    """A set from its official model in the LDraw library: its parts, colours and building steps."""
+    """A set from its official model in the LDraw library: its parts, colors and building steps."""
     found, name, text = _official(body.number)
     report = importers.ImportReport()
     try:
@@ -430,23 +430,23 @@ def _edited(fn, set_id: str, *a: Any) -> Any:
 
 @router.post("/api/sets/{set_id}/undo")
 def undo_set_edit(set_id: str) -> dict[str, Any]:
-    """Take back the set's last recolour or swap."""
+    """Take back the set's last recolor or swap."""
     try:
         return _summary(store.undo_edit(set_id))
     except store.UnknownSet:
-        raise HTTPException(404, f"there's no recolour or swap of {set_id} to take back") from None
+        raise HTTPException(404, f"there's no recolor or swap of {set_id} to take back") from None
 
 
 @router.post("/api/sets/{set_id}/recolor")
 def recolor_set(set_id: str, body: RecolorBody) -> dict[str, Any]:
-    """One colour of the set in another (of one part, when given)."""
+    """One color of the set in another (of one part, when given)."""
     s, n = _edited(store.recolor, set_id, body.from_color, body.to_color, body.part)
     return {**_summary(s), "changed": n}
 
 
 @router.post("/api/sets/{set_id}/swap")
 def swap_in_set(set_id: str, body: SwapBody) -> dict[str, Any]:
-    """A part of the set replaced by another, in every colour."""
+    """A part of the set replaced by another, in every color."""
     s, n = _edited(store.swap_part, set_id, body.old, body.new)
     return {**_summary(s), "changed": n}
 
@@ -459,7 +459,7 @@ def copy_a_set(set_id: str, body: CopyBody) -> dict[str, Any]:
 
 @router.get("/api/where/{part}")
 def where_used(part: str) -> list[dict[str, Any]]:
-    """The sets that use a part, and in which colours."""
+    """The sets that use a part, and in which colors."""
     if not valid_pid(part):
         raise HTTPException(400, "not a part number")
     return store.where(part)

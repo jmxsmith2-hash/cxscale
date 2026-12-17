@@ -28,45 +28,45 @@ def faces_where(m, test):
     return [int(i) for i in np.flatnonzero(test(m.face_normals))]
 
 
-def test_a_print_down_a_side_colours_every_layer_and_changes_once_a_layer():
+def test_a_print_down_a_side_colors_every_layer_and_changes_once_a_layer():
     m = box(2.0)                                                     # 10 layers
     side = faces_where(m, lambda n: n[:, 0] > 0.9)
-    layers = printcost.layer_colours(m, {f: 2 for f in side}, LAYER)
+    layers = printcost.layer_colors(m, {f: 2 for f in side}, LAYER)
     assert len(layers) == 10 and all(lay == {0, 2} for lay in layers)
     pairs = printcost.changes(layers)
     assert sum(pairs.values()) == 10 and set(pairs) == {(0, 2), (2, 0)}      # each layer ends on what the next starts with
 
 
-def test_a_print_on_top_colours_only_the_top_shell():
+def test_a_print_on_top_colors_only_the_top_shell():
     m = box(4.0)                                                     # 20 layers; the top shell is 5 (1 mm)
     top = faces_where(m, lambda n: n[:, 2] > 0.9)
-    layers = printcost.layer_colours(m, {f: 3 for f in top}, LAYER)
+    layers = printcost.layer_colors(m, {f: 3 for f in top}, LAYER)
     assert [i for i, lay in enumerate(layers) if 3 in lay] == list(range(15, 20))
     under = faces_where(m, lambda n: n[:, 2] < -0.9)                 # a print underneath: the bottom shell
-    layers = printcost.layer_colours(m, {f: 3 for f in under}, LAYER)
+    layers = printcost.layer_colors(m, {f: 3 for f in under}, LAYER)
     assert [i for i, lay in enumerate(layers) if 3 in lay] == [0, 1, 2, 3]
 
 
 def test_a_face_painted_in_pieces_counts_each_piece_where_it_is():
     m = trimesh.Trimesh([[0, 0, 0], [10, 0, 0], [0, 0, 4]], [[0, 1, 2]], process=False)
-    # split once: the piece at the first corner (z 0 to 2) is slot 2, the rest the part's own colour
-    layers = printcost.layer_colours(m, {0: [-1, 2, 0, 0, 0]}, LAYER)
+    # split once: the piece at the first corner (z 0 to 2) is slot 2, the rest the part's own color
+    layers = printcost.layer_colors(m, {0: [-1, 2, 0, 0, 0]}, LAYER)
     assert [i for i, lay in enumerate(layers) if 2 in lay] == list(range(0, 11))     # 0 to 2 mm, and the layer at 2
     assert printcost._pieces([-1, -1, 1, 0, 0, 0, 0, 0, 0], (0.0, 4.0, 8.0))[0] == (1, 0.0, 2.0)
 
 
-def test_layers_with_three_colours_change_twice_and_the_cost_follows_the_flush_table():
+def test_layers_with_three_colors_change_twice_and_the_cost_follows_the_flush_table():
     layers = [frozenset({0, 1, 2})] * 3
     pairs = printcost.changes(layers)
     assert sum(pairs.values()) == 6                                  # two a layer
-    colours = {0: "#FFFFFF", 1: "#000000", 2: "#FF0000"}
-    c = printcost.cost(pairs, colours, 110.0)
-    grams = sum(k * bambu.flush_mm3(colours[a], colours[b], 110.0) for (a, b), k in pairs.items()) * printcost.PLA_G_PER_MM3
+    colors = {0: "#FFFFFF", 1: "#000000", 2: "#FF0000"}
+    c = printcost.cost(pairs, colors, 110.0)
+    grams = sum(k * bambu.flush_mm3(colors[a], colors[b], 110.0) for (a, b), k in pairs.items()) * printcost.PLA_G_PER_MM3
     assert c["changes"] == 6 and c["purge_g"] == pytest.approx(grams, abs=0.05)
     hours = (6 * printcost.SECONDS_PER_CHANGE + grams * printcost.SECONDS_PER_GRAM) / 3600
     assert c["hours"] == pytest.approx(hours, abs=0.01)
-    assert printcost.cost(printcost.as_list(pairs), colours, 110.0) == c                  # as kept in JSON
-    assert printcost.cost(Counter(), colours) == {"changes": 0, "purge_g": 0.0, "hours": 0.0}
+    assert printcost.cost(printcost.as_list(pairs), colors, 110.0) == c                  # as kept in JSON
+    assert printcost.cost(Counter(), colors) == {"changes": 0, "purge_g": 0.0, "hours": 0.0}
 
 
 def test_a_printed_part_in_a_build_says_what_its_print_costs(tmp_path):

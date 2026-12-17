@@ -302,7 +302,7 @@ SLOT_LOOK = 3.0     # LDU in from a pin's tip where its slot is looked for (a sl
 def _slot_across(mesh: trimesh.Trimesh, spec: dict, mm: float) -> np.ndarray | None:
     """The way across a pin end's slot (a unit vector, its axis left out), from where its two prongs' middles are a
     little in from the tip; None when the mesh there isn't two prongs. ``spec`` is the end, ``mm`` a LDU in the
-    mesh's millimetres."""
+    mesh's millimeters."""
     end = PIN_ENDS[spec["prim"]]
     a = np.asarray(spec["a"], float)
     n = float(spec.get("n", 1.0))

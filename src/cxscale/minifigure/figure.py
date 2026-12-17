@@ -5,7 +5,7 @@
        taken out of it, with both parts where they sit in the assembled figure      [body.JOINTS]
     -> each print you clicked on a photo painted onto the faces it covers           [photo.py]
        (or LDraw's own print, when you name a printed part like 973p01)
-    -> stood up to print, laid out on plates, one filament slot per colour         [<name>.3mf]
+    -> stood up to print, laid out on plates, one filament slot per color         [<name>.3mf]
 
 Taking the real plug out of the real socket, rather than widening a cylinder of the nominal size, keeps the gap
 right whatever the remesh did to either surface.
@@ -36,7 +36,7 @@ from cxscale.library.voxel import fine_voxel
 from cxscale.minifigure import body, custom, knob, photo
 from cxscale.outputs import estimate
 from cxscale.outputs.threemf import Filament, MeshBlock, Plate, mesh_block
-from cxscale.sets import colors, print_colours
+from cxscale.sets import colors, print_colors
 
 FOLDER = "minifigures"
 UPRIGHT = trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0])    # LDraw's up is -y; a slicer's is +z
@@ -54,15 +54,15 @@ SUPPORTED = ("on the end of its sleeve",)
 END_FLAT = 0.999        # a face of that end looks this nearly that way ...
 END_SHARE = 0.03        # ... and the end is at least this share of the part's largest side (no flat end: upright)
 # a minifigure file prints finer than a set, with supports (a torso is hollow, a hand hangs out), and flushes into
-# each part's own infill, so a colour change wastes less
+# each part's own infill, so a color change wastes less
 PRINT_SETTINGS: dict[str, object] = {
     "layer_height": "0.12", "enable_support": "1", "support_type": "tree(auto)",
     "support_on_build_plate_only": "0", "flush_into_infill": "1",
 }
 NOZZLE_MM = 0.4             # a printed line no thinner than this survives (see photo.majority)
-VISIBLE_EPS_MM = 0.02       # a face's ray towards you starts this far out, so it doesn't hit the face itself
+VISIBLE_EPS_MM = 0.02       # a face's ray toward you starts this far out, so it doesn't hit the face itself
 NOT_FILAMENT = ("trans-", "chrome-", "pearl-", "metallic-", "glitter-", "speckle-", "glow-", "satin-", "opal-",
-                "flat-silver", "flat-dark-gold")   # LDraw finishes a photo's colour is not named after
+                "flat-silver", "flat-dark-gold")   # LDraw finishes a photo's color is not named after
 NAME = re.compile(r"[^A-Za-z0-9_-]+")
 Progress = Callable[[int, int, str], None]
 
@@ -96,9 +96,9 @@ class PrintSpec(BaseModel):
 
 class ModelSpec(BaseModel):
     """Your own 3D model (hair, a hat, an accessory) on the figure: see ``minifigure.custom``."""
-    file: str                           # an STL, 3MF or OBJ: millimetres at 1x, or LDraw units with ``ldu``
+    file: str                           # an STL, 3MF or OBJ: millimeters at 1x, or LDraw units with ``ldu``
     name: str = ""                      # shown in the report and on the plate; the file's name by default
-    color: str = "light-bluish-grey"
+    color: str = "light-bluish-gray"
     on: str = "head"                    # "head", "hand_left" or "hand_right": whose placement it takes
     ldu: bool = False
 
@@ -114,9 +114,9 @@ class MinifigureSpec(BaseModel):
     name: str = "minifigure"
     scale: float = 4.0
     clearance: str = "normal"
-    filaments: list[str] = []           # what you have loaded (names or #RRGGBB); the parts' colours are added
+    filaments: list[str] = []           # what you have loaded (names or #RRGGBB); the parts' colors are added
     parts: dict[str, str] = {}          # slot -> LDraw id, over body.PARTS
-    colors: dict[str, str] = {}         # slot -> colour name or #RRGGBB, over body.DEFAULT_COLORS
+    colors: dict[str, str] = {}         # slot -> color name or #RRGGBB, over body.DEFAULT_COLORS
     prints: dict[str, PrintSpec] = {}   # region (body.REGIONS) -> the photo and the four corners on it
     extras: list[dict[str, str]] = []   # more LDraw parts (hair, hats, accessories): {"id": ..., "color": ...}
     models: list[ModelSpec] = []        # your own models, for what LDraw doesn't have
@@ -169,25 +169,25 @@ class FigBuild(BaseModel):
 
 
 def color_hex(c: str) -> str:
-    """A colour name CXscale knows (``red``, ``light-grey``) or ``#RRGGBB``, as ``#RRGGBB``."""
+    """A color name CXscale knows (``red``, ``light-gray``) or ``#RRGGBB``, as ``#RRGGBB``."""
     c = c.strip()
     if c.startswith("#"):
         return photo.rgb_hex(photo.hex_rgb(c))
-    name = colors.normalise(c)
+    name = colors.normalize(c)
     if name not in colors.HEX or name == colors.UNKNOWN:
-        raise ValueError(f"not a colour CXscale knows: {c!r} (a name like red or light-grey, or #RRGGBB)")
+        raise ValueError(f"not a color CXscale knows: {c!r} (a name like red or light-gray, or #RRGGBB)")
     return colors.HEX[name].upper()
 
 
-def _name_of(hex_colour: str) -> str:
+def _name_of(hex_color: str) -> str:
     for name, h in colors.HEX.items():
-        if h.upper() == hex_colour.upper():
+        if h.upper() == hex_color.upper():
             return name
-    return hex_colour
+    return hex_color
 
 
 def suggest_named(img: np.ndarray, corners: list[tuple[float, float]], k: int = 6) -> list[dict]:
-    """The photo's main colours inside the corners, each named by its nearest LDraw colour, shades of one colour
+    """The photo's main colors inside the corners, each named by its nearest LDraw color, shades of one color
     added together: ``{"hex", "share", "nearest"}``, most common first."""
     names = [n for n in colors.HEX if n != colors.UNKNOWN and not n.startswith(NOT_FILAMENT)]
     hexes = [colors.HEX[n] for n in names]
@@ -201,9 +201,9 @@ def suggest_named(img: np.ndarray, corners: list[tuple[float, float]], k: int = 
     return sorted(merged.values(), key=lambda c: -c["share"])
 
 
-def nearest(hex_colour: str, palette: list[str]) -> int:
-    """The index of the palette colour that looks most like ``hex_colour``."""
-    want = photo.lab(np.array(photo.hex_rgb(hex_colour), dtype=float))
+def nearest(hex_color: str, palette: list[str]) -> int:
+    """The index of the palette color that looks most like ``hex_color``."""
+    want = photo.lab(np.array(photo.hex_rgb(hex_color), dtype=float))
     pal = photo.lab(np.array([photo.hex_rgb(c) for c in palette], dtype=float))
     return int(((pal - want) ** 2).sum(axis=1).argmin())
 
@@ -222,11 +222,11 @@ def _inside(socket: trimesh.Trimesh, skin_mm: float) -> manifold3d.Manifold | No
         hull = ConvexHull(np.asarray(socket.convex_hull.vertices, dtype=float))
         planes = hull.equations.copy()               # n.x + d <= 0 inside, n of unit length
         planes[:, 3] += skin_mm
-        centre = hull.points[hull.vertices].mean(axis=0)
-        if (planes[:, :3] @ centre + planes[:, 3] >= 0).any():
+        center = hull.points[hull.vertices].mean(axis=0)
+        if (planes[:, :3] @ center + planes[:, 3] >= 0).any():
             return None                              # too thin for the skin: nothing is inside it
         # (not trimesh's hull: that came out open for a torso, and the whole plug was then cut room for)
-        inside = manifold3d.Manifold.hull_points(HalfspaceIntersection(planes, centre).intersections)
+        inside = manifold3d.Manifold.hull_points(HalfspaceIntersection(planes, center).intersections)
     except (QhullError, ValueError):
         return None
     return inside if inside.status() == manifold3d.Error.NoError and inside.volume() > 0 else None
@@ -234,11 +234,11 @@ def _inside(socket: trimesh.Trimesh, skin_mm: float) -> manifold3d.Manifold | No
 
 def _fit_ams(own: int, painted: paint.Paint, mesh: trimesh.Trimesh, palette: list[str],
              settings: Settings) -> tuple[paint.Paint, str | None]:
-    """A part's paint job with its colours merged down to the AMS (``print_colours.fit_slots``), and the note;
+    """A part's paint job with its colors merged down to the AMS (``print_colors.fit_slots``), and the note;
     as it is when ``settings.merge_prints`` is off (the figure's own warning then says it needs a spool swap)."""
     if not settings.merge_prints:
         return painted, None
-    return print_colours.fit_slots(own, painted, mesh.area_faces, lambda i: palette[i - 1],
+    return print_colors.fit_slots(own, painted, mesh.area_faces, lambda i: palette[i - 1],
                                    lambda i: _name_of(palette[i - 1]), settings.ams_slots)
 
 
@@ -304,7 +304,7 @@ def paint_region(mesh: trimesh.Trimesh, to_region_ldu: Callable[[np.ndarray], np
     """The faces of one part that a photo print covers: face -> filament slot (or tree), 0 for the part's own.
 
     ``to_region_ldu`` takes points of the mesh (mm) to the region's frame (LDU); ``slot_of`` is the filament slot
-    of each of the print's palette colours.
+    of each of the print's palette colors.
     """
     toward = np.array(region.facing, dtype=float)
     normals = mesh.face_normals
@@ -312,7 +312,7 @@ def paint_region(mesh: trimesh.Trimesh, to_region_ldu: Callable[[np.ndarray], np
     cand = cand[visible(mesh, cand, toward)]
     lut = np.array([0 if s == own_slot else s for s in slot_of] + [0], dtype=np.int64)   # last: OUTSIDE
 
-    def colours_at(points: np.ndarray) -> np.ndarray:
+    def colors_at(points: np.ndarray) -> np.ndarray:
         p = to_region_ldu(points)
         across = p[:, region.across]
         view = np.c_[-across if region.mirror else across, p[:, 1]]
@@ -321,7 +321,7 @@ def paint_region(mesh: trimesh.Trimesh, to_region_ldu: Callable[[np.ndarray], np
     out: paint.Paint = {}
     corners = mesh.triangles
     for i in cand.tolist():
-        tree = paint._tree(corners[i], colours_at)           # noqa: SLF001 - the same trees as LDraw's prints
+        tree = paint._tree(corners[i], colors_at)           # noqa: SLF001 - the same trees as LDraw's prints
         if tree != [0]:
             out[i] = tree[0] if len(tree) == 1 else tree
     return out
@@ -330,7 +330,7 @@ def paint_region(mesh: trimesh.Trimesh, to_region_ldu: Callable[[np.ndarray], np
 def ldraw_paint(mesh: trimesh.Trimesh, real: str, corner_mm: np.ndarray, scale: float, library,
                 settings: Settings, palette: list[str], own_slot: int) -> paint.Paint:
     """LDraw's own print of part ``real`` (when it is a printed part) looked up again on ``mesh``, which may have
-    been cut since it was built, with each LDraw colour moved to the nearest filament slot."""
+    been cut since it was built, with each LDraw color moved to the nearest filament slot."""
     got = library.load_painted(real) if library is not None else None
     if got is None:
         return {}
@@ -338,7 +338,7 @@ def ldraw_paint(mesh: trimesh.Trimesh, real: str, corner_mm: np.ndarray, scale: 
     used = sorted(set(codes.tolist()))
     to_slot = [0]
     for code in used:
-        c = library.colour(code)
+        c = library.color(code)
         s = nearest(c[1], palette) + 1 if c else own_slot
         to_slot.append(0 if s == own_slot else s)
     mm = mm_per_ldu(scale)
@@ -399,7 +399,7 @@ def _to_ldu(mm: float, shift: np.ndarray) -> Callable[[np.ndarray], np.ndarray]:
 
 
 def is_standard_head(pid: str) -> bool:
-    """Is this the standard round head (3626, printed or not), rather than a moulded one like C-3PO's?"""
+    """Is this the standard round head (3626, printed or not), rather than a molded one like C-3PO's?"""
     return pid.strip().lower().startswith("3626")
 
 
@@ -417,9 +417,9 @@ def head_shape(library, pid: str) -> tuple[float, tuple[tuple[float, float], ...
 
 
 def plate_groups(blocks: list[tuple[str, int, MeshBlock]]) -> list[int]:
-    """A plate group for each part: the parts of one colour share plates (torso and arms, head and hands, hips
-    and legs). Every layer of a plate goes through every colour any part on it needs at that height, so a yellow
-    hand beside a red torso would add a change on every plain red layer; parts of one colour only change
+    """A plate group for each part: the parts of one color share plates (torso and arms, head and hands, hips
+    and legs). Every layer of a plate goes through every color any part on it needs at that height, so a yellow
+    hand beside a red torso would add a change on every plain red layer; parts of one color only change
     filament where they are printed on."""
     order = list(dict.fromkeys(slot for _, slot, _ in blocks))
     return [order.index(slot) for _, slot, _ in blocks]
@@ -441,16 +441,16 @@ def build_minifigure(spec: MinifigureSpec, builder: PartBuilder | None = None, s
     # your own models: refused here, before the slow part, when a file can't be used
     own_models = [(m, custom.load(m.file, m.ldu)) for m in spec.models]
 
-    # filaments: yours, then any part colour that is not one of them
+    # filaments: yours, then any part color that is not one of them
     palette = [color_hex(c) for c in spec.filaments]
     part_hex = {slot: color_hex(spec.colors.get(slot, body.DEFAULT_COLORS[slot])) for slot in body.PARTS}
-    extras = [(e.get("id", ""), color_hex(e.get("color", "light-bluish-grey"))) for e in spec.extras]
+    extras = [(e.get("id", ""), color_hex(e.get("color", "light-bluish-gray"))) for e in spec.extras]
     for h in [*part_hex.values(), *(h for _, h in extras), *(color_hex(m.color) for m, _ in own_models)]:
         if h not in palette:
             palette.append(h)
     slot_of_hex = {h: i + 1 for i, h in enumerate(palette)}
 
-    # the head: a moulded one (C-3PO) is drawn from its neck, not its top, and a photo of it is its own shape
+    # the head: a molded one (C-3PO) is drawn from its neck, not its top, and a photo of it is its own shape
     head_bottom, head_box = head_shape(builder.library, spec.parts.get("head", body.PARTS["head"]))
     quads = {k: (head_box if k.startswith("head") else r.quad) for k, r in body.REGIONS.items()}
 
@@ -554,7 +554,7 @@ def build_minifigure(spec: MinifigureSpec, builder: PartBuilder | None = None, s
         painted, merged = _fit_ams(own, painted, mesh, palette, settings)
         if merged:
             warnings.append(f"{body.SLOT_NAMES[slot]}: {merged}")
-        used = sorted(paint.colours_used(painted))
+        used = sorted(paint.colors_used(painted))
         fp = results[slot]
         fp.painted_faces = len(painted)
         fp.print_colors = [_name_of(palette[s - 1]) for s in used]
@@ -601,8 +601,8 @@ def build_minifigure(spec: MinifigureSpec, builder: PartBuilder | None = None, s
             there = meshes[m.on].copy().apply_transform(to_figure(m.on))
             if not custom.near(moved, there, 4 * mm_per_ldu(scale)):
                 warnings.append(f"{title}: it is nowhere near {custom.ON[m.on]}. Its origin (0, 0, 0) belongs at "
-                                + ("the centre of the top of the head, under the stud" if m.on == "head" else
-                                   "the middle of the hand's grip") + ", with z up and the front towards -y")
+                                + ("the center of the top of the head, under the stud" if m.on == "head" else
+                                   "the middle of the hand's grip") + ", with z up and the front toward -y")
         chosen = orient.choose(mesh, None, mm=mm_per_ldu(scale))
         stood = orient.oriented(mesh, chosen.rotation)
         own = slot_of_hex[h]
@@ -624,7 +624,7 @@ def build_minifigure(spec: MinifigureSpec, builder: PartBuilder | None = None, s
                 plate.add(block, title, fil_slot, group)
             if len(plate.slots_used) > settings.ams_slots:
                 warnings.append(f"the figure uses {len(plate.slots_used)} filaments; with {settings.ams_slots} AMS "
-                                "slots Bambu Studio will ask you to swap spools, or print it a colour at a time")
+                                "slots Bambu Studio will ask you to swap spools, or print it a color at a time")
         file_3mf = fn
     if progress:
         progress(total, total, "done")

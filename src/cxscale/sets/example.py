@@ -1,4 +1,4 @@
-"""The example set: a 1974 Porsche 911 Turbo, built (LDraw's Official Model Repository, modelled by Magnus Forsberg,
+"""The example set: a 1974 Porsche 911 Turbo, built (LDraw's Official Model Repository, modeled by Magnus Forsberg,
 CC BY 2.0). Shipped with CXscale so a first build, and the tour, need no API key and no file to find: 68 different
 parts, 168 pieces and 70 building steps. The same file is ``examples/75895-1.mpd`` in the repository."""
 

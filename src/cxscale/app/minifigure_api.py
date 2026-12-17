@@ -34,7 +34,7 @@ class PhotoBody(BaseModel):
 class ModelUploadBody(BaseModel):
     filename: str = "model.stl"
     data: str                      # base64, with or without a data: prefix
-    ldu: bool = False              # drawn in LDraw units, not millimetres
+    ldu: bool = False              # drawn in LDraw units, not millimeters
 
 
 class PreviewBody(BaseModel):
@@ -43,7 +43,7 @@ class PreviewBody(BaseModel):
     corners: list[tuple[float, float]]
     filaments: list[str]
     scale: float = 4.0
-    head: str | None = None        # the head's LDraw part, for a moulded head's own photo box
+    head: str | None = None        # the head's LDraw part, for a molded head's own photo box
 
 
 class MinifigureBody(BaseModel):
@@ -182,7 +182,7 @@ def routes(jobs: dict[str, Job], build_lock: Turn) -> APIRouter:
 
     @r.get("/api/minifigure/model/{model_id}")
     def minifigure_model_check(model_id: str, ldu: bool = False, filename: str = "") -> dict[str, Any]:
-        """Check a kept model again, as millimetres or as LDraw units."""
+        """Check a kept model again, as millimeters or as LDraw units."""
         return _model_info(_model_path(model_id), ldu, filename)
 
     @r.get("/api/minifigure/photo/{photo_id}")
@@ -191,7 +191,7 @@ def routes(jobs: dict[str, Job], build_lock: Turn) -> APIRouter:
 
     @r.post("/api/minifigure/preview")
     def minifigure_preview(body: PreviewBody) -> dict[str, Any]:
-        """The print laid flat in your filaments, as it will be painted, and the photo's own main colours."""
+        """The print laid flat in your filaments, as it will be painted, and the photo's own main colors."""
         from cxscale.core.scale import mm_per_ldu
         from cxscale.minifigure import body as mbody
         from cxscale.minifigure import figure, photo

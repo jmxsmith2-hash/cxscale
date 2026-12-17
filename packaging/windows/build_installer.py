@@ -222,7 +222,7 @@ def makensis() -> Path:
 
 
 def stage_files(stage: Path) -> None:
-    """The icon and the licence, beside the Python."""
+    """The icon and the license, beside the Python."""
     shutil.copy2(REPO / "src" / "cxscale" / "app" / "static" / "cxscale.ico", stage / "cxscale.ico")
     shutil.copy2(REPO / "LICENSE", stage / "LICENSE.txt")
 

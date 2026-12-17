@@ -187,12 +187,12 @@ def _rim_report(mesh):
     planes = []
     for loop in rims:
         pts = verts[loop]
-        centre = pts.mean(axis=0)
-        frame = np.linalg.svd(pts - centre)[2]
-        outline = solids.shapely.Polygon((pts - centre) @ frame[:2].T)
-        planes.append((centre, frame, outline))
-        out.append(f"rim {loop}: centre {np.round(centre, 6).tolist()} normal {frame[2].tolist()} "
-                   f"off-plane {np.abs((pts - centre) @ frame[2]).max():.3g} valid {outline.is_valid} "
+        center = pts.mean(axis=0)
+        frame = np.linalg.svd(pts - center)[2]
+        outline = solids.shapely.Polygon((pts - center) @ frame[:2].T)
+        planes.append((center, frame, outline))
+        out.append(f"rim {loop}: center {np.round(center, 6).tolist()} normal {frame[2].tolist()} "
+                   f"off-plane {np.abs((pts - center) @ frame[2]).max():.3g} valid {outline.is_valid} "
                    f"area {outline.area:.6g} ccw {outline.exterior.is_ccw}")
     for i in range(len(planes)):
         for j in range(i + 1, len(planes)):
@@ -206,7 +206,7 @@ def _rim_report(mesh):
 
 
 def test_a_rim_mapped_into_another_frame_closes_on_its_own_first_corner():
-    """macOS's matrix maths rounded the ring's closing copy of the first corner differently from the corner itself;
+    """macOS's matrix math rounded the ring's closing copy of the first corner differently from the corner itself;
     the ring then closed on a spike and was invalid. The frames are the ones it had (the 2 x 2 rim's and the lid's)."""
     fi = np.array([[-0.7071067811865475, -0.7071067811865475, 0.0], [0.7071067811865475, -0.7071067811865475, 0.0],
                    [0.0, 0.0, 1.0]])
@@ -299,7 +299,7 @@ def debris_and_slit() -> tuple[trimesh.Trimesh, float]:
     for _ in range(4):
         solid = solid.subdivide()
     near = lambda p: np.argsort(np.linalg.norm(solid.triangles_center - p, axis=1))     # noqa: E731
-    slit = np.delete(np.asarray(solid.faces), near((0, 0, 10))[:2], axis=0)   # mid-top: the two faces at the centre
+    slit = np.delete(np.asarray(solid.faces), near((0, 0, 10))[:2], axis=0)   # mid-top: the two faces at the center
     flap = np.array([[30, 0, 0], [30.2, 0, 0], [30, 0.2, 0]])
     n = len(solid.vertices)
     on = solid.faces[near((0, 0, -10))[0]]

@@ -146,7 +146,7 @@ function makeStage(box, { zoom = false, ground = true, pan = false, keep = false
     let d = 0;
     for (let i = 0; i < 36; i++) {
       const th = i * Math.PI / 18, st = Math.sin(th), ct = Math.cos(th);
-      const back = [sp * st, cp, sp * ct];                 // from the target towards the camera
+      const back = [sp * st, cp, sp * ct];                 // from the target toward the camera
       const right = [ct, 0, -st];
       const up = [-cp * st, sp, -cp * ct];
       for (const c of corners) {
@@ -333,7 +333,7 @@ export function partDialog(opts) {
 
 // ---- the whole set, put together ----
 // A part's shape from the server (see sets/model3d.py): "CXG1", corner and triangle counts, corners, triangles;
-// then, for a printed part or one with stickers, "PNT1", the print's triangle count, corners and colours.
+// then, for a printed part or one with stickers, "PNT1", the print's triangle count, corners and colors.
 // Drawn with each corner's normal the average of the faces round it that meet at under 35° (so studs look round
 // and box edges stay sharp). Returns { geo, print } (print: null when the part has none).
 function readGeometry(buf) {
@@ -404,7 +404,7 @@ function shapeOf(pid) {
   return shapes.get(pid);
 }
 
-// things everyone knows the size of, in millimetres, each standing on the floor round its own middle
+// things everyone knows the size of, in millimeters, each standing on the floor round its own middle
 function minifigure(col) {
   const g = new THREE.Group();
   const mat = hex => new THREE.MeshPhysicalMaterial({ color: new THREE.Color(hex), roughness: 0.35, clearcoat: 0.5 });

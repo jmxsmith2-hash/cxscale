@@ -1,4 +1,4 @@
-"""The window's theme: dark as the system says, or set to light or dark. The dark colours are written twice in
+"""The window's theme: dark as the system says, or set to light or dark. The dark colors are written twice in
 app.css (for the system's dark, and for the window set to dark): they must stay the same."""
 
 import re
@@ -11,7 +11,7 @@ def _vars(block: str) -> dict[str, str]:
     return dict(re.findall(r"(--[\w-]+):\s*([^;]+);", block))
 
 
-def test_the_dark_colours_are_the_same_for_the_system_and_for_the_button():
+def test_the_dark_colors_are_the_same_for_the_system_and_for_the_button():
     css = (STATIC / "app.css").read_text(encoding="utf-8")
     system = re.search(r'@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{(.*?)\n  \}\n\}',
                        css, re.S)
@@ -20,7 +20,7 @@ def test_the_dark_colours_are_the_same_for_the_system_and_for_the_button():
     a, b = _vars(system.group(1)), _vars(chosen.group(1))
     assert len(a) > 30 and a == b
     light = _vars(re.search(r":root \{(.*?)\n\}", css, re.S).group(1))
-    assert set(a) <= set(light)          # every colour dark changes has a light one
+    assert set(a) <= set(light)          # every color dark changes has a light one
 
 
 def test_every_page_sets_the_theme_before_it_draws():

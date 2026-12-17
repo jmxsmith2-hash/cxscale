@@ -14,11 +14,11 @@ from cxscale.outputs import bambu
 from cxscale.outputs.threemf import Filament, Plate, mesh_block
 
 H = {"X-CXscale": "1"}
-COLOURS = ["#C91A09", "#FFFFFF", "#05131D"]
+COLORS = ["#C91A09", "#FFFFFF", "#05131D"]
 
 
-def proj(model=None, colours=COLOURS, **kw):
-    return json.loads(bambu.project_settings(colours, model=model, **kw))
+def proj(model=None, colors=COLORS, **kw):
+    return json.loads(bambu.project_settings(colors, model=model, **kw))
 
 
 def test_the_bambu_printers_are_known_with_their_beds():
@@ -38,7 +38,7 @@ def test_the_p2s_project_is_the_saved_one():
 def test_each_printers_project_names_its_own_presets_and_is_whole(model):
     p = bambu._printers()[model]
     out = proj(model)
-    n = len(COLOURS)
+    n = len(COLORS)
     assert out["printer_model"] == f"Bambu Lab {model}"
     assert out["printer_settings_id"] == p["machine"] and out["print_settings_id"] == p["process"]
     assert out["filament_settings_id"] == [p["filament"]] * n
@@ -128,7 +128,7 @@ def test_the_h3cs_rack_is_written_as_bambu_studio_saves_it():
     assert out["extruder_nozzle_diameter"] == ["0.4"] * 9
     assert out["extruder_nozzle_volume_type"].index("TPU285") == 7 and out["nozzle_volume_type"] == ["Hybrid"]
     assert out["extruder_nozzle_stats_new"] == ["Standard#8|TPU285#1"]
-    n = len(COLOURS)
+    n = len(COLORS)
     assert len(out["filament_is_mixed"]) == 1 and len(out["filament_colour"]) == n      # said once, not per filament
     for key in ("extruder_nozzle_count", "extruder_nozzle_volume_type"):
         assert key not in proj("P2S") or proj("P2S")[key] != out[key]                  # the P2S has no rack
@@ -141,7 +141,7 @@ def test_other_nozzles_have_their_own_presets():
     assert out["nozzle_diameter"] == ["0.8"] and out["print_compatible_printers"] == ["Bambu Lab P2S 0.8 nozzle"]
     assert set(out) == set(proj("P2S"))
     fine = proj("P2S", nozzle=0.2)
-    assert fine["filament_settings_id"] == ["Generic PLA @BBL P2S 0.2 nozzle"] * len(COLOURS)
+    assert fine["filament_settings_id"] == ["Generic PLA @BBL P2S 0.2 nozzle"] * len(COLORS)
     assert float(fine["layer_height"]) < 0.2
     assert proj("P2S", nozzle=0.4) == proj("P2S")
     assert bambu.nozzles("P2S") == [0.2, 0.4, 0.6, 0.8]
@@ -153,7 +153,7 @@ def test_every_nozzle_a_printer_has_makes_a_whole_project(model):
         out = proj(model, nozzle=n)
         assert out["nozzle_diameter"][0] == f"{n:g}" and f"{n:g} nozzle" in out["printer_settings_id"]
         assert set(out) == set(proj(model))
-        assert len(out["filament_settings_id"]) == len(COLOURS)
+        assert len(out["filament_settings_id"]) == len(COLORS)
 
 
 def test_the_nozzle_is_a_setting_of_the_printer_and_rejects_odd_sizes():
@@ -203,7 +203,7 @@ def _halves(project: dict, n: int) -> None:
 def test_a_two_nozzle_printer_gets_both_extruders_as_bambu_studio_saved_them(model):
     """From a project Bambu Studio 02.09.01.70 saved for the H2D with two filaments (2026-11-28)."""
     out = proj(model)
-    n = len(COLOURS)
+    n = len(COLORS)
     assert out["nozzle_diameter"] == ["0.4", "0.4"] and out["extruder_nozzle_diameter"] == ["0.4", "0.4"]
     assert out["extruder_nozzle_count"] == ["1", "1"] and out["extruder_ams_count"] == ["1#0|4#1", "1#0|4#0"]
     assert out["filament_map_mode"] == "Auto For Flush" and out["filament_map"] == ["1"] * n   # Bambu Studio regroups
@@ -220,7 +220,7 @@ def test_the_h2cs_rack_is_its_right_nozzle():
     assert out["extruder_nozzle_stats"] == ["Standard#1", "Standard#6"]
     assert proj("H2C", nozzle=0.8)["extruder_nozzle_diameter"] == ["0.8"] * 7
     assert proj("H2D", nozzle=0.6)["extruder_nozzle_diameter"] == ["0.6"] * 2
-    _halves(out, len(COLOURS))
+    _halves(out, len(COLORS))
 
 
 @pytest.mark.parametrize("model", ["P2S", "A1 mini", "X1 Carbon"])

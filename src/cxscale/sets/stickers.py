@@ -4,7 +4,7 @@ In a model file (.ldr, .mpd, .io) a sticker is a piece of its own: a paper-thin 
 of another piece. On its own it can't be printed. So before a build, each sticker is found the piece it sits on, and
 that piece becomes a part of its own: the part with the sticker on it, as LDraw draws its own stickered parts (the
 part, then the sticker where it goes). Such a part is built as the plain part (a sticker adds no shape) with the
-sticker's print painted on, each colour on its filament, as a printed part is.
+sticker's print painted on, each color on its filament, as a printed part is.
 
 The part is written to CXscale's cache (``ldraw.stuck_dir``) as ``<part>-st<8 hex>.dat``, the hex from the part, its
 stickers and where they go, so the same stickers in the same places are the same part in every set and build.
@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from cxscale.library.ldraw import MAIN_COLOUR, Library, stuck_dir
+from cxscale.library.ldraw import MAIN_COLOR, Library, stuck_dir
 from cxscale.sets import colors
 from cxscale.sets.model import SetDef, SetPart, Step
 
@@ -49,7 +49,7 @@ def _line(code: int, m: np.ndarray, ref: str) -> str:
 
 
 def _write(library: Library, host: str, stickers: list[tuple[str, int, np.ndarray]]) -> str:
-    """The part ``host`` with ``stickers`` (sticker part, colour code, placement on the part) on it, written to the
+    """The part ``host`` with ``stickers`` (sticker part, color code, placement on the part) on it, written to the
     cache when it isn't there yet; returns its id."""
     lines = [_line(code, rel, sid) for sid, code, rel in sorted(stickers, key=lambda x: (x[0], x[2].round(3).tobytes()))]
     real = library.resolve_part(host) or host
@@ -58,7 +58,7 @@ def _write(library: Library, host: str, stickers: list[tuple[str, int, np.ndarra
     names = ", ".join(dict.fromkeys(library.name(s) for s, _, _ in stickers))
     text = "\n".join([f"0 {library.name(real)} with {names}", f"0 Name: {pid}.dat",
                       "0 Author: CXscale (a model's stickers on the part they're stuck to)",
-                      _line(MAIN_COLOUR, np.eye(4), real), *lines]) + "\n"
+                      _line(MAIN_COLOR, np.eye(4), real), *lines]) + "\n"
     folder = stuck_dir()
     path = folder / f"{pid}.dat"
     try:
@@ -136,7 +136,7 @@ def stick(s: SetDef, library: Library | None) -> tuple[SetDef, Stuck]:
         if best is None:
             done.loose.append(f"{pc.id} {library.name(library.resolve_part(pc.id) or pc.id)}".strip())
             continue
-        code = CODE_OF.get(pc.color, MAIN_COLOUR)       # its own colour (its background), else the part's
+        code = CODE_OF.get(pc.color, MAIN_COLOR)       # its own color (its background), else the part's
         on.setdefault(best, []).append((library.resolve_part(pc.id) or pc.id, code, inv[best] @ m))
         done.stickers += 1
 

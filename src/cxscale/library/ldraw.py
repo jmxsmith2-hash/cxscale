@@ -1,7 +1,7 @@
 """The LDraw library: part files -> triangle soup (in LDU) plus the hole primitives they use.
 
 Line types 1 (sub-file), 3 (triangle) and 4 (quad) are read; edges are ignored. The shape is all the
-build needs. Colour is read separately (``load_painted``), for the parts that carry a printed pattern.
+build needs. Color is read separately (``load_painted``), for the parts that carry a printed pattern.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ TOOTH_PRIMS = {f"{n}.dat": "tooth" for n in (
 # One tooth of a gear rack: a trapezoid 5 LDU high standing on the origin along +Y, 3 LDU either side at its
 # root and 1 at its tip, 20 wide. A rack places one per tooth.
 RACK_PRIMS = {"toothr.dat": "rack"}
-# The ball sockets that LDraw builds from a named primitive, with the cavity centred on its origin. (The balls
+# The ball sockets that LDraw builds from a named primitive, with the cavity centered on its origin. (The balls
 # themselves, joint8ball.dat, are left alone: only the socket side takes the clearance.)
 SOCKET_PRIMS = {"joint8socket1.dat": "socket", "joint8socket2.dat": "socket"}
 CLIP = re.compile(r"clip\d+\.dat")          # the clip primitives; each holds a bar in a bore of radius 4 LDU
@@ -93,7 +93,7 @@ def stuck_dir() -> Path:
 SEARCH_DIRS = ("parts", "p", "parts/s", "p/48", "p/8", "UnOfficial/parts", "UnOfficial/p", "UnOfficial/parts/s")
 MAX_DEPTH = 24
 MAX_REPEATS = 8     # a shortcut with more of one piece than this is segments of one thing, not separate parts
-MAIN_COLOUR = 16     # "the colour this part is given": every polygon of a plain part
+MAIN_COLOR = 16     # "the color this part is given": every polygon of a plain part
 PRIMITIVE_DIRS = ("p", "48", "8")    # folders of primitives (circles and the like); the rest is drawn by hand
 HAND_OPEN_GROWTH = 0.01   # rounding hand-drawn curves may open the part's seams by at most this much more ...
 HAND_VOLUME_CHANGE = 0.05  # ... and change its volume by less than this, or the curves are kept as drawn
@@ -103,20 +103,20 @@ Hole = tuple[str, np.ndarray]   # (kind, 4x4 transform of the primitive)
 
 class _Prim(NamedTuple):
     """A primitive with polygons of its own (no sub-files) as a part placed it: where its triangles and cut edges
-    are in the part's lists, its polygons as LDraw draws them (in its own frame, with their colours as the file
-    writes them), where it is placed and the colour it was given. A print draws its eyes and the like with these,
+    are in the part's lists, its polygons as LDraw draws them (in its own frame, with their colors as the file
+    writes them), where it is placed and the color it was given. A print draws its eyes and the like with these,
     flat on the facets of the head's circle."""
     tris: tuple[int, int]
     arcs: tuple[int, int]
     local: tuple[list[np.ndarray], list[str]]
     xf: np.ndarray
-    colour: int
+    color: int
 
     def polys(self) -> list[np.ndarray]:
         return [_xform(self.xf, poly) for poly in self.local[0]]
 
     def codes(self) -> list[int]:
-        return [_colour(c, self.colour) for c in self.local[1]]
+        return [_color(c, self.color) for c in self.local[1]]
 
 PATTERN_SUFFIX = re.compile(r"[pd][a-z]{0,2}\d+[a-z0-9]*$")   # a printed or stickered variant: 3626bpb0001, 3069bd01
 LETTERS_END = re.compile(r"(?<=\d)[a-z]+$")        # a version letter after the number
@@ -180,10 +180,10 @@ class Library:
         self._refined: dict[tuple[Path, float, float, float], tuple[np.ndarray, list[str], list[np.ndarray]]] = {}
         self._arcs: list[np.ndarray] | None = None     # while a part loads: every rounded edge, as placed
         self._hand: list[np.ndarray] | None = None     # while a part loads: the polygons drawn by hand, as placed
-        self._hand_codes: list[int] = []                # ... and their colour codes (``load_painted``)
+        self._hand_codes: list[int] = []                # ... and their color codes (``load_painted``)
         self._surfaces: dict[tuple, rounding.Surface] | None = None   # ... and its cylinders and tori, whole
         self._prims: list[_Prim] = []                   # ... and its primitives (see ``_Prim``)
-        self._own: dict[Path, tuple[list[np.ndarray], list[str]]] = {}   # a primitive's polygons and colours
+        self._own: dict[Path, tuple[list[np.ndarray], list[str]]] = {}   # a primitive's polygons and colors
         self._wrapped: dict[str, bool] = {}             # part -> were its prints laid on their surfaces
         self._touch: set[str] = set()                   # ... the parts with prints on a round surface
         self._sag: dict[str, float] = {}                # ... and how close to round each was cut (``load_part``)
@@ -191,7 +191,7 @@ class Library:
         self._seams = True                              # while a part loads: fill the seams (``_closed``)
         self._resolved: dict[str, Path | None] = {}
         self._bores: dict[Path, np.ndarray | None] = {}
-        self._colours: dict[int, tuple[str, str]] | None = None
+        self._colors: dict[int, tuple[str, str]] | None = None
         self._stickers: dict[Path, bool] = {}
         self._read: set[Path] | None = None             # while ``cut_facts`` loads a part: every file it reads
 
@@ -516,8 +516,8 @@ class Library:
         return rounded if _as_closed(pid, "hand-drawn curves", plain, rounded) else plain
 
     def pieces(self, pid: str, depth: int = 0) -> list[tuple[str, int]] | None:
-        """The separate parts an LDraw shortcut is made of, as (part id, colour code; 16 is the shortcut's own
-        colour), or None for a part that is one piece.
+        """The separate parts an LDraw shortcut is made of, as (part id, color code; 16 is the shortcut's own
+        color), or None for a part that is one piece.
 
         A shortcut (``!LDRAW_ORG Shortcut``) is an assembly drawn as one file: ``73200b-f1`` "Minifigure Hips and Legs"
         is the hips and both legs, ``3815c01`` the same in an older form. Built whole they print as one lump, so a
@@ -559,17 +559,17 @@ class Library:
             if inner is None:
                 out.append((ref_id, code))
             else:
-                out += [(i, code if c == MAIN_COLOUR else c) for i, c in inner]
+                out += [(i, code if c == MAIN_COLOR else c) for i, c in inner]
         if moved and len(out) == 1:
             return None              # an old number for one part: built as it is
         if max(Counter(i for i, _ in out).values()) > MAX_REPEATS:
             return None              # drawn from many short segments (a cable, a chain): one piece in real life
         return out
 
-    def colour(self, code: int) -> tuple[str, str] | None:
-        """(name, ``#RRGGBB``) of a colour code in the library's own colour table, ``LDConfig.ldr``."""
-        if self._colours is None:
-            self._colours = {}
+    def color(self, code: int) -> tuple[str, str] | None:
+        """(name, ``#RRGGBB``) of a color code in the library's own color table, ``LDConfig.ldr``."""
+        if self._colors is None:
+            self._colors = {}
             try:
                 lines = (self.root / "LDConfig.ldr").read_text(encoding="latin-1").splitlines()
             except OSError:
@@ -578,10 +578,10 @@ class Library:
                 t = raw.split()
                 if len(t) >= 7 and t[:2] == ["0", "!COLOUR"] and "CODE" in t and "VALUE" in t:
                     try:
-                        self._colours[int(t[t.index("CODE") + 1])] = (t[2], t[t.index("VALUE") + 1].upper())
+                        self._colors[int(t[t.index("CODE") + 1])] = (t[2], t[t.index("VALUE") + 1].upper())
                     except (ValueError, IndexError):
                         continue
-        return self._colours.get(code)
+        return self._colors.get(code)
 
     def load_painted(self, pid: str) -> tuple[np.ndarray, np.ndarray] | None:
         if self.sag_ldu is None:
@@ -590,10 +590,10 @@ class Library:
             return self._load_painted_sagged(pid)
 
     def _load_painted_sagged(self, pid: str) -> tuple[np.ndarray, np.ndarray] | None:
-        """The polygons that have a colour of their own: (triangles (N,3,3) in LDU, the LDraw colour code of each).
+        """The polygons that have a color of their own: (triangles (N,3,3) in LDU, the LDraw color code of each).
 
-        That is a printed pattern, or a piece that is always one colour whatever colour the part is. None when
-        every polygon takes the part's colour.
+        That is a printed pattern, or a piece that is always one color whatever color the part is. None when
+        every polygon takes the part's color.
         """
         p = self.part_path(pid)
         if p is None:
@@ -609,7 +609,7 @@ class Library:
         self._surfaces = {} if wrap else None
         self._prims = []
         try:
-            self._load(p, np.eye(4), tris, 0, set(), [], MAIN_COLOUR, codes)
+            self._load(p, np.eye(4), tris, 0, set(), [], MAIN_COLOR, codes)
             hand, hand_codes, surfaces = self._hand or [], self._hand_codes, list((self._surfaces or {}).values())
             prims = self._prims
         finally:
@@ -628,7 +628,7 @@ class Library:
                 pieces = rounding.as_triangles(poly) if w is None else w
                 tris += pieces
                 codes += [code] * len(pieces)
-        own = np.array(codes, dtype=np.int64) != MAIN_COLOUR
+        own = np.array(codes, dtype=np.int64) != MAIN_COLOR
         if not own.any():
             return None
         return np.array(tris, dtype=np.float64).reshape(-1, 3, 3)[own], np.array(codes, dtype=np.int64)[own]
@@ -693,7 +693,7 @@ class Library:
         return self._round[path]
 
     def _own_polys(self, path: Path, lines: list[str]) -> tuple[list[np.ndarray], list[str]]:
-        """A primitive's polygons in its own frame with their colours, when it has no sub-files; else none."""
+        """A primitive's polygons in its own frame with their colors, when it has no sub-files; else none."""
         if path not in self._own:
             polys: list[np.ndarray] = []
             cols: list[str] = []
@@ -712,7 +712,7 @@ class Library:
     def _refine(self, path: Path, lines: list[str], how: str, scale: float, sides: int, tube: float
                 ) -> tuple[np.ndarray, list[str], list[np.ndarray]]:
         """A circle primitive's polygons split to follow the true curve at ``scale`` (and ``tube``, for a torus: see
-        ``rounding.refine``), in its own frame, with each triangle's colour as the file writes it, and the edges
+        ``rounding.refine``), in its own frame, with each triangle's color as the file writes it, and the edges
         that were cut."""
         key = (path, scale, tube, rounding.sag())
         if key not in self._refined:
@@ -732,9 +732,9 @@ class Library:
         return self._refined[key]
 
     def _load(self, path: Path, xf: np.ndarray, tris: list[np.ndarray], depth: int,
-              seen: set, holes: list[Hole], colour: int = MAIN_COLOUR, codes: list[int] | None = None) -> None:
-        """Add ``path``'s triangles, placed by ``xf``. With ``codes``, also each triangle's colour code:
-        ``colour`` is what the file was given, and a polygon or sub-file in the main colour takes it."""
+              seen: set, holes: list[Hole], color: int = MAIN_COLOR, codes: list[int] | None = None) -> None:
+        """Add ``path``'s triangles, placed by ``xf``. With ``codes``, also each triangle's color code:
+        ``color`` is what the file was given, and a polygon or sub-file in the main color takes it."""
         if depth > MAX_DEPTH:
             return
         if self._read is not None:
@@ -750,7 +750,7 @@ class Library:
             if surface is not None:
                 self._surfaces.setdefault(surface.key, surface)
             elif (drawn := self._own_polys(path, lines))[0]:
-                prim = _Prim((len(tris), 0), (len(self._arcs or []), 0), drawn, xf, colour)
+                prim = _Prim((len(tris), 0), (len(self._arcs or []), 0), drawn, xf, color)
         if info is not None:
             how, radius, sides = info
             # how much the part enlarges the circle: the larger of the two scales across it (an ellipse)
@@ -763,7 +763,7 @@ class Library:
                 if self._arcs is not None:
                     self._arcs += [a @ xf[:3, :3].T + xf[:3, 3] for a in arcs]
                 if codes is not None:
-                    codes += [_colour(c, colour) for c in cols]
+                    codes += [_color(c, color) for c in cols]
                 lines = [ln for ln in lines if not ln.split()[:1] or ln.split()[0] not in ("3", "4")]
         # polygons drawn in a part or subpart (never a primitive's) wait for ``load_part`` to find their curves
         hand = self._hand if path.parent.name.lower() not in PRIMITIVE_DIRS else None
@@ -775,7 +775,7 @@ class Library:
                 code = int(t[0])
             except ValueError:
                 continue
-            own = _colour(t[1], colour) if codes is not None and len(t) > 1 else colour
+            own = _color(t[1], color) if codes is not None and len(t) > 1 else color
             if code == 1 and len(t) >= 15:
                 v = [float(x) for x in t[2:14]]
                 sub = np.array([[v[3], v[4], v[5], v[0]], [v[6], v[7], v[8], v[1]],
@@ -793,7 +793,7 @@ class Library:
                 elif kind:
                     holes.append((kind, m.copy()))
                 if p and codes is None and self._is_sticker(p):
-                    continue        # a sticker on a part adds its colours (load_painted), not its paper-thin slab
+                    continue        # a sticker on a part adds its colors (load_painted), not its paper-thin slab
                 if p:
                     key = (p, tuple(np.round(m.ravel(), 4)))
                     if key in seen:
@@ -859,7 +859,7 @@ def _lift(prims: list[_Prim], surfaces: list[rounding.Surface], tris: list[np.nd
           codes: list[int] | None = None
           ) -> tuple[list[np.ndarray], list[np.ndarray], list[np.ndarray], tuple[list[int], list[int]]]:
     """The primitives drawn wholly on the facets of ``surfaces`` taken out of the part's triangles and cut edges
-    (and colour ``codes``, when given), to be wrapped as drawn by hand: (the triangles left, the arcs left, the
+    (and color ``codes``, when given), to be wrapped as drawn by hand: (the triangles left, the arcs left, the
     primitives' polygons, (the codes left, the polygons' codes))."""
     none: tuple[list[np.ndarray], list[np.ndarray], list[np.ndarray], tuple[list[int], list[int]]] = (
         tris, arcs, [], (codes or [], []))
@@ -904,14 +904,14 @@ def _as_closed(pid: str, what: str, plain: np.ndarray, changed: np.ndarray) -> b
     return True
 
 
-def _colour(text: str, inherited: int) -> int:
-    """A line's colour code. The main colour (16) means "what this file was given"; ``0x2RRGGBB`` is a colour
+def _color(text: str, inherited: int) -> int:
+    """A line's color code. The main color (16) means "what this file was given"; ``0x2RRGGBB`` is a color
     given directly."""
     try:
         code = int(text, 0)
     except ValueError:
         return inherited
-    return inherited if code == MAIN_COLOUR else code
+    return inherited if code == MAIN_COLOR else code
 
 
 def _placement(t: list[str]) -> np.ndarray:

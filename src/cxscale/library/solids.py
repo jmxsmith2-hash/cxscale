@@ -277,16 +277,16 @@ def cap_flat_holes(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     if not loops:
         return mesh
     verts = np.asarray(mesh.vertices)
-    found: list[tuple[list[int], np.ndarray, np.ndarray, shapely.Polygon]] = []   # (loop, centre, frame, outline)
+    found: list[tuple[list[int], np.ndarray, np.ndarray, shapely.Polygon]] = []   # (loop, center, frame, outline)
     for loop in loops:
         pts = verts[loop]
-        centre = pts.mean(axis=0)
-        frame = np.linalg.svd(pts - centre)[2]
-        if len(loop) < 3 or np.abs((pts - centre) @ frame[2]).max() > TINY_MM / 2:
+        center = pts.mean(axis=0)
+        frame = np.linalg.svd(pts - center)[2]
+        if len(loop) < 3 or np.abs((pts - center) @ frame[2]).max() > TINY_MM / 2:
             continue
-        outline = shapely.Polygon((pts - centre) @ frame[:2].T)
+        outline = shapely.Polygon((pts - center) @ frame[:2].T)
         if outline.is_valid and outline.area >= TINY_MM:
-            found.append((loop, centre, frame, outline))
+            found.append((loop, center, frame, outline))
     # rims in one plane that overlap: two of one piece, one inside the other with a gap, are a tube's open end and
     # get a ring; any other overlap is the two ends of a crack (a hole's wall that misses the face around it), and
     # capping both would fill the hole, so none is
@@ -302,7 +302,7 @@ def cap_flat_holes(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
                 overlaps.setdefault(j, []).append(i)
     piece = _pieces(mesh) if overlaps else None
     caps = []
-    for i, (loop, centre, frame, outline) in enumerate(found):
+    for i, (loop, center, frame, outline) in enumerate(found):
         near = overlaps.get(i, [])
         if not near:
             flat2, ids = np.asarray(outline.exterior.coords)[:-1], np.asarray(loop, np.int64)
@@ -312,7 +312,7 @@ def cap_flat_holes(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
             if len(tri) and abs(_area2(flat2, tri) - outline.area) <= 1e-6 * max(outline.area, 1.0):
                 caps.append(ids[tri])
         elif len(near) == 1 and len(overlaps[near[0]]) == 1 and near[0] > i:
-            ring = _ring(loop, outline, found[near[0]], centre, frame, piece)
+            ring = _ring(loop, outline, found[near[0]], center, frame, piece)
             if ring is not None:
                 caps.append(ring)
         elif len(near) > 1 and all(overlaps[j] == [i] for j in near) and piece is not None and all(
@@ -329,15 +329,15 @@ def cap_flat_holes(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     return trimesh.Trimesh(verts, np.vstack([np.asarray(mesh.faces), *caps]), process=False)
 
 
-def _in_frame(outline: shapely.Polygon, centre: np.ndarray, frame: np.ndarray, to_centre: np.ndarray,
+def _in_frame(outline: shapely.Polygon, center: np.ndarray, frame: np.ndarray, to_center: np.ndarray,
               to_frame: np.ndarray) -> shapely.Polygon:
-    """A flat rim's ``outline`` (in its own ``frame`` about ``centre``) in another rim's frame, corner for corner.
+    """A flat rim's ``outline`` (in its own ``frame`` about ``center``) in another rim's frame, corner for corner.
 
     Only the corners are mapped, not the ring's closing copy of the first: a matrix library may round that copy
     differently from the first corner (macOS's Accelerate did, by 2e-17), and the ring then closes on a hair-thin
     spike that makes the outline invalid, so two overlapping rims looked apart and both were capped."""
     corners = np.asarray(outline.exterior.coords)[:-1]
-    return shapely.Polygon((corners @ frame[:2] + centre - to_centre) @ to_frame[:2].T)
+    return shapely.Polygon((corners @ frame[:2] + center - to_center) @ to_frame[:2].T)
 
 
 def _pieces(mesh: trimesh.Trimesh) -> np.ndarray:
@@ -346,13 +346,13 @@ def _pieces(mesh: trimesh.Trimesh) -> np.ndarray:
 
 
 def _ring(loop: list[int], outline: shapely.Polygon, other: tuple[list[int], np.ndarray, np.ndarray, shapely.Polygon],
-          centre: np.ndarray, frame: np.ndarray, piece: np.ndarray | None) -> np.ndarray | None:
+          center: np.ndarray, frame: np.ndarray, piece: np.ndarray | None) -> np.ndarray | None:
     """The faces of a flat ring between two rims of one piece, one inside the other with a gap between them (both
     rims' own corners, no new ones), or None when they are not that."""
     loop2, c2, f2, o2 = other
     if piece is None or piece[loop[0]] != piece[loop2[0]]:
         return None
-    rims = [(np.asarray(loop, np.int64), outline), (np.asarray(loop2, np.int64), _in_frame(o2, c2, f2, centre, frame))]
+    rims = [(np.asarray(loop, np.int64), outline), (np.asarray(loop2, np.int64), _in_frame(o2, c2, f2, center, frame))]
     if not rims[1][1].is_valid:
         return None
     if rims[0][1].area < rims[1][1].area:
@@ -606,9 +606,9 @@ def cap_bent_holes(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     caps = []
     for loop in loops:
         pts = verts[loop]
-        centre = pts.mean(axis=0)
-        normal = np.linalg.svd(pts - centre)[2][2]
-        if len(loop) > BENT_CORNERS or np.abs((pts - centre) @ normal).max() <= TINY_MM / 2:
+        center = pts.mean(axis=0)
+        normal = np.linalg.svd(pts - center)[2][2]
+        if len(loop) > BENT_CORNERS or np.abs((pts - center) @ normal).max() <= TINY_MM / 2:
             return mesh                 # too many corners, or flat: a hole ``cap_flat_holes`` chose not to cap
         tri = _least_surface(pts)
         if _flat_pieces(pts, tri) > 2:
@@ -666,10 +666,10 @@ def _strip(verts: np.ndarray, outer: np.ndarray, inner: np.ndarray) -> np.ndarra
     round their mean plane, the inner one starting at the corner nearest the outer one's first, then a triangle at a
     time onto whichever rim's next corner gives the shorter new side."""
     normal = np.linalg.svd(verts[outer] - verts[outer].mean(axis=0))[2][2]
-    centre = verts[inner].mean(axis=0)
+    center = verts[inner].mean(axis=0)
 
     def turned(loop: np.ndarray) -> np.ndarray:
-        rel = verts[loop] - centre
+        rel = verts[loop] - center
         return loop if float((np.cross(rel, np.roll(rel, -1, axis=0)) @ normal).sum()) > 0 else loop[::-1]
 
     o, i = turned(outer), turned(inner)
@@ -744,9 +744,9 @@ def _planes(pts: np.ndarray, tol: float) -> list[tuple[np.ndarray, float]] | Non
 
 def _fit(pts: np.ndarray) -> tuple[np.ndarray, float]:
     """The plane (normal, offset) nearest the points ``pts``."""
-    centre = pts.mean(axis=0)
-    normal = np.linalg.svd(pts - centre)[2][2]
-    return normal, float(normal @ centre)
+    center = pts.mean(axis=0)
+    normal = np.linalg.svd(pts - center)[2][2]
+    return normal, float(normal @ center)
 
 
 def _run(loop: np.ndarray, on: np.ndarray) -> np.ndarray | None:

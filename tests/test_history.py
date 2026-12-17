@@ -226,7 +226,7 @@ def test_cli_builds_and_rename(capsys, built):
     assert run_cli(capsys, "rename", "demo", " ")[0] == 2
 
 
-def test_the_parts_lists_csv_imports_again_with_the_same_colours():
+def test_the_parts_lists_csv_imports_again_with_the_same_colors():
     from cxscale.sets import colors
 
     names = [c for c in colors.HEX if c != colors.UNKNOWN]

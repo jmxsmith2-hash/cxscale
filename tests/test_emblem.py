@@ -55,12 +55,12 @@ def test_the_viewbox_is_the_stud_top_and_the_drawing_comes_the_right_way_up(svg)
     o = emblem.load_outline(svg)
     whole = shapely.union_all(o)
     assert whole.bounds[0] == pytest.approx(-0.8, abs=0.01)          # the C's outer radius 40 of a 50 half-box
-    assert whole.contains(shapely.Point(0.2, 0.0))                     # the bar is right of centre
+    assert whole.contains(shapely.Point(0.2, 0.0))                     # the bar is right of center
     assert not whole.contains(shapely.Point(0.7, 0.0))                 # the C's gap is on the right
     assert max(np.hypot(*np.asarray(p.exterior.coords).T).max() for p in o) <= emblem.MAX_REACH + 1e-9
 
 
-def test_without_a_viewbox_it_is_centred_and_fitted_and_a_shape_inside_a_shape_is_a_hole(tmp_path):
+def test_without_a_viewbox_it_is_centered_and_fitted_and_a_shape_inside_a_shape_is_a_hole(tmp_path):
     p = tmp_path / "ring.svg"
     p.write_text(RING, encoding="utf-8")
     o = emblem.load_outline(p)

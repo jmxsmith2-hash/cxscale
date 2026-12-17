@@ -6,7 +6,7 @@
 // Each lesson: the tour step it shows (its title, text and detail), an icon, and a short name for its card
 const LESSONS = [
   ["hello", "sparkle", "What CXscale does"], ["rail", "plus", "Adding a set"], ["scale", "ruler", "Scale"],
-  ["clearance", "ruler", "Clearance"], ["fit", "test", "Fit tests"], ["plates", "plates", "Plates and colours"],
+  ["clearance", "ruler", "Clearance"], ["fit", "test", "Fit tests"], ["plates", "plates", "Plates and colors"],
   ["order", "steps", "Building order"], ["build", "bolt", "Building"], ["builds", "folder", "Your files"],
   ["track", "track", "Tracking a print"], ["printer", "printer", "Your printer"], ["library", "library", "LDraw and Blender"],
   ["minifigures", "minifigure", "Mini figures"], ["keys", "star", "The keyboard"],
@@ -18,14 +18,14 @@ const FLOW = [
   ["sets", "A set", "Its parts list: from Rebrickable by its number, from a model file, or the example.", "rail"],
   ["library", "Each part's shape", "From LDraw's free library, repaired once in Blender and kept for every later build.", "library"],
   ["ruler", "Your size and fit", "Every part made at your scale, with clearance where parts meet so they still snap together.", "scale"],
-  ["plates", "Plates", "The pieces packed onto your printer's bed, a colour to a plate, as 3MF files for your slicer.", "plates"],
+  ["plates", "Plates", "The pieces packed onto your printer's bed, a color to a plate, as 3MF files for your slicer.", "plates"],
   ["track", "Print and build", "Print plate by plate, tick each off, and build it from the instructions.", "track"],
 ];
 
 const GLOSSARY = [
-  ["3MF", "The file CXscale writes: a 3D model with its colours and settings, that slicers such as Bambu Studio, PrusaSlicer and OrcaSlicer open."],
+  ["3MF", "The file CXscale writes: a 3D model with its colors and settings, that slicers such as Bambu Studio, PrusaSlicer and OrcaSlicer open."],
   ["API key", "A free code a website gives you so programs can ask it for things. CXscale uses Rebrickable's to look up a set's parts by its number; it stays on this computer."],
-  ["AMS", "Bambu Lab's Automatic Material System: a box holding several spools so one print can use several colours. CXscale can merge a print's colours to fit it."],
+  ["AMS", "Bambu Lab's Automatic Material System: a box holding several spools so one print can use several colors. CXscale can merge a print's colors to fit it."],
   ["Axle", "The cross-shaped rod in Technic sets. Axle holes get their own clearance, so wheels turn and gears mesh."],
   ["Bed", "The flat area your printer prints on. CXscale packs plates to fit it, and warns about parts too big for it."],
   ["Blender", "Free 3D software. CXscale runs it in the background to repair each part's shape once, before scaling it."],
@@ -38,7 +38,7 @@ const GLOSSARY = [
   ["Mini figure", "The small brick people. CXscale makes them at any scale, painted from a photo, with smooth arms and hands."],
   ["Nozzle", "The tip your printer's plastic comes out of. 0.4 mm is the usual one; a smaller nozzle prints finer detail, slower. Set it on the Printer page."],
   ["Pin hold", "How far a Technic pin's snap lip stands past the hole: more holds tighter but pushes in harder."],
-  ["Plate", "One print job: a bed full of pieces, all one colour, ready to slice and print."],
+  ["Plate", "One print job: a bed full of pieces, all one color, ready to slice and print."],
   ["Press fit", "A clearance below zero (Grip, Wedge, Jam), for printers that print holes a little big: parts are pressed together."],
   ["Rebrickable", "A free website listing every set's parts. With its free API key, CXscale adds any set by its number."],
   ["Scale", "How many times bigger than the real brick. At 2× every part is twice as long, wide and tall, and takes about eight times the plastic."],
@@ -60,7 +60,7 @@ const FAQ = [
   ["Where are my files?", "In the builds folder of CXscale's own folder (.cxscale in your home folder): one folder per set and build. Open plates folder on a build takes you there."],
   ["How much filament will it take?", "The Build card estimates it before you build, from the parts' sizes. Compare every scale shows every scale side by side, with the cost at your spool price."],
   ["Can I print a set I only have the instructions for?", "Yes: add it by its number (its parts list comes from Rebrickable), then give CXscale the instruction PDFs from lego.com on the Building order card, and it reads each step's new pieces from them."],
-  ["Can I undo things?", "Deleting a set, a recolour and a part swap each show an Undo button. On the command line, cxscale undelete and cxscale undo do the same."],
+  ["Can I undo things?", "Deleting a set, a recolor and a part swap each show an Undo button. On the command line, cxscale undelete and cxscale undo do the same."],
 ];
 
 // Something wrong? What CXscale found here (as cxscale doctor --json gives it, the home folder written ~), copied
@@ -216,14 +216,14 @@ const TIPS = {
     text: "The room left between pieces on a plate. 6 mm suits most prints. Less fits more pieces on each plate; more leaves room for brims and supports.",
     more: "Brims (a thin ring round a part's foot, to stop it lifting) need about 5 mm round each part. Tall thin parts printed with supports want 8 mm or more." },
   ams: { title: "Fit prints to the AMS", show: "plates",
-    text: "A printed pattern (a face, a sticker) can have more colours than your printer holds at once. This merges its closest colours until it fits your AMS, so a plate never asks for a spool swap.",
-    more: "Set how many colours your printer holds on the Printer page (an AMS holds 4). Off keeps every colour: Bambu Studio then asks for a spool swap part way through." },
+    text: "A printed pattern (a face, a sticker) can have more colors than your printer holds at once. This merges its closest colors until it fits your AMS, so a plate never asks for a spool swap.",
+    more: "Set how many colors your printer holds on the Printer page (an AMS holds 4). Off keeps every color: Bambu Studio then asks for a spool swap part way through." },
   draft: { title: "Draft quality", show: "plates",
     text: "A quicker, smaller build for a test print: curves come out a little less round, and the clearance is just the same. Drafts go in a folder of their own, so a full build isn't replaced.",
     more: "Good for checking the size and the fit of a few parts before the full set. Build again with Draft off for the parts you keep." },
-  anycolour: { title: "Any colour", show: "plates",
-    text: "Prints the whole set on one filament, whatever colour you have, to use up old spools. With colour left out, the plates are packed by size alone, so there are fewer of them and no spool swaps.",
-    more: "It is kept with the set, so the next build does the same. Printed patterns are left off, as they need their own colours. The building steps and their pictures still show each piece's own colour." },
+  anycolor: { title: "Any color", show: "plates",
+    text: "Prints the whole set on one filament, whatever color you have, to use up old spools. With color left out, the plates are packed by size alone, so there are fewer of them and no spool swaps.",
+    more: "It is kept with the set, so the next build does the same. Printed patterns are left off, as they need their own colors. The building steps and their pictures still show each piece's own color." },
   apikey: { title: "Rebrickable API key",
     text: "A free key that lets CXscale ask Rebrickable for a set's parts list by its number. Make an account at rebrickable.com, then open Settings, API and copy the key shown there.",
     more: "It is kept on this computer for next time, and only sent to Rebrickable. Use its official model needs no key: it reads the set's LDraw model instead, where there is one." },

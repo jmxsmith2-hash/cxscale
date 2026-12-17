@@ -1,8 +1,8 @@
-"""3MF files: the mesh in millimetres, its colour, and what it is (name, count, scale, clearance).
+"""3MF files: the mesh in millimeters, its color, and what it is (name, count, scale, clearance).
 
-A file holds one part, or several parts as separate objects laid out on plates (``Plate``). The colour is
+A file holds one part, or several parts as separate objects laid out on plates (``Plate``). The color is
 written twice: as the core-spec material, which most slicers read, and as Bambu Studio's own project files
-(see ``bambu``), so the file opens there with each object on the filament slot of its colour.
+(see ``bambu``), so the file opens there with each object on the filament slot of its color.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ INSTANCES = True           # a part with several copies is one object with an in
                            # copies unsliced (8017's step 12 at 3.24x: two 6141s, one sliced; its command line slices both)
 TOWER_MM = 70.0            # the back right corner kept clear for the prime tower when a file changes filament
 TOWER_INSET_MM = 55.0      # the tower's own corner, in from the plate's back right
-MATERIALS_ID = 1           # the colours; objects are numbered from FIRST_OBJECT_ID
+MATERIALS_ID = 1           # the colors; objects are numbered from FIRST_OBJECT_ID
 FIRST_OBJECT_ID = 2
 # Bambu Studio (2.x) crashes opening a project of more plates than this: 36 open, 37 crash it (2026-11-29). A file
 # with more plates is written as several, each of this many (``part_file``).
@@ -68,7 +68,7 @@ RELS = (
 
 @dataclass(frozen=True)
 class Filament:
-    """One filament slot of a file: a colour name, its ``#RRGGBB``, and its material ("PLA", or "TPU" for a cloth
+    """One filament slot of a file: a color name, its ``#RRGGBB``, and its material ("PLA", or "TPU" for a cloth
     part: Bambu Studio gets the printer's Generic TPU for that slot)."""
     name: str
     hex: str
@@ -173,10 +173,10 @@ def _merge_close(uniq: np.ndarray, inverse: np.ndarray) -> tuple[np.ndarray, np.
     n = len(uniq)
     _, label = connected_components(coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(n, n)),
                                     directed=False)
-    centres = np.zeros((label.max() + 1, 3))
-    np.add.at(centres, label, uniq)
-    centres /= np.bincount(label)[:, None]
-    return centres, label[inverse.reshape(-1)]
+    centers = np.zeros((label.max() + 1, 3))
+    np.add.at(centers, label, uniq)
+    centers /= np.bincount(label)[:, None]
+    return centers, label[inverse.reshape(-1)]
 
 
 def _closed(f: np.ndarray) -> bool:
@@ -241,10 +241,10 @@ def _collapse_specks(v: np.ndarray, f: np.ndarray) -> tuple[np.ndarray, np.ndarr
         u, at, c = _unique_rows(e)
         bad = np.unique(u[c != 2])
         if not len(bad) and len(g):
-            centres = np.zeros((label.max() + 1, 3))
-            np.add.at(centres, label, v)
-            centres /= np.bincount(label)[:, None]
-            return centres, g, kept
+            centers = np.zeros((label.max() + 1, 3))
+            np.add.at(centers, label, v)
+            centers /= np.bincount(label)[:, None]
+            return centers, g, kept
         may[np.isin(label, bad)] = False       # joining these made a pinch: leave them be and try again
     return None
 
@@ -255,7 +255,7 @@ def _apart(v: np.ndarray, f: np.ndarray) -> np.ndarray:
     A cut can leave two pieces of surface touching at a point or along an edge (a pinch). The surface is still
     closed, through two corners that sit on the same spot, but a reader that joins corners by position (many do)
     makes them one and finds four faces on an edge. Each of those corners but one moves, by a quarter of its
-    shortest edge and never more than NUDGE_MM, toward the middle of its own corners' neighbours, so it stays on
+    shortest edge and never more than NUDGE_MM, toward the middle of its own corners' neighbors, so it stays on
     its own piece of surface.
     """
     _, at, count = _unique_rows(v)
@@ -291,7 +291,7 @@ def _clean(mesh: trimesh.Trimesh) -> tuple[np.ndarray, np.ndarray, np.ndarray, b
     A mesh that is already closed keeps its corners, less its edges of no length (``_collapse_specks``). One read from an STL is a triangle soup (every triangle
     with its own three vertices). Slicers read that as every edge open and offer to repair it, so identical
     corners are merged. Only exactly equal corners are merged, so a closed mesh stays closed; rounding them first
-    would pull neighbours together and open cracks.
+    would pull neighbors together and open cracks.
 
     Also returned: which of the mesh's faces each written face is, so per-face data can follow, and whether
     the triangles were flipped.
@@ -351,7 +351,7 @@ def mesh_block(mesh: trimesh.Trimesh, paint: Painted | None = None) -> MeshBlock
     """The ``<mesh>`` of a part.
 
     ``paint`` gives faces a filament slot other than the part's own: a slot for every face (0 for the part's
-    own colour), or a mapping from a face's number to its slot or its tree (see ``bambu.paint_code``).
+    own color), or a mapping from a face's number to its slot or its tree (see ``bambu.paint_code``).
     """
     v, f, kept, flipped = _clean(mesh)
     codes: dict[int, str] = {}              # by written face
@@ -372,7 +372,7 @@ def mesh_block(mesh: trimesh.Trimesh, paint: Painted | None = None) -> MeshBlock
                 if what < 0:
                     raise ValueError("a filament slot cannot be negative")
                 painted.add(int(what))
-                # a face of one colour says so twice: the core-spec material, and Bambu Studio's paint code
+                # a face of one color says so twice: the core-spec material, and Bambu Studio's paint code
                 codes[at] = f' pid="{MATERIALS_ID}" p1="{int(what) - 1}" paint_color="{bambu.paint_code(int(what))}"'
             elif not flipped:               # a tree is laid out on the corners as they were, so not on a flipped face
                 painted.update(t for t in what if t > 0)
@@ -392,8 +392,8 @@ def mesh_block(mesh: trimesh.Trimesh, paint: Painted | None = None) -> MeshBlock
 
 
 def part_file(path: Path, k: int) -> Path:
-    """The ``k``-th file (0 is the first) of a plate file too big for one: ``all_colours.3mf``,
-    ``all_colours_2.3mf``, ``all_colours_3.3mf`` ..."""
+    """The ``k``-th file (0 is the first) of a plate file too big for one: ``all_colors.3mf``,
+    ``all_colors_2.3mf``, ``all_colors_3.3mf`` ..."""
     return path if k == 0 else path.with_name(f"{path.stem}_{k + 1}{path.suffix}")
 
 
@@ -423,7 +423,7 @@ def layout(sizes: Sequence[tuple[float, float]], bed: tuple[float, float],
            clear: tuple[float, float] | None = None, gap: float = GAP_MM) -> list[tuple[int, float, float]]:
     """Put footprints on plates in rows, in the order given: the plate and low corner of each.
 
-    A footprint that is alone on its plate is centred. One too big for the plate gets a plate to itself.
+    A footprint that is alone on its plate is centered. One too big for the plate gets a plate to itself.
     ``clear`` is the low corner of a square at the back right of every plate that is left empty.
     """
     wide, deep = bed[0] - 2 * MARGIN_MM, bed[1] - 2 * MARGIN_MM
@@ -610,7 +610,7 @@ class Plate:
                 elif spot.angle:                        # across the plate: packing put it, in the middle if alone
                     pass
                 elif count[spot.plate] == 1:            # alone on its plate: in the middle, unless the tower is there
-                    mid = packing.centre(spot, size, bed)
+                    mid = packing.center(spot, size, bed)
                     w, d = (size[1], size[0]) if mid.turned else size
                     if corner is None or mid.x + w + gap <= corner[0] or mid.y + d + gap <= corner[1]:
                         spot = mid
@@ -720,7 +720,7 @@ class Plate:
         items, used = [], set()
         instances: dict[int, int] = {}            # an object's copies are its instances 0, 1, 2 ... in build order
         mine = [p for p in placed if p[2] in plates]
-        # the build list: by plate, then colour, then the order added
+        # the build list: by plate, then color, then the order added
         for i, c, plate, spot in sorted(mine, key=lambda p: (p[2], self._entries[p[0]].slot, p[0], p[1])):
             e = self._entries[i]
             local = plate - plates.start
@@ -787,11 +787,11 @@ def write_3mf(path: Path, mesh: trimesh.Trimesh | MeshBlock, title: str, color_n
               meta: dict[str, str] | None = None, *, filaments: Sequence[Filament] | None = None,
               paint: Painted | None = None, settings: Mapping[str, str] | None = None,
               material: str = "PLA") -> None:
-    """One part in a file, centred on the plate (across it, at an angle, when that is the only way it fits).
+    """One part in a file, centered on the plate (across it, at an angle, when that is the only way it fits).
 
     ``filaments`` are the file's filament slots, and the part goes on the one named ``color_name`` (in
     ``material``: a cloth part's is TPU); left
-    out, the part's own colour is the only slot. ``paint`` gives faces another slot (see ``mesh_block``).
+    out, the part's own color is the only slot. ``paint`` gives faces another slot (see ``mesh_block``).
     ``settings`` are Bambu Studio settings for the part alone (see ``Plate.add``).
     """
     slots = list(filaments) if filaments else [Filament(color_name, color_hex, material)]

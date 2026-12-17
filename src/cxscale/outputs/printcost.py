@@ -1,12 +1,12 @@
 """What a printed pattern costs, worked out before slicing: the filament changes, the filament purged, and the time.
 
-A part with a print changes filament wherever its layers hold more than one colour: Bambu Studio prints a layer
-one filament after another, starting with the one the layer before ended on, so a layer with *k* colours costs
+A part with a print changes filament wherever its layers hold more than one color: Bambu Studio prints a layer
+one filament after another, starting with the one the layer before ended on, so a layer with *k* colors costs
 *k* - 1 changes (or *k* when it holds none of the last one's). Each change purges filament into the prime tower
 (``bambu.flush_mm3``, the table the project carries) and takes time. Copies of a part on one plate print in the
 same layers, so they share the changes: the cost is the plate's, not each copy's.
 
-The own colour (slot 0 here) is in every layer: the walls inside and the infill are printed in it. A painted face
+The own color (slot 0 here) is in every layer: the walls inside and the infill are printed in it. A painted face
 is counted in every layer it spans, so a print on a side runs its whole height (the canopy 30366ps1 of 8017: an
 octagon frame from bottom to top, 1,289 changes).
 
@@ -55,9 +55,9 @@ def _pieces(tree: Sequence[int], z: tuple[float, float, float]) -> list[tuple[in
     return out
 
 
-def layer_colours(mesh: trimesh.Trimesh, paint: Mapping[int, int | Sequence[int]], layer_mm: float) -> list[frozenset]:
+def layer_colors(mesh: trimesh.Trimesh, paint: Mapping[int, int | Sequence[int]], layer_mm: float) -> list[frozenset]:
     """The slots each layer of ``mesh`` (standing as printed, its bottom at its lowest point) holds, bottom first;
-    0 is the part's own colour, in every layer. A face painted in pieces (a tree) counts each piece where it is."""
+    0 is the part's own color, in every layer. A face painted in pieces (a tree) counts each piece where it is."""
     z = mesh.vertices[:, 2][mesh.faces]
     up = mesh.face_normals[:, 2]
     bottom = float(mesh.bounds[0][2])
@@ -72,7 +72,7 @@ def layer_colours(mesh: trimesh.Trimesh, paint: Mapping[int, int | Sequence[int]
         else:
             za, zb, zc = (float(v) for v in z[face])
             pieces = _pieces(what, (za, zb, zc))
-        # a print on a face looking up colours the top shell under it, one looking down the bottom shell over it
+        # a print on a face looking up colors the top shell under it, one looking down the bottom shell over it
         down = top_mm if up[face] > FLAT else 0.0
         rise = floor_mm if up[face] < -FLAT else 0.0
         for slot, lo, hi in pieces:
@@ -113,15 +113,15 @@ def changes(layers: Sequence[frozenset]) -> Counter:
     return out
 
 
-def cost(pairs: Counter | Sequence[Sequence[int]], colour_of: Mapping[int, str], extra_mm3: float = 110.0) -> dict:
-    """What ``pairs`` of changes cost, with each slot's colour (hex): {"changes", "purge_g", "hours"}."""
+def cost(pairs: Counter | Sequence[Sequence[int]], color_of: Mapping[int, str], extra_mm3: float = 110.0) -> dict:
+    """What ``pairs`` of changes cost, with each slot's color (hex): {"changes", "purge_g", "hours"}."""
     from cxscale.outputs.bambu import flush_mm3
 
     items = pairs.items() if isinstance(pairs, Counter) else [((int(a), int(b)), int(n)) for a, b, n in pairs]
     n, grams = 0, 0.0
     for (a, b), k in items:
         n += k
-        grams += k * flush_mm3(colour_of.get(a, "#808080"), colour_of.get(b, "#808080"), extra_mm3) * PLA_G_PER_MM3
+        grams += k * flush_mm3(color_of.get(a, "#808080"), color_of.get(b, "#808080"), extra_mm3) * PLA_G_PER_MM3
     return {"changes": n, "purge_g": round(grams, 1),
             "hours": round((n * SECONDS_PER_CHANGE + grams * SECONDS_PER_GRAM) / 3600, 2)}
 

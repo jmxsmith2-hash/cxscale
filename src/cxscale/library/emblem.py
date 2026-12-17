@@ -1,8 +1,8 @@
 """Your emblem, engraved into the top of every stud.
 
 The emblem is an SVG of closed, filled shapes; a shape inside another becomes a hole in it (an "O", a ring).
-Its colours are ignored. When the SVG has a ``viewBox``, that box is the stud's top: its centre goes on the
-stud's axis and its wider side spans the stud. Without one, the drawing is centred and fitted in a circle
+Its colors are ignored. When the SVG has a ``viewBox``, that box is the stud's top: its center goes on the
+stud's axis and its wider side spans the stud. Without one, the drawing is centered and fitted in a circle
 ``WIDTH_SHARE`` of the stud's radius. Either way nothing comes nearer the stud's side than ``1 - MAX_REACH``
 of its radius, so the clearance on the side, and the clutch, are untouched.
 
@@ -68,7 +68,7 @@ def _draws_nothing(data: bytes) -> bool:
 
 
 def load_outline(path: Path | str) -> list[Polygon]:
-    """The emblem's shapes in units of the stud's radius (1 = the stud's side), centred on its axis, the right way up."""
+    """The emblem's shapes in units of the stud's radius (1 = the stud's side), centered on its axis, the right way up."""
     try:
         data = Path(path).read_bytes()      # read here: trimesh leaves a file it opens locked on Windows
     except OSError as e:

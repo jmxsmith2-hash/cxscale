@@ -156,9 +156,9 @@ function render() {
       ...row("Space on plates", `${gapMm} mm`),
       ...row("Fit prints to the AMS", S.setup.merge_prints !== false ? "On" : "Off"),
       ...row("Quality", S.setup.draft ? "Draft" : "Full"),
-      ...row("Colours", s.any_colour ? "Any colour, one filament" : "The set's own"),
+      ...row("Colors", s.any_color ? "Any color, one filament" : "The set's own"),
       ...row("Cloth", (S.setup.cloth_min_mm ?? 0.8) > 0 ? `${S.setup.cloth_min_mm ?? 0.8} mm or more` : "As drawn"),
-      ...(s.steps ? row("Plates", { colour: "By colour", step: `In step order, ${s.steps} steps`, files: `A file per step, ${nFiles} files` }[stepMode()]) : []),
+      ...(s.steps ? row("Plates", { color: "By color", step: `In step order, ${s.steps} steps`, files: `A file per step, ${nFiles} files` }[stepMode()]) : []),
       ...row("Printer", [pr.name, pr.bambu_model_used && "Bambu Lab " + pr.bambu_model_used].filter(Boolean).join(", ") || "Unnamed"),
       ...row("Bed", `${(pr.bed_mm || S.setup.bed_mm).slice(0, 2).map(Number).join(" × ")} mm`));
     const est = estimateLine(s, scale);
@@ -282,8 +282,8 @@ function render() {
   const mergeNote = el("span", { className: "gap-note", id: "merge-note", "aria-live": "polite" });
   function drawMerge() {
     mergeNote.textContent = mergeSw.checked
-      ? `A print with more than ${ams} colours has its closest merged, so it prints in one go. Details that stand out stay.`
-      : `Every colour stays. Over ${ams}, Bambu Studio asks for a spool swap.`;
+      ? `A print with more than ${ams} colors has its closest merged, so it prints in one go. Details that stand out stay.`
+      : `Every color stays. Over ${ams}, Bambu Studio asks for a spool swap.`;
     drawSummary();
   }
   mergeSw.onchange = async () => {
@@ -306,28 +306,28 @@ function render() {
     drawDraft();
   };
 
-  // any colour: every piece on one filament, plates packed by size alone (to use up old spools). Kept with the set.
-  const anySw = el("input", { type: "checkbox", id: "any-colour", role: "switch", checked: !!s.any_colour });
+  // any color: every piece on one filament, plates packed by size alone (to use up old spools). Kept with the set.
+  const anySw = el("input", { type: "checkbox", id: "any-color", role: "switch", checked: !!s.any_color });
   const anyNote = el("span", { className: "gap-note", "aria-live": "polite" });
   function drawAny() {
     anyNote.textContent = anySw.checked
-      ? "Every piece goes on one filament, any colour you have, so the plates are packed by size alone: fewer plates and no spool swaps. The building steps still show each piece's own colour."
-      : "Each piece in the set's own colour, one colour to a plate.";
+      ? "Every piece goes on one filament, any color you have, so the plates are packed by size alone: fewer plates and no spool swaps. The building steps still show each piece's own color."
+      : "Each piece in the set's own color, one color to a plate.";
     drawSummary();
   }
   anySw.onchange = async () => {
-    try { s.any_colour = (await api(`/api/sets/${encodeURIComponent(s.id)}/any-colour`, "PUT", { on: anySw.checked })).any_colour; }
+    try { s.any_color = (await api(`/api/sets/${encodeURIComponent(s.id)}/any-color`, "PUT", { on: anySw.checked })).any_color; }
     catch (e) { toast(e.message); anySw.checked = !anySw.checked; }
     drawAny();
   };
 
   // ---- building order: how a set with steps lays out its plates. One choice sets both settings, so they can't
-  // disagree (by colour; in step order, one file; a file for each step).
-  const stepMode = () => S.setup.step_files ? "files" : S.setup.plates_by_step ? "step" : "colour";
+  // disagree (by color; in step order, one file; a file for each step).
+  const stepMode = () => S.setup.step_files ? "files" : S.setup.plates_by_step ? "step" : "color";
   const nFiles = (s.step_files || s.steps) + (s.unstepped ? 1 : 0);
   const pad3 = n => String(n).padStart(3, "0");
   const ORDER = [
-    { mode: "colour", name: "By colour", line: "Fewest plates and filament swaps" },
+    { mode: "color", name: "By color", line: "Fewest plates and filament swaps" },
     { mode: "step", name: "In step order", line: "One project, the first steps on the first plates" },
     { mode: "files", name: "A file per step", line: "Print a step, build it, print the next" }];
   // the pictures: build plates with studs, in files (a page with a folded corner) for the step layouts
@@ -339,7 +339,7 @@ function render() {
   const MIXED = [[STUDS[0], STUDS[1], STUDS[2], STUDS[0]], [STUDS[1], STUDS[3], STUDS[1], STUDS[2]], [STUDS[2], STUDS[0], STUDS[3], STUDS[1]]];
   function orderArt(mode) {
     let body = "";
-    if (mode === "colour") body = [0, 1, 2].map(i => plateArt(6 + i * 41, 13, Array(4).fill(STUDS[i]))).join("");
+    if (mode === "color") body = [0, 1, 2].map(i => plateArt(6 + i * 41, 13, Array(4).fill(STUDS[i]))).join("");
     else if (mode === "step") body = pageArt(3, 114) + [0, 1, 2].map(i => plateArt(12 + i * 35, 19, MIXED[i], i + 1)).join("");
     else body = [0, 1, 2].map(i => pageArt(3 + i * 39, 36) + plateArt(8 + i * 39, 19, MIXED[i], i + 1)).join("");
     return `<svg viewBox="0 0 120 48">${body}</svg>`;
@@ -353,9 +353,9 @@ function render() {
     drawOrder();
   }
   function drawOrder() {
-    const cur = s.steps ? stepMode() : "colour";
+    const cur = s.steps ? stepMode() : "color";
     orderSeg.replaceChildren(...ORDER.flatMap(o => {
-      const id = "order-" + o.mode, off = o.mode !== "colour" && !s.steps;
+      const id = "order-" + o.mode, off = o.mode !== "color" && !s.steps;
       const input = el("input", { type: "radio", name: "order", id, value: o.mode, checked: o.mode === cur, disabled: off });
       input.onchange = () => setOrder(o.mode);
       const art = el("span", { className: "order-art", "aria-hidden": "true" });
@@ -367,10 +367,10 @@ function render() {
     const spare = s.unstepped ? `${s.unstepped} piece${s.unstepped === 1 ? " is" : "s are"} in no step, so ${s.unstepped === 1 ? "it comes" : "they come"} last.` : "";
     const path = (...parts) => el("code", { className: "order-path" }, ...parts);
     const say = t => el("p", { textContent: t });
-    if (cur === "colour") orderOut.replaceChildren(
-      path("plates/", el("b", { textContent: "<colour>.3mf" })),
-      say(s.steps ? "Every piece of a colour together, in no building order. Choose a step layout to build while the rest prints."
-        : "Every piece of a colour together. To print in building order, give CXscale the set's steps below."));
+    if (cur === "color") orderOut.replaceChildren(
+      path("plates/", el("b", { textContent: "<color>.3mf" })),
+      say(s.steps ? "Every piece of a color together, in no building order. Choose a step layout to build while the rest prints."
+        : "Every piece of a color together. To print in building order, give CXscale the set's steps below."));
     else if (cur === "step") orderOut.replaceChildren(
       path("plates/", el("b", { textContent: "by_step.3mf" })),
       say(`${s.steps} steps on one project's plates, in order: build the first steps while the rest prints. A few small steps share a plate. ${spare}`));
@@ -473,7 +473,7 @@ function render() {
           : "No model file? Give CXscale the instructions' PDFs from lego.com (every booklet), and each step's new pieces are read from them." }))),
     fromModel ? null : el("div", { className: "hero-actions" },
       el("button", { className: "btn small" + (s.steps ? "" : " primary"), type: "button", onclick: () => pdfPick.click() }, ico("library"), s.booklet ? "Read them again…" : "Read the instructions (PDF)…"),
-      el("button", { className: "btn small", type: "button", title: "A CSV: step, part, colour, qty (and bag, book, page)", onclick: () => listPick.click() }, "Load a step list…"),
+      el("button", { className: "btn small", type: "button", title: "A CSV: step, part, color, qty (and bag, book, page)", onclick: () => listPick.click() }, "Load a step list…"),
       s.booklet ? el("a", { className: "btn small", href: `/api/sets/${sid}/booklet/review`, target: "_blank", rel: "noopener" }, "Review the pieces") : null,
       s.booklet ? el("a", { className: "btn small", href: `/api/sets/${sid}/booklet.csv`, download: `${s.id}-steps.csv` }, ico("download"), "Step list") : null),
     pdfPick, listPick, bookBox);
@@ -488,7 +488,7 @@ function render() {
     el("div", {}, ctlTitle("Steps", "steps"), stepsSrc));
 
   const platesCard = el("section", { className: "panel card", "aria-label": "Plates" },
-    cardTitle("plates", "Plates", "Every piece of the set packed onto print plates, one colour to a plate"),
+    cardTitle("plates", "Plates", "Every piece of the set packed onto print plates, one color to a plate"),
     el("div", { className: "gap-row" },
       el("div", {}, ctlTitle("Space between parts", "gap"), gapSeg),
       gapField, gapNote),
@@ -499,7 +499,7 @@ function render() {
       el("span", { className: "switch-row" }, el("label", { className: "switch", htmlFor: "draft" }, draftSw, el("span", { className: "track", "aria-hidden": "true" }), "Draft quality"), helpTip("draft")),
       draftNote),
     el("div", { className: "gap-row" },
-      el("span", { className: "switch-row" }, el("label", { className: "switch", htmlFor: "any-colour" }, anySw, el("span", { className: "track", "aria-hidden": "true" }), "Any colour"), helpTip("anycolour")),
+      el("span", { className: "switch-row" }, el("label", { className: "switch", htmlFor: "any-color" }, anySw, el("span", { className: "track", "aria-hidden": "true" }), "Any color"), helpTip("anycolor")),
       anyNote),
     el("div", { className: "gap-row" },
       el("div", { className: "field" }, el("span", { className: "switch-row" }, el("label", { htmlFor: "cloth-mm", textContent: "Cape and cloth thickness, mm" }), helpTip("cloth")), clothNum),
@@ -514,7 +514,7 @@ function render() {
   const displayBtn = el("button", { className: "btn small", type: "button", id: "display-btn", textContent: "Make it" });
   const colorSel = el("select", { id: "display-color" }, ...Object.keys(S.colors).filter(c => !c.startsWith("trans") && c !== "unknown")
     .map(c => el("option", { value: c, textContent: c.replace(/-/g, " ") })));
-  colorSel.setAttribute("aria-label", "Scale display colour");
+  colorSel.setAttribute("aria-label", "Scale display color");
   colorSel.value = recall("displayColor") || "red";
   colorSel.onchange = () => remember("displayColor", colorSel.value);
   const busy = on => { building = on; showBusy(); };

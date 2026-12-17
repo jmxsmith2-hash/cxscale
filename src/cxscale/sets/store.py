@@ -123,7 +123,7 @@ def can_undo(set_id: str) -> bool:
 
 
 def undo_edit(set_id: str) -> SetDef:
-    """Take back the last recolour or swap of a set: the set as it was before it. Once only (it isn't kept again)."""
+    """Take back the last recolor or swap of a set: the set as it was before it. Once only (it isn't kept again)."""
     path = _before_path(set_id) if SET_ID.match(set_id) else None
     kept: dict | None = None
     try:
@@ -194,11 +194,11 @@ def set_plain(set_id: str, part: str, plain: bool = True) -> SetDef:
     return s
 
 
-def set_any_colour(set_id: str, on: bool = True) -> SetDef:
-    """Print a set in any colour (its plates packed by size alone, whatever filament is loaded), or in its own
-    colours again."""
+def set_any_color(set_id: str, on: bool = True) -> SetDef:
+    """Print a set in any color (its plates packed by size alone, whatever filament is loaded), or in its own
+    colors again."""
     s = get(set_id)
-    s.any_colour = on
+    s.any_color = on
     save(s)
     return s
 
@@ -223,7 +223,7 @@ def _side_by_side(sets: list[SetDef]) -> list[Step]:
 
 
 def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
-    """One set with every part of ``set_ids`` (the same part in the same colour counted together), so several
+    """One set with every part of ``set_ids`` (the same part in the same color counted together), so several
     sets print on shared plates. The building steps of the sets that have them are kept, one model's after
     another and each model beside the last; the parts of a set without steps come after the last step. The first
     set's clearance is kept, and each scale's own clearance where every set agrees on it."""
@@ -249,7 +249,7 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
 
 
 def parts_list(s: SetDef) -> tuple[bool, list[dict]]:
-    """The set's parts, each with its colour, count and name from LDraw: (whether LDraw is there, the rows).
+    """The set's parts, each with its color, count and name from LDraw: (whether LDraw is there, the rows).
     ``in_ldraw`` is None without LDraw, else whether the library has the part."""
     from cxscale.core import settings as settings_mod
     from cxscale.library.ldraw import Library
@@ -281,35 +281,35 @@ def parts_csv(s: SetDef) -> str:
 
 
 def where(pid: str) -> list[dict]:
-    """The sets that use part ``pid``, with how many of it each needs in each colour. A printed or versioned part
+    """The sets that use part ``pid``, with how many of it each needs in each color. A printed or versioned part
     counts for its plain one and the other way round (3626bpb0001 and 3626b), as the build matches them."""
     from cxscale.library.ldraw import part_candidates
 
     want = set(part_candidates(pid.strip().lower()))
     out = []
     for s in list_sets():
-        colours: dict[str, int] = {}
+        colors: dict[str, int] = {}
         ids: set[str] = set()
         for p in s.parts:
             if p.id in want or pid.strip().lower() in part_candidates(p.id):
-                colours[p.color] = colours.get(p.color, 0) + p.qty
+                colors[p.color] = colors.get(p.color, 0) + p.qty
                 ids.add(p.id)
-        if colours:
-            out.append({"set": s.id, "name": s.name, "ids": sorted(ids), "pieces": sum(colours.values()),
-                        "colors": dict(sorted(colours.items(), key=lambda kv: (-kv[1], kv[0])))})
+        if colors:
+            out.append({"set": s.id, "name": s.name, "ids": sorted(ids), "pieces": sum(colors.values()),
+                        "colors": dict(sorted(colors.items(), key=lambda kv: (-kv[1], kv[0])))})
     return out
 
 
 def recolor(set_id: str, from_color: str, to_color: str, part: str | None = None) -> tuple[SetDef, int]:
     """Every piece of ``from_color`` (only of ``part``, when given) in ``to_color``, in the parts list and the
-    building steps; the same part in the same colour is then counted together. Returns the set and the pieces
+    building steps; the same part in the same color is then counted together. Returns the set and the pieces
     changed. A built-in set gets your own copy."""
     from cxscale.sets import colors
 
     s = get(set_id)
-    old, new = colors.normalise(from_color), colors.normalise(to_color)
+    old, new = colors.normalize(from_color), colors.normalize(to_color)
     if new == colors.UNKNOWN and to_color.strip().lower() != colors.UNKNOWN:
-        raise ValueError(f"{to_color!r} isn't a colour CXscale knows")
+        raise ValueError(f"{to_color!r} isn't a color CXscale knows")
     pid = part.strip().lower() if part else None
     hit = [p for p in s.parts if p.color == old and (pid is None or p.id == pid)]
     if not hit:
@@ -319,18 +319,18 @@ def recolor(set_id: str, from_color: str, to_color: str, part: str | None = None
     changed = sum(p.qty for p in hit)
     _keep_before(s)
     parts = [p.model_copy(update={"color": new}) if p in hit else p for p in s.parts]
-    def recoloured(steps: list[Step]) -> list[dict]:
+    def recolored(steps: list[Step]) -> list[dict]:
         return [{"pieces": [pc.model_copy(update={"color": new}).model_dump()
                             if pc.color == old and (pid is None or pc.id == pid) else pc.model_dump()
                             for pc in st.pieces]} for st in steps]
     s = SetDef.model_validate({**s.model_dump(), "parts": [p.model_dump() for p in parts],
-                               "steps": recoloured(s.steps), "placed": recoloured(s.placed)})
+                               "steps": recolored(s.steps), "placed": recolored(s.placed)})
     save(s)
     return s, changed
 
 
 def swap_part(set_id: str, old: str, new: str) -> tuple[SetDef, int]:
-    """Part ``old`` replaced by ``new`` in every colour, in the parts list and the building steps (a part LDraw
+    """Part ``old`` replaced by ``new`` in every color, in the parts list and the building steps (a part LDraw
     doesn't have, by one it does). Returns the set and the pieces changed. A built-in set gets your own copy."""
     from cxscale.core.partid import valid_pid
 
@@ -376,7 +376,7 @@ def copy_set(set_id: str, new_id: str, name: str = "") -> SetDef:
 class Placed(BaseModel):
     """What putting a model file with a set did."""
     pieces: int = 0             # pieces of the set the model puts somewhere
-    recoloured: int = 0         # ... of them in another colour than the model's (the set's own colour kept)
+    recolored: int = 0         # ... of them in another color than the model's (the set's own color kept)
     left: int = 0               # pieces of the set the model doesn't have (beside it, in the 3D model)
     dropped: int = 0            # pieces of the model the set doesn't have (left out)
     stickers: int = 0           # the model's stickers, kept to print on the pieces they're stuck to
@@ -384,8 +384,8 @@ class Placed(BaseModel):
 
 def place(set_id: str, steps: list[Step], is_sticker=None) -> tuple[SetDef, Placed]:
     """Put a model file's places with a set that has no steps of its own (a parts list, say from Rebrickable), for
-    the 3D model: each of the set's pieces goes where the model puts one of the same part, in the same colour where
-    it can be, else in the set's colour (a set recoloured since). The set's parts list is what counts: a piece the
+    the 3D model: each of the set's pieces goes where the model puts one of the same part, in the same color where
+    it can be, else in the set's color (a set recolored since). The set's parts list is what counts: a piece the
     model has and the set doesn't is left out, but for its stickers (a parts list has the sheet, not each sticker),
     kept where they are to be printed on the pieces they're stuck to (``stickers.stick``). ``is_sticker``: whether
     a part is a sticker (by default, as the LDraw library says). A built-in set gets your own copy."""
@@ -417,7 +417,7 @@ def place(set_id: str, steps: list[Step], is_sticker=None) -> tuple[SetDef, Plac
                     out.dropped += 1
                 continue
             left[(pc.id, use)] -= 1
-            out.recoloured += use != pc.color
+            out.recolored += use != pc.color
             pieces.append(pc.model_copy(update={"color": use}))
         if pieces:
             kept.append(Step(pieces=pieces))

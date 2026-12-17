@@ -589,12 +589,12 @@ def test_somebody_at_the_computer_keeps_most_of_it(tmp_path, monkeypatch):
     assert run.view()["state"] == "done" and run.view()["done"] == 9 and most[0] == 1
 
 
-def open_cube(name: str, colour: int | None = None) -> str:
-    """A cube LDraw leaves open (a side drawn short, so it needs Blender), a side of it in a colour."""
+def open_cube(name: str, color: int | None = None) -> str:
+    """A cube LDraw leaves open (a side drawn short, so it needs Blender), a side of it in a color."""
     lines = CUBE.replace("0 Test Cube", name).splitlines()
-    if colour is not None:
+    if color is not None:
         at = next(i for i, ln in enumerate(lines) if ln.startswith("4 16"))
-        lines[at] = lines[at].replace("4 16", f"4 {colour}", 1)
+        lines[at] = lines[at].replace("4 16", f"4 {color}", 1)
     return "\n".join(lines) + "\n"
 
 

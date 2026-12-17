@@ -150,7 +150,7 @@ def _tube(outer_r: float, inner_r: float, height: float, inner_height: float) ->
 
 
 def tube(outer_r: float, inner_r: float, height: float, inner_height: float) -> trimesh.Trimesh:
-    """A cylinder ``height`` long less a coaxial one ``inner_height`` long, both centred on the origin along Z,
+    """A cylinder ``height`` long less a coaxial one ``inner_height`` long, both centered on the origin along Z,
     each with ``sections_for`` its radius. Made once for each size: every stud of a part gets the same."""
     v, f = _tube(outer_r, inner_r, height, inner_height)
     return trimesh.Trimesh(v.copy(), f.copy(), process=False)
@@ -182,7 +182,7 @@ SURFACE_RADIUS_LDU = {"stud": 6.0, "tube": 8.0, "post": 4.0, "ftube": 8.0, "stub
                       "dstud": 12.0, "dstud11": 12.0, "dtube": 16.0, "htube": 8.0}
 # Large studs: a stud (stud7) is 12 in radius and a tube (stud8) 16, both 4 long like the standard ones; the closed large
 # stud (stud20) is 11 long. A half tube (``htube``: 1-4stud4 ... 3-4stud4) is a stud4 of which only the arc from the
-# primitive's +X towards its +Z is there: ``hole_axes`` gives it ``arc`` (those two directions and the sweep, radians).
+# primitive's +X toward its +Z is there: ``hole_axes`` gives it ``arc`` (those two directions and the sweep, radians).
 SURFACE_BODY_LDU = {"dstud11": 11.0}
 ARC_FRACTION = {"1-16stud4": 1 / 16, "1-8stud4": 1 / 8, "1-4stud4": 1 / 4, "3-16stud4": 3 / 16, "2-4stud4": 1 / 2,
                 "2-4stud4a": 1 / 2, "3-4stud4": 3 / 4}
@@ -204,9 +204,9 @@ RACK_TOOTH_LDU = (5.0, 3.0, 1.0)      # a rack tooth primitive: height, half-wid
 
 
 def hole_axes(holes: list[tuple[str, np.ndarray]]) -> list[dict]:
-    """Collapse fit primitives to distinct (kind, centre, axis, frame). LDraw holes run along local Y.
+    """Collapse fit primitives to distinct (kind, center, axis, frame). LDraw holes run along local Y.
 
-    For a stud or tube the body runs from the centre along ``-a`` for ``len`` LDU, with outer radius ``r``.
+    For a stud or tube the body runs from the center along ``-a`` for ``len`` LDU, with outer radius ``r``.
     """
     out: list[dict] = []
     for kind, m in holes:
@@ -390,7 +390,7 @@ def fix_winding(mesh: trimesh.Trimesh) -> None:
 
 def _bfs_edges(adj, source):
     """``networkx.bfs_edges`` on the connected piece of ``source``, read straight from the whole graph's adjacency
-    (``adj``): the same pairs in the same order (a subgraph view of a piece lists each node's neighbours in the
+    (``adj``): the same pairs in the same order (a subgraph view of a piece lists each node's neighbors in the
     whole graph's order, as all of them are in the piece), without the views' cost."""
     seen = {source}
     level = [source]

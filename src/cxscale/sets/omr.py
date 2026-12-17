@@ -72,7 +72,7 @@ def local(number: str, roots: list | None = None):
 
     from cxscale.core import settings as settings_mod
 
-    want = normalise(number)
+    want = normalize(number)
     if roots is None:
         here = settings_mod.ldraw_dir()
         roots = [p for p in dict.fromkeys([here, *map(Path, settings_mod.LDRAW_GUESSES)]) if p is not None]
@@ -99,7 +99,7 @@ def local(number: str, roots: list | None = None):
     return None
 
 
-def normalise(number: str) -> str:
+def normalize(number: str) -> str:
     """A set number as the repository writes it: ``30434`` is ``30434-1``."""
     n = number_in(number).lower()
     if not NUMBER.match(n):
@@ -160,7 +160,7 @@ def _order(number: str) -> tuple[int, ...]:
 
 def find(number: str) -> Found | None:
     """The set's entry in the repository, or None when it has no model of that set."""
-    want = normalise(number)
+    want = normalize(number)
     index = _index()
     hit = index["sets"].get(want)
     if hit and time.time() - hit.get("at", 0) < INDEX_DAYS * 86400:
@@ -243,10 +243,10 @@ def fetch(number: str) -> tuple[Found, str, str]:
         else:
             text, name = raw.decode("utf-8-sig", errors="replace"), path.name
         title = importers.model_title(text) or path.stem
-        return Found(number=normalise(number), name=title, page=str(path), file=path.name, where="computer"), name, text
+        return Found(number=normalize(number), name=title, page=str(path), file=path.name, where="computer"), name, text
     found = find(number)
     if found is None:
-        raise LookupError(f"no model of {normalise(number)} in this computer's LDraw folders or the LDraw library's "
+        raise LookupError(f"no model of {normalize(number)} in this computer's LDraw folders or the LDraw library's "
                           "official models")
     name, text = download(found)
     return found.model_copy(update={"file": name}), name, text

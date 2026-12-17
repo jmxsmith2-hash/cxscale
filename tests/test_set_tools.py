@@ -58,23 +58,23 @@ def built(tmp_path, demo):
 
 # --- BrickLink wanted lists ---------------------------------------------------------------------------------
 
-def test_a_bricklink_wanted_list_reads_bricklinks_own_colour_numbers():
+def test_a_bricklink_wanted_list_reads_bricklinks_own_color_numbers():
     report = importers.ImportReport()
     s = importers.from_text(WANTED, "wl", "", "My wanted list.xml", report)
     got = {(p.id, p.color): p.qty for p in s.parts}
-    # BrickLink's 11 is black (LDraw's 11 is light turquoise), 86 light bluish grey, 5 red
-    assert got == {("3001", "black"): 6, ("3069b", "light-bluish-grey"): 3, ("3020", "red"): 1,
+    # BrickLink's 11 is black (LDraw's 11 is light turquoise), 86 light bluish gray, 5 red
+    assert got == {("3001", "black"): 6, ("3069b", "light-bluish-gray"): 3, ("3020", "red"): 1,
                    ("3022", "unknown"): 2}
     assert s.name == "My wanted list"
     kinds = {(n.kind, n.what): n for n in report.notes}
     assert kinds[("dropped", "sw0001")].used == "a mini figure, not a part"
     assert kinds[("dropped", "3023")].used == "quantity under 1"
-    assert kinds[("colour_unknown", "BrickLink 21")].pieces == 2        # chrome gold: not in LDraw's table
+    assert kinds[("color_unknown", "BrickLink 21")].pieces == 2        # chrome gold: not in LDraw's table
 
 
-def test_every_bricklink_colour_is_one_of_ours():
+def test_every_bricklink_color_is_one_of_ours():
     assert all(name in colors.HEX for name in colors.BY_BRICKLINK.values())
-    assert colors.of_bricklink("11") == "black" and colors.of_bricklink("Dark Bluish Gray") == "dark-bluish-grey"
+    assert colors.of_bricklink("11") == "black" and colors.of_bricklink("Dark Bluish Gray") == "dark-bluish-gray"
     assert colors.of_bricklink("") == colors.of_bricklink(None) == colors.of_bricklink("9999") == "unknown"
 
 
@@ -104,7 +104,7 @@ def test_the_window_and_the_command_import_a_wanted_list(tmp_path, capsys):
     assert e.value.code == 0
     out = capsys.readouterr().out
     assert "added wl: 4 parts, 12 pieces (in place of the set wl there was)" in out
-    assert "colour BrickLink 21: not known" in out
+    assert "color BrickLink 21: not known" in out
 
 
 # --- the parts list ----------------------------------------------------------------------------------------

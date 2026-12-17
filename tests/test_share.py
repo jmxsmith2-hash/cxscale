@@ -71,7 +71,7 @@ def test_every_plate_left_goes_to_one_printer_and_sharing_is_sooner(built):
     assert dealt == sorted(p.number for p in built.plates[1:])           # each plate left, once; the ticked one not
     assert len(two.printers) == 2 and two.hours <= alone.hours + 1e-9
     assert two.hours == max(pr.hours for pr in two.printers)
-    for pr in two.printers:                                               # each printer's plates, a colour at a time
+    for pr in two.printers:                                               # each printer's plates, a color at a time
         order = [p.color for p in pr.plates]
         assert order == sorted(order, key=pr.colors.index) and set(pr.colors) == set(order)
 
@@ -129,17 +129,17 @@ def test_the_window_and_the_command_line_share_and_cost(built, capsys):
     assert e.value.code == 0 and "(about €" in capsys.readouterr().out
 
 
-def test_each_colour_stays_on_one_printer_when_that_keeps_them_even():
+def test_each_color_stays_on_one_printer_when_that_keeps_them_even():
     from cxscale.sets.buildinfo import PlateInfo
 
     todo = [PlateInfo(number=n, color=c, file=f"plates/{c}.3mf", file_plate=k + 1, pieces=1, parts=[])
             for n, (c, k) in enumerate(((c, k) for c in ("red", "blue", "green", "white") for k in range(3)), 1)]
     cost = {p.number: (60.0, 10.0) for p in todo}
-    where = progress._deal_by_colour(todo, cost, [1.0, 1.0])
+    where = progress._deal_by_color(todo, cost, [1.0, 1.0])
     on = [{p.color for p in todo if where[p.number] == i} for i in (0, 1)]
     assert [len(c) for c in on] == [2, 2] and not on[0] & on[1]
     assert max(progress._loads(where, todo, cost, [1.0, 1.0])) == 6 * 60 + progress.SWAP_MINUTES
     lop = {**cost, 1: (900.0, 10.0)}        # one long red plate: the rest of red moves to even them out
-    where = progress._deal_by_colour(todo, lop, [1.0, 1.0])
+    where = progress._deal_by_color(todo, lop, [1.0, 1.0])
     loads = progress._loads(where, todo, lop, [1.0, 1.0])
     assert max(loads) < 900 + 2 * 60 + 2 * progress.SWAP_MINUTES + 1e-6

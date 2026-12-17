@@ -29,10 +29,10 @@ Before a pull request:
 - `ruff check src tests`, `mypy src` and `pytest -q` pass (CI runs them on Windows, macOS and Linux);
 - a change to how parts are built has a test, and `pytest -m "real and smoke"` still passes;
 - a change people will notice has a line in [CHANGELOG.md](CHANGELOG.md) under **Unreleased**;
-- the window's text stays plain and short, and its colours keep WCAG AA contrast in light and dark
-  (`tests/test_colours.py` checks the theme).
+- the window's text stays plain and short, and its colors keep WCAG AA contrast in light and dark
+  (`tests/test_colors.py` checks the theme).
 
-By sending a pull request you agree to license your work under the project's licence,
+By sending a pull request you agree to license your work under the project's license,
 [AGPL-3.0-or-later](LICENSE).
 
 ## Part data

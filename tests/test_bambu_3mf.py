@@ -54,7 +54,7 @@ def test_a_single_part_is_a_bambu_project_on_slot_one(tmp_path):
     assert obj.get("id") == "2" and obj.get("pid") == "1" and obj.get("pindex") == "0"
 
 
-def test_a_single_part_is_centred_on_the_bed_with_its_lowest_point_at_zero(tmp_path):
+def test_a_single_part_is_centered_on_the_bed_with_its_lowest_point_at_zero(tmp_path):
     mesh = trimesh.creation.box(extents=[10, 20, 30])
     mesh.apply_translation([100, -50, 7])
     write_3mf(tmp_path / "p.3mf", mesh, "Box", "red", "#FF0000")
@@ -113,23 +113,23 @@ def test_paint_codes_for_the_first_five_slots():
         bambu.paint_code(0)
 
 
-REF_COLOURS = ["#000000", "#80FF00", "#FF0000", "#004000", "#808080", "#000000"]
+REF_COLORS = ["#000000", "#80FF00", "#FF0000", "#004000", "#808080", "#000000"]
 REF_MATRIX = [0, 712, 518, 292, 455, 170, 227, 0, 359, 254, 273, 227, 200, 622, 0, 231, 468, 200,
               170, 614, 472, 0, 413, 170, 170, 487, 310, 185, 0, 170, 170, 712, 518, 292, 455, 0]
 
 
 def test_the_flush_estimate_matches_the_table_bambu_studio_saved():
-    n = len(REF_COLOURS)
+    n = len(REF_COLORS)
     for a in range(n):
         for b in range(n):
             if a != b:
-                assert bambu.flush_mm3(REF_COLOURS[a], REF_COLOURS[b], 110) == REF_MATRIX[a * n + b], (a, b)
+                assert bambu.flush_mm3(REF_COLORS[a], REF_COLORS[b], 110) == REF_MATRIX[a * n + b], (a, b)
 
 
-def test_the_project_flush_matrix_compares_slots_not_colours():
-    proj = json.loads(bambu.project_settings(REF_COLOURS))
+def test_the_project_flush_matrix_compares_slots_not_colors():
+    proj = json.loads(bambu.project_settings(REF_COLORS))
     matrix = [int(x) for x in proj["flush_volumes_matrix"]]
-    assert matrix == REF_MATRIX and matrix[5] == 170 and matrix[30] == 170      # same colour, other filament
+    assert matrix == REF_MATRIX and matrix[5] == 170 and matrix[30] == 170      # same color, other filament
 
 
 @pytest.mark.parametrize("n", [1, 7])
@@ -163,7 +163,7 @@ def test_parts_that_do_not_fit_go_on_the_next_plate():
     assert [p for p, _, _ in spots] == [0, 0, 1]
 
 
-def test_a_part_alone_on_its_plate_is_centred():
+def test_a_part_alone_on_its_plate_is_centered():
     assert layout([(100, 50)], BED) == [(0, 78.0, 103.0)]
 
 
@@ -238,19 +238,19 @@ def test_the_prime_tower_moves_only_when_a_file_changes_filament(tmp_path):
     assert two["wipe_tower_x"] != template_x and len(two["wipe_tower_x"]) == 1
 
 
-def colour_set():
+def color_set():
     return SetDef(id="demo", name="Demo", parts=[{"id": "cube", "qty": 2, "color": "red"},
                                                  {"id": "cube", "qty": 5, "color": "blue"},
                                                  {"id": "cube", "qty": 6, "color": "black"}])
 
 
-def test_a_sets_slots_run_from_the_most_used_colour_with_ties_by_name():
-    assert [f.name for f in filament_slots(colour_set())] == ["black", "blue", "red"]
+def test_a_sets_slots_run_from_the_most_used_color_with_ties_by_name():
+    assert [f.name for f in filament_slots(color_set())] == ["black", "blue", "red"]
 
 
-def test_a_colour_has_the_same_slot_in_the_part_file_and_the_plates(tmp_path):
-    out = Path(build_set(colour_set(), 2, builder=fake_builder(tmp_path)).out_dir)
-    files = [out / "red" / "cube_test_cube_red_x2.3mf", out / "plates" / "red.3mf", out / "plates" / "all_colours.3mf"]
+def test_a_color_has_the_same_slot_in_the_part_file_and_the_plates(tmp_path):
+    out = Path(build_set(color_set(), 2, builder=fake_builder(tmp_path)).out_dir)
+    files = [out / "red" / "cube_test_cube_red_x2.3mf", out / "plates" / "red.3mf", out / "plates" / "all_colors.3mf"]
     for f in files:
         root, _, proj = parts(f)
         assert [b.get("name") for b in root.findall("c:resources/m:basematerials/m:base", NS)] == ["black", "blue", "red"]
@@ -267,7 +267,7 @@ def test_a_colour_has_the_same_slot_in_the_part_file_and_the_plates(tmp_path):
 
 
 def test_a_plate_file_has_one_object_per_entry_and_an_instance_for_each_copy(tmp_path):
-    out = Path(build_set(colour_set(), 2, builder=fake_builder(tmp_path)).out_dir)
+    out = Path(build_set(color_set(), 2, builder=fake_builder(tmp_path)).out_dir)
     root, model, _ = parts(out / "plates" / "red.3mf")
     names = [meta_of(o)["name"] for o in model.findall("object")]
     assert names == ["cube Test Cube"]
@@ -276,19 +276,19 @@ def test_a_plate_file_has_one_object_per_entry_and_an_instance_for_each_copy(tmp
 
 
 def test_a_build_without_plates_writes_no_plates_folder(tmp_path):
-    out = Path(build_set(colour_set(), 2, builder=fake_builder(tmp_path), plates=False).out_dir)
+    out = Path(build_set(color_set(), 2, builder=fake_builder(tmp_path), plates=False).out_dir)
     assert not (out / "plates").exists() and (out / "all_parts").is_dir()
 
 
-def test_a_one_colour_set_has_no_all_colours_file(tmp_path):
+def test_a_one_color_set_has_no_all_colors_file(tmp_path):
     s = SetDef(id="demo", name="Demo", parts=[{"id": "cube", "qty": 3, "color": "red"}])
     out = Path(build_set(s, 2, builder=fake_builder(tmp_path)).out_dir)
     assert sorted(p.name for p in (out / "plates").iterdir()) == ["plates.txt", "red.3mf"]
 
 
-def test_plates_of_one_colour_each_need_no_ams_warning_however_many_colours_the_set_has(tmp_path):
+def test_plates_of_one_color_each_need_no_ams_warning_however_many_colors_the_set_has(tmp_path):
     b = fake_builder(tmp_path)
-    r = build_set(colour_set(), 2, builder=b, settings=Settings(ams_slots=1))
+    r = build_set(color_set(), 2, builder=b, settings=Settings(ams_slots=1))
     assert not any("AMS" in w for w in r.warnings)      # every plate prints one filament
 
 
@@ -374,20 +374,20 @@ def test_more_plates_than_bambu_studio_opens_go_in_several_files(tmp_path, monke
     fils = [Filament("black", "#05131D"), Filament("red", "#C91A09")]
     folder = tmp_path / "plates"
     folder.mkdir()
-    path = folder / "all_colours.3mf"
+    path = folder / "all_colors.3mf"
     with Plate(path, "t", fils, bed_mm=(256, 256, 256)) as pl:
         pl.add(big, "big", 1, copies=7)
         pl.add(small, "small", 2, copies=2)
     assert len(pl.plates) == 8
     names = [(f.name, k) for f, k in pl.files]
-    assert names[:4] == [("all_colours.3mf", 1), ("all_colours.3mf", 2), ("all_colours.3mf", 3), ("all_colours_2.3mf", 1)]
-    assert names[-1] == ("all_colours_3.3mf", 2)
-    assert sorted(f.name for f in folder.iterdir()) == ["all_colours.3mf", "all_colours_2.3mf", "all_colours_3.3mf"]
+    assert names[:4] == [("all_colors.3mf", 1), ("all_colors.3mf", 2), ("all_colors.3mf", 3), ("all_colors_2.3mf", 1)]
+    assert names[-1] == ("all_colors_3.3mf", 2)
+    assert sorted(f.name for f in folder.iterdir()) == ["all_colors.3mf", "all_colors_2.3mf", "all_colors_3.3mf"]
     seen = 0
-    for name in ("all_colours.3mf", "all_colours_2.3mf", "all_colours_3.3mf"):
+    for name in ("all_colors.3mf", "all_colors_2.3mf", "all_colors_3.3mf"):
         root, model, proj = parts(folder / name)
         n = len(list(model.iter("plate")))
-        assert n == (3 if name != "all_colours_3.3mf" else 2) and proj["filament_colour"] == ["#05131D", "#C91A09"]
+        assert n == (3 if name != "all_colors_3.3mf" else 2) and proj["filament_colour"] == ["#05131D", "#C91A09"]
         items = root.findall("c:build/c:item", NS)
         objects = {o.get("id") for o in root.findall("c:resources/c:object", NS)}
         assert {i.get("objectid") for i in items} == objects                      # only the objects it uses
@@ -402,7 +402,7 @@ def test_more_plates_than_bambu_studio_opens_go_in_several_files(tmp_path, monke
 
     with Plate(path, "t", fils, bed_mm=(256, 256, 256)) as pl:                 # fewer plates: the old parts go
         pl.add(small, "small", 2, copies=2)
-    assert [f.name for f in folder.iterdir()] == ["all_colours.3mf"] and len(pl.files) == 1
+    assert [f.name for f in folder.iterdir()] == ["all_colors.3mf"] and len(pl.files) == 1
 
 
 def test_objects_are_read_back_whole_whatever_the_reads_size():
@@ -419,9 +419,9 @@ def test_objects_are_read_back_whole_whatever_the_reads_size():
 def test_a_set_of_more_plates_than_bambu_studio_opens_says_which_file_each_is_in(tmp_path, monkeypatch):
     from cxscale.outputs import threemf
     monkeypatch.setattr(threemf, "MAX_PLATES", 1)
-    r = build_set(colour_set(), 2, builder=fake_builder(tmp_path))
-    assert len(r.plates) == 3 and r.plate_files == ["plates/all_colours.3mf", "plates/all_colours_2.3mf",
-                                                    "plates/all_colours_3.3mf"]
+    r = build_set(color_set(), 2, builder=fake_builder(tmp_path))
+    assert len(r.plates) == 3 and r.plate_files == ["plates/all_colors.3mf", "plates/all_colors_2.3mf",
+                                                    "plates/all_colors_3.3mf"]
     assert [(p.file, p.file_plate) for p in r.plates] == [("plates/black.3mf", 1), ("plates/blue.3mf", 1),
                                                           ("plates/red.3mf", 1)]
     assert all((Path(r.out_dir) / f).is_file() for f in r.plate_files)

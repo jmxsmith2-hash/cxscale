@@ -61,7 +61,7 @@ packages are enough to run it on any Ubuntu machine (`LDRAW_DIR=/usr/share/ldraw
 Studio's own parts aren't in the official library, so a test built on one would fail there.
 
 `docs/reference/bambu-studio-cube.3mf` is a project saved from Bambu Studio (two cubes, a painted face, two
-filaments): the reference for how Bambu stores colours (`outputs/bambu.py`). `examples/75895-1.mpd` is the
+filaments): the reference for how Bambu stores colors (`outputs/bambu.py`). `examples/75895-1.mpd` is the
 example set, a built model with steps (LDraw's official model, CC BY 2.0); `examples/30434.ldr` is a small parts
 layout, quick to build: `cxscale import examples/30434.ldr --id 30434`.
 
@@ -74,7 +74,7 @@ src/cxscale/
              remesh.py  Blender repair;  build.py  the cached part pipeline;
              voxel.py   how fine a part's remesh is at a scale;  notes.py  the note beside each solid;
              solids.py  LDraw's surface closed into a solid, and Blender's mended;
-             paint.py   put a printed pattern's colours back on the finished mesh;
+             paint.py   put a printed pattern's colors back on the finished mesh;
              rounding.py cut LDraw's circles true;  orient.py  which way up a part prints;  smooth.py  arms and hands without flats;  overhang.py  what would print in mid-air;
              measure.py size a bore, stud, cavity or gear tooth with rays and slices
   sets/      model, store, importers, colors, run (build a whole set) with buildinfo (its report, folder and files'
@@ -177,7 +177,7 @@ src/cxscale/
    1/NN of the big circle (01 whole, 04 a quarter); `o` is the outer quarter of the tube (outer equator to +Y), `i`
    the inner quarter (+Y to the inner equator), `q` the whole tube; RRRR/10000 is the tube's radius with the big
    circle at radius 1 (checked on all 291 such files, within 8e-4). Each segment is cut into a grid, the big-circle
-   edges as before and the tube edges by angle round the tube's centre, so a mini figure head's top and bottom edges
+   edges as before and the tube edges by angle round the tube's center, so a mini figure head's top and bottom edges
    are round. **Curves drawn by hand** in a part's own file (`rounding.circle_runs`, `hand_curves`): a chain of at
    least four corners that turn by the same angle (to 0.5 degrees, steps of 22.5 degrees at most) and lie on one
    circle (to 0.01 LDU) is cut like a primitive's arc of the same radius. An arc edge that is also the edge of a
@@ -381,7 +381,7 @@ src/cxscale/
    folder 279 MB to 262 MB; 4 more of the 84 parts are exact (46).
    Then, with every output file checked byte for byte against the build before (4,810 files; only paths and the
    "made" stamps differ):
-   - **One maths thread in each worker** (`cutpool.one_thread`, threadpoolctl). numpy's OpenBLAS started a thread
+   - **One math thread in each worker** (`cutpool.one_thread`, threadpoolctl). numpy's OpenBLAS started a thread
      for every core in every worker, and they fought over the cores: preparing the parts took twice as long.
    - **The cut keeps what it reads from LDraw** (`Library.cut_facts`: a part's holes and print, in
      `cache/v17/ldraw/<pid>.ldraw.json` and `.npz`, kept while the files it read are unchanged), and notes a
@@ -434,7 +434,7 @@ src/cxscale/
 
 ### Adding a fit
 
-There are four kinds. A **hole** (pin, axle) is a new entry in `CUTTERS`: it gets the millimetres per LDU, the
+There are four kinds. A **hole** (pin, axle) is a new entry in `CUTTERS`: it gets the millimeters per LDU, the
 clearance and a length, and its candidates are checked for free space and an enclosing ring of material. A
 **surface** (stud, tube) is a new entry in `SURFACE_KINDS` and in `ldraw.SURFACE_PRIMS`: the loader records
 its radius and length, and `validated_surfaces` / `surface_cutter` trim a ring off its outside, starting one voxel
@@ -442,9 +442,9 @@ from the base so the surface it stands on is never touched. Ball joints and clip
 The cache, the 3MF output and the window don't change.
 
 **Gear teeth** are a third kind (`library/gears.py`). LDraw places one tooth primitive per tooth, which gives
-the axle, centre, root radius and tooth count; the mesh is sliced at a few heights to read the tooth
-half-width at each radius; then the flanks are moved in by warping vertices sideways towards the tooth's
-centre line. Everything from half way out from the centre line to half way across the gap moves by the whole
+the axle, center, root radius and tooth count; the mesh is sliced at a few heights to read the tooth
+half-width at each radius; then the flanks are moved in by warping vertices sideways toward the tooth's
+center line. Everything from half way out from the center line to half way across the gap moves by the whole
 amount, so a flank moves by exactly that even where the measured half-width is off; the stretches either side
 take up the slack, so the mesh can't tear or fold. A decimated mesh has long flat flanks, so edges that climb
 the tooth are split first (red-green refinement, which keeps the mesh closed): without that the flank moves
@@ -454,7 +454,7 @@ to support another gear.
 Cutter circles are drawn with enough sides that the flats sit within 0.01 mm of round (`sections_for`):
 a fixed 48 sides loses 0.05 mm at 10x, half of the smallest clearance.
 
-**Ball sockets and clips** (`library/joints.py`) are the fourth. A socket is a spherical cavity centred on the
+**Ball sockets and clips** (`library/joints.py`) are the fourth. A socket is a spherical cavity centered on the
 origin of `joint8socket1/2.dat`; its radius is measured with rays and the cavity is cut to that plus the
 clearance. A clip is found by name (`clip<number>.dat`): the loader reads the clip primitive's own file for the
 cylinder of radius 4 and length 8 that draws its bar bore, and places it where the clip is. Only the socket
@@ -469,7 +469,7 @@ these. Looking instead for the place where a ball of radius 8 is held (the large
 remeshed solid) finds the primitive sockets (drawn at radius 7.6: a snap fit) and 3730, but an open-jawed
 socket has no such place: the ball slides in along a channel. So a general finder would be guesswork. The
 route that works is the one holes already have: the ball's seat for a part is stated in `fit_overrides.json`
-(`ball_seats`: centre and radius, fitted to the part's cavity) and the sphere is cut there (`joints.seat_cutter`),
+(`ball_seats`: center and radius, fitted to the part's cavity) and the sphere is cut there (`joints.seat_cutter`),
 but only when it takes no more than a thin shell (so a jaw inside the ball's radius is never carved). A rack drawn
 without `toothr` is stated the same way (`racks`: first root, step, count, direction; `fits._stated_rack`). The steering rack
 2790a has rings round its length for teeth, not teeth standing on a face: its entry is `"round": true`, with `first` the
@@ -485,16 +485,16 @@ thread is one tooth wound round the axle: at any angle the flanks are a fixed di
 so they move along the axle (`ease_worm`). The lead and root radius come from `fit_overrides.json` (`worms`);
 the hand of the thread and its place are read from slices through the axle (`measure.worm_crossings`,
 `worm_phase`). A gear drawn without tooth primitives (6589) is stated in `gears`: tooth count, root radius,
-centre, axle and the direction of one tooth, from which the tooth roots are made up.
+center, axle and the direction of one tooth, from which the tooth roots are made up.
 
-**Printed patterns** (`library/paint.py`) come last, after the cut. LDraw draws a print as coloured polygons on
+**Printed patterns** (`library/paint.py`) come last, after the cut. LDraw draws a print as colored polygons on
 the part's surface, and the remesh loses them. `Library.load_painted` reads the polygons that are not in the
-main colour (16), and every point of the finished surface takes the colour of the pattern triangle it lies on,
-within two voxels and facing the same way. A face that crosses the edge of a colour is not cut: it is stored as
+main color (16), and every point of the finished surface takes the color of the pattern triangle it lies on,
+within two voxels and facing the same way. A face that crosses the edge of a color is not cut: it is stored as
 a tree of ever smaller triangles (split in four, down to 0.2 mm), which is how Bambu Studio keeps painted faces
-(`bambu.paint_code`). The result is `<part>.paint.json` beside the part's STL, in LDraw colour codes; a set
+(`bambu.paint_code`). The result is `<part>.paint.json` beside the part's STL, in LDraw color codes; a set
 build turns the codes into its own filament slots. A sticker (a file whose description starts with `Sticker`)
-gives its colours but not its paper-thin slab.
+gives its colors but not its paper-thin slab.
 
 A model's own stickers (pieces of their own in a model file) become such parts before a build (`sets/stickers.py`):
 each sticker goes on the piece whose box its middle is in and nearest a face of, and that piece becomes

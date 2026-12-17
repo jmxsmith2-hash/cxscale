@@ -1,6 +1,6 @@
 """The part library: any LDraw part at any scale and clearance, built on demand and cached.
 
-    LDraw .dat -> triangle soup (+ hole primitives) -> millimetres at the scale     [raw]
+    LDraw .dat -> triangle soup (+ hole primitives) -> millimeters at the scale     [raw]
     -> a part LDraw already closes: its shells joined as they are (``closed_solid``)  [cache/solids]
        a part listed under ``winding``: filled by winding number (``winding``), then  [cache/solids]
        remeshed in Blender from that and snapped onto LDraw's surface
@@ -8,7 +8,7 @@
        (debris and slits Blender leaves are mended in Python: ``mend_solid``)
     -> clearance (holes widened, studs and tubes eased), bbox corner to the origin   [cache/parts]
     -> above the emblem's minimum scale, your emblem engraved in each stud top       [cache/parts/...-e<hash>]
-    -> a printed pattern's colours looked up for every face (``paint``)             [cache/parts, .paint.json]
+    -> a printed pattern's colors looked up for every face (``paint``)             [cache/parts, .paint.json]
 
 The watertight step depends on the part only: the remesh voxel is a fixed share of an LDU (0.06 mm a scale step),
 and the big-part voxel, the snap and the triangle cap all follow the part's size, so a part's solid is the same
@@ -57,7 +57,7 @@ from cxscale.library.voxel import (
     voxel_overrides,
 )
 
-CUT = 20          # the finished parts: bump it when the clearance step changes (20: Technic pins get a printable lip, a smaller collar and a fillet, holes bevelled mouths, a pointed top when printed on their side and notched axle corners; 19: the arms and hands made afresh; 18: minifigure arms and hands without flats; 16: axle holes drawn with a reduced, semi-reduced, two-toothed or rounded rim (axl2hole, axl3hol8 ...) are cut; 15: ball seats for 41668, 39370, 30396, 47325 and 47326, a cached solid Blender left open is mended again when cut, and tubes the remesh lost are put back (``fits.restore_tubes``); 14: cutters within 0.001 mm of round; 13: large studs and tubes, half tubes, the ball seat of 32475; 12: sloped tubes (stud4s, stud4s2) are eased along their slant; 11: the steering rack 2790a, whose teeth are rings; 10: the webs of filleted tubes are left alone; 9: the post under 1 x N bricks and plates; 8: no-area slivers kept in closed solids; 7: kept exactly beside the STL; 6: racks, worms and the 12 tooth bevel; gear flanks move whole, the part's corner is kept, a big part's own voxel is used, 3: printed patterns, 2: sizes made exact, press fits); solids are kept
+CUT = 20          # the finished parts: bump it when the clearance step changes (20: Technic pins get a printable lip, a smaller collar and a fillet, holes beveled mouths, a pointed top when printed on their side and notched axle corners; 19: the arms and hands made afresh; 18: minifigure arms and hands without flats; 16: axle holes drawn with a reduced, semi-reduced, two-toothed or rounded rim (axl2hole, axl3hol8 ...) are cut; 15: ball seats for 41668, 39370, 30396, 47325 and 47326, a cached solid Blender left open is mended again when cut, and tubes the remesh lost are put back (``fits.restore_tubes``); 14: cutters within 0.001 mm of round; 13: large studs and tubes, half tubes, the ball seat of 32475; 12: sloped tubes (stud4s, stud4s2) are eased along their slant; 11: the steering rack 2790a, whose teeth are rings; 10: the webs of filleted tubes are left alone; 9: the post under 1 x N bricks and plates; 8: no-area slivers kept in closed solids; 7: kept exactly beside the STL; 6: racks, worms and the 12 tooth bevel; gear flanks move whole, the part's corner is kept, a big part's own voxel is used, 3: printed patterns, 2: sizes made exact, press fits); solids are kept
 PIPELINE = 17    # 17: a flat rim round several others of its piece gets a face with those holes (``cap_flat_holes``); 16: a tube open against a curved ceiling gets a strip from rim to rim (``cap_curved_rings``), and a flip that would make a side some face already has is not made; 15: a flat patch holding a sliver the flips can't take away is triangulated afresh (``_refilled``), and a closed part decimated in Blender is refined back onto its own surface; 14: a flat hole whose rim runs clockwise round its plane is capped (it was left open when not convex); 13: a tube open against a folded ceiling (under a slope) gets a ring flat on each side of the fold (``cap_folded_rings``); 12: holes whose rim is not flat filled with the least surface over them, when that is one or two flat pieces (``cap_bent_holes``); 11: faces drawn over each other in one plane resolved (``overlaps``), and a part tried without the seam slivers when it is not closed with them; 10: cracks between primitives stitched (``stitch_cracks``) and holes that touch at a corner told apart, so 47 more of 404 parts are exact, and Blender on one thread, so a part comes out the same each time; 9: a tube open against a ceiling gets a ring (``cap_flat_holes``), so bricks with tubes are exact; 8: solids refined onto LDraw's surface to 0.002 mm at 2x (bl_remesh ``crease`` and ``refine``), and curves rounded to 0.002 LDU; 7: printed faces on a round surface are wrapped onto it, so a printed head is as round as a plain one; 6: a part LDraw already closes skips the voxel remesh (``closed_solid``), and rounded tori and hand-drawn curves (library/rounding.py); 5: true round curves and the remesh snapped onto LDraw's surface (4: the stored fits include sockets and clips, 3: gear teeth, 2: studs and tubes)
 REMESHED = 2    # Blender's step, noted on each solid it makes (``SolidNote.made``) without making the cache again: 2: a big part left cracked or unsnapped is made again at twice the voxels across (``remesh.retry_voxel``); 1: big parts keep the snap and the refine (2026-12-06). ``PartBuilder.stale`` finds the big solids made before it
 STAND = ".stand.json"   # beside a cut part that was stood to be cut (``_stand``): how it stands, as the plates use it
@@ -97,7 +97,7 @@ class PartResult(BaseModel):
     clips_eased: int = 0
     studs_engraved: int = 0       # studs given your emblem (core/settings.py ``emblem_svg``)
     pins_shaped: int = 0          # Technic pin ends given a printable lip, collar and fillet (``library.pins``)
-    mouths_eased: int = 0         # hole mouths bevelled (``fits.ease_holes``) ...
+    mouths_eased: int = 0         # hole mouths beveled (``fits.ease_holes``) ...
     roofs: int = 0                # ... round holes on their side given a pointed top
     reliefs: int = 0              # ... and axle holes their corners notched
     lying: bool = False           # a loose pin or axle pin laid on its side, on a flat cut along it
@@ -106,14 +106,14 @@ class PartResult(BaseModel):
     tubes_restored: int = 0       # tubes the remesh lost, or drawn short of the ceiling, that the cut put back or joined (``fits.restore_tubes``)
     solid: str = ""               # how the watertight solid was made: exact (LDraw's own, closed), decimated, winding or voxel
     solid_scale: float | None = None   # the scale that solid was made at (``_cached`` asks it above 3x)
-    paint_colors: list[int] = []  # the LDraw colour codes of its printed pattern, when it has one
+    paint_colors: list[int] = []  # the LDraw color codes of its printed pattern, when it has one
     cached: bool = False
     error: str | None = None
 
 
 def part_paint(result: PartResult) -> tuple[list[int], paint.Paint] | None:
-    """A finished part's printed pattern: the LDraw colour codes, and for each painted face (by its number in
-    the STL) the place in that list, from 1, of its colour, or its tree. None when the part has no pattern."""
+    """A finished part's printed pattern: the LDraw color codes, and for each painted face (by its number in
+    the STL) the place in that list, from 1, of its color, or its tree. None when the part has no pattern."""
     if not result.paint_colors or not result.file:
         return None
     try:
@@ -298,7 +298,7 @@ class PartBuilder:
     def _adopt_plain(self, pid: str) -> bool:
         """A printed part with its plain part's shape (``variants.same_shape``) takes that part's solid when it has
         one, split for its own paint. Only the pre-build asks for this, and only for a part that would go to Blender:
-        one LDraw closes keeps its own solid, whose faces end where the pattern's colours do (the print is a little
+        one LDraw closes keeps its own solid, whose faces end where the pattern's colors do (the print is a little
         sharper so: 0.1% of it off at 3.24x, not 1%; a remeshed one has lost those edges)."""
         plain = variants.plain_id(pid)
         if plain is None or self.library is None:
@@ -748,7 +748,7 @@ class PartBuilder:
         return (d / f"{pid}.json").is_file() and (d / f"{pid}.stl").is_file()
 
     def stored_fits(self, pid: str, scale: float | None = None) -> list[dict]:
-        """The fits LDraw's primitives gave for a part (kind, centre and axis in LDU, in LDraw's frame), once it is staged."""
+        """The fits LDraw's primitives gave for a part (kind, center and axis in LDU, in LDraw's frame), once it is staged."""
         try:
             return list(json.loads((self.watertight_dir() / f"{pid}.holes.json").read_text(encoding="utf-8")))
         except (OSError, ValueError):
@@ -1072,7 +1072,7 @@ class PartBuilder:
         trimesh.Trimesh(v * mm, f, process=False).export(raw / "flat" / f"{pid}.stl")
 
     def _geared(self, real: str, holes: list) -> bool:
-        """Does the part have gear teeth, a rack or a worm? Their flanks are thinned by a tenth of a millimetre and
+        """Does the part have gear teeth, a rack or a worm? Their flanks are thinned by a tenth of a millimeter and
         checked to 0.05 mm, which an adaptive remesh misses at 10x (curved flanks get flattened), so they skip it."""
         if any(kind in ("tooth", "rack") for kind, _ in holes):
             return True
@@ -1097,7 +1097,7 @@ class PartBuilder:
         """Look up the printed pattern of LDraw part ``real`` on its finished mesh and store it at ``path``.
 
         ``corner`` is where the mesh's low corner was before it was moved to the origin. Returns the LDraw
-        colour codes the pattern uses; none, and no file, for a part without one. ``printed`` is the pattern when
+        color codes the pattern uses; none, and no file, for a part without one. ``printed`` is the pattern when
         it has been read already (``load_painted``'s answer, None included).
         """
         path.unlink(missing_ok=True)
@@ -1109,7 +1109,7 @@ class PartBuilder:
         voxel = self._voxel(real, float(mesh.extents.max()), scale)
         faces = paint.paint_faces(mesh.vertices, mesh.faces, tris * mm_per_ldu(scale) - corner,
                                   np.searchsorted(colors, codes) + 1, tol_mm=2 * voxel + PAINT_SLACK_MM)
-        used = sorted(paint.colours_used(faces))
+        used = sorted(paint.colors_used(faces))
         if not used:
             return []
         path.write_text(json.dumps({"colors": colors, "faces": {str(i): t for i, t in faces.items()}}),

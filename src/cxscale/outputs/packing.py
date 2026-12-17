@@ -159,8 +159,8 @@ def pack(sizes: Sequence[tuple[float, float]], bed: tuple[float, float], gap: fl
     """A spot for each footprint in ``sizes`` (width, depth), in the order given; None for one that does not
     fit an empty plate (the caller says it is too big for the bed).
 
-    The answer is kept (``remember``), so the same footprints are packed once: a set's plates of one colour, and
-    the same colour again on the plates of every colour.
+    The answer is kept (``remember``), so the same footprints are packed once: a set's plates of one color, and
+    the same color again on the plates of every color.
 
     ``keepout`` is the low corner of a square at the back right of every plate that is left empty (the prime
     tower), kept ``gap`` from the parts like everything else. ``outlines`` gives each footprint's outline (see
@@ -227,7 +227,7 @@ def _fits_start(gw: float, gd: float, start: list[Rect]) -> bool:
     return any((gw <= fw + EPS and gd <= fd + EPS) or (gd <= fw + EPS and gw <= fd + EPS) for _, _, fw, fd in start)
 
 
-def centre(spot: Spot, size: tuple[float, float], bed: tuple[float, float]) -> Spot:
+def center(spot: Spot, size: tuple[float, float], bed: tuple[float, float]) -> Spot:
     """``spot`` moved to the middle of the plate (for a plate with one footprint on it)."""
     w, d = (size[1], size[0]) if spot.turned else size
     return Spot(spot.plate, (bed[0] - w) / 2, (bed[1] - d) / 2, spot.turned)

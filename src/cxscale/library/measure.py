@@ -72,12 +72,12 @@ def post_radii_along(mesh: trimesh.Trimesh, point: np.ndarray, directions: np.nd
     return reach - _first_hits(mesh, np.asarray(point, float) + d * reach, -d)
 
 
-def cavity_radii(mesh: trimesh.Trimesh, centre: np.ndarray, n: int = SPHERE_RAYS) -> np.ndarray:
-    """The distance from ``centre`` to the first wall in ``n`` directions all round."""
-    return _first_hits(mesh, np.tile(np.asarray(centre, float), (n, 1)), sphere_directions(n))
+def cavity_radii(mesh: trimesh.Trimesh, center: np.ndarray, n: int = SPHERE_RAYS) -> np.ndarray:
+    """The distance from ``center`` to the first wall in ``n`` directions all round."""
+    return _first_hits(mesh, np.tile(np.asarray(center, float), (n, 1)), sphere_directions(n))
 
 
-def tooth_half_widths(mesh: trimesh.Trimesh, centre: np.ndarray, axle: np.ndarray, u: np.ndarray, v: np.ndarray,
+def tooth_half_widths(mesh: trimesh.Trimesh, center: np.ndarray, axle: np.ndarray, u: np.ndarray, v: np.ndarray,
                       teeth: int, radii: np.ndarray, heights: np.ndarray) -> np.ndarray:
     """Half the width of a gear tooth, as an arc length, at each radius and each height along the axle.
 
@@ -88,10 +88,10 @@ def tooth_half_widths(mesh: trimesh.Trimesh, centre: np.ndarray, axle: np.ndarra
     pitch = 2 * np.pi / teeth
     half = np.zeros((len(radii), len(heights)))
     for j, t in enumerate(heights):
-        segs = trimesh.intersections.mesh_plane(mesh, axle, centre + t * axle)
+        segs = trimesh.intersections.mesh_plane(mesh, axle, center + t * axle)
         if len(segs) == 0:
             continue
-        a, b = segs[:, 0] - centre, segs[:, 1] - centre
+        a, b = segs[:, 0] - center, segs[:, 1] - center
         ax, ay, bx, by = a @ u, a @ v, b @ u, b @ v
         dx, dy = bx - ax, by - ay
         qa = dx * dx + dy * dy
@@ -150,7 +150,7 @@ def rack_half_widths(mesh: trimesh.Trimesh, origin: np.ndarray, up: np.ndarray, 
     return half
 
 
-def worm_crossings(mesh: trimesh.Trimesh, centre: np.ndarray, axle: np.ndarray, u: np.ndarray, v: np.ndarray,
+def worm_crossings(mesh: trimesh.Trimesh, center: np.ndarray, axle: np.ndarray, u: np.ndarray, v: np.ndarray,
                    lead: float, radius: float, angles: np.ndarray, span: tuple[float, float]) -> list[np.ndarray]:
     """For each angle round a worm: where its thread's outline crosses ``radius``, as a distance along the axle
     from where a thread starting at angle 0 would be (so every crossing of one flank gives the same number,
@@ -158,11 +158,11 @@ def worm_crossings(mesh: trimesh.Trimesh, centre: np.ndarray, axle: np.ndarray, 
     out = []
     for theta in angles:
         radial = np.cos(theta) * u + np.sin(theta) * v
-        segs = trimesh.intersections.mesh_plane(mesh, np.cross(axle, radial), centre)
+        segs = trimesh.intersections.mesh_plane(mesh, np.cross(axle, radial), center)
         if len(segs) == 0:
             out.append(np.zeros(0))
             continue
-        a, b = segs[:, 0] - centre, segs[:, 1] - centre
+        a, b = segs[:, 0] - center, segs[:, 1] - center
         z = _crossings(np.column_stack([a @ radial, a @ axle]), np.column_stack([b @ radial, b @ axle]), radius)
         z = z[(z >= span[0]) & (z <= span[1])]
         out.append(z - lead * theta / (2 * np.pi))

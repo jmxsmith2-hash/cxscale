@@ -2,16 +2,16 @@
 while the rest prints.
 
 The steps are taken in order, a few at a time (a *batch*: about ``BATCH_PLATES`` plates of pieces). Each batch's
-pieces go on plates of one colour each, as every build's plates are, so no plate changes filament. A batch has
-many colours with only a few pieces each, though, and each of those would be a nearly empty plate. Those pieces
+pieces go on plates of one color each, as every build's plates are, so no plate changes filament. A batch has
+many colors with only a few pieces each, though, and each of those would be a nearly empty plate. Those pieces
 are put together on one plate printed *by object* (Bambu Studio's print sequence): each piece is printed whole
-before the next, the pieces of one colour one after another, so the plate changes filament once per colour
+before the next, the pieces of one color one after another, so the plate changes filament once per color
 rather than on every layer.
 
 Printing by object has rules of its own (Bambu Studio checks them, ``by_object_rules``): the toolhead must not
 hit a finished piece, so pieces stand the toolhead's clearance radius apart (about 72 mm on a P1 or X1), and
 only the last piece printed may be taller than the gantry's rod clearance. A plate that can't keep those, or
-would need more filaments than the AMS holds, stays one colour a plate.
+would need more filaments than the AMS holds, stays one color a plate.
 
 ``plan`` is pure: footprints in, plate groups out. ``run.build_set`` writes them.
 """
@@ -27,7 +27,7 @@ from cxscale.outputs import packing
 
 BATCH_PLATES = 2.0      # a batch of steps holds about this many plates' worth of pieces
 FILL = 0.6              # the share of a plate's area pieces cover on a well packed plate
-LIGHT = 0.35            # a one-colour plate filled less than this is worth sharing by object
+LIGHT = 0.35            # a one-color plate filled less than this is worth sharing by object
 
 
 @dataclass(frozen=True)
@@ -44,7 +44,7 @@ class Item:
     """Copies of one piece for one step: ``key`` is the caller's (part, piece), ``step`` is 0 for the first."""
     key: tuple[int, int]
     step: int
-    slot: int                           # its filament slot, which is its colour
+    slot: int                           # its filament slot, which is its color
     size: tuple[float, float]           # width and depth on the plate, its brim's room included
     height: float
     copies: int
@@ -118,13 +118,13 @@ def _by_object_fits(items: Sequence[Item], idx: Sequence[int], bed: tuple[float,
 
 
 def by_object_order(items: Sequence[Item], group: Group, rules: Rules) -> list[tuple[int, int]]:
-    """The order a by-object plate prints in: colour by colour (one change each), a tall piece last of all."""
+    """The order a by-object plate prints in: color by color (one change each), a tall piece last of all."""
     return sorted(group.items, key=lambda e: (items[e[0]].height > rules.rod_mm, items[e[0]].slot, e[0]))
 
 
 def plan(items: Sequence[Item], bed: tuple[float, float], gap: float, ams_slots: int, rules: Rules | None = None,
          margin: float = packing.MARGIN_MM, per_step: bool = False) -> list[Group]:
-    """Groups of items, in printing order: plates of one colour each, batch by batch, with a batch's light plates
+    """Groups of items, in printing order: plates of one color each, batch by batch, with a batch's light plates
     shared on plates printed by object where the rules allow (``rules`` None: never by object). ``per_step`` makes
     each step a batch of its own, so no group holds two steps (each step has a file of its own)."""
     groups: list[Group] = []
@@ -144,14 +144,14 @@ def plan(items: Sequence[Item], bed: tuple[float, float], gap: float, ams_slots:
 
 def _share_light(items: Sequence[Item], batch: Sequence[int], bed: tuple[float, float], gap: float, ams_slots: int,
                  rules: Rules | None, margin: float) -> tuple[list[Group], list[Group]]:
-    """A batch's plates of one colour each, and the plates printed by object that its light colours share."""
-    colours: dict[tuple[int, bool], list[int]] = {}       # a printed part's plates are apart, as always
+    """A batch's plates of one color each, and the plates printed by object that its light colors share."""
+    colors: dict[tuple[int, bool], list[int]] = {}       # a printed part's plates are apart, as always
     for i in batch:
-        colours.setdefault((items[i].slot, items[i].painted), []).append(i)
+        colors.setdefault((items[i].slot, items[i].painted), []).append(i)
     light: dict[int, list[int]] = {}             # slot -> items on a plate of its own that would be light
     own: list[Group] = []
-    for slot, painted in sorted(colours):
-        idx = colours[slot, painted]
+    for slot, painted in sorted(colors):
+        idx = colors[slot, painted]
         n, fill = _plates(items, idx, bed, gap, margin)
         if rules and not painted and n == 1 and fill[0] < LIGHT and not any(items[i].each for i in idx):
             light[slot] = idx
@@ -160,7 +160,7 @@ def _share_light(items: Sequence[Item], batch: Sequence[int], bed: tuple[float, 
     shared: list[Group] = []
     left = sorted(light, key=lambda s: sum(items[i].size[0] * items[i].size[1] * items[i].copies
                                            for i in light[s]))
-    while rules and len(left) > 1:          # smallest colours first: as many as fit on one plate
+    while rules and len(left) > 1:          # smallest colors first: as many as fit on one plate
         chosen: list[int] = []
         for slot in list(left):
             if len(chosen) >= ams_slots:
@@ -168,7 +168,7 @@ def _share_light(items: Sequence[Item], batch: Sequence[int], bed: tuple[float, 
             trial = [i for s in [*chosen, slot] for i in light[s]]
             if _by_object_fits(items, trial, bed, rules, margin):
                 chosen.append(slot)
-        if len(chosen) < 2:                 # one colour alone is no better than its own plate
+        if len(chosen) < 2:                 # one color alone is no better than its own plate
             break
         shared.append(Group(items=[(i, items[i].copies) for s in chosen for i in light[s]], by_object=True))
         left = [s for s in left if s not in chosen]

@@ -50,7 +50,7 @@ class DisplayBrick(BaseModel):
     fits_bed: bool | None = None
     on_plates: bool = False             # in scale_display.3mf
     studs_engraved: int = 0
-    labelled: bool = False              # its scale is cut into its front side
+    labeled: bool = False              # its scale is cut into its front side
     grams: float = 0.0
     minutes: float = 0.0
     error: str | None = None
@@ -77,7 +77,7 @@ def build_display(tol: Tolerance, color: str = DEFAULT_COLOR, builder: PartBuild
     """Build the display at clearance ``tol`` in ``color`` (a name from sets/colors.py). With ``labels`` each
     brick has its scale (``3.24x``) cut into its front side."""
     if color not in colors.HEX:
-        raise ValueError(f"not a colour CXscale knows: {color!r} (try red, yellow, blue, light-grey, ...)")
+        raise ValueError(f"not a color CXscale knows: {color!r} (try red, yellow, blue, light-gray, ...)")
     settings = settings or settings_mod.load()
     builder = builder or PartBuilder(settings.model_copy(update={"draft": False}))   # a shelf piece: never a draft
     scales = display_scales()
@@ -102,9 +102,9 @@ def build_display(tol: Tolerance, color: str = DEFAULT_COLOR, builder: PartBuild
         mesh.apply_transform(STUDS_UP)
         mesh.apply_translation(-mesh.bounds[0])
         if labels:
-            mesh, labelled = lettering.engrave_front(mesh, label(scale))
-            b = b.model_copy(update={"labelled": labelled})
-            if not labelled:
+            mesh, labeled = lettering.engrave_front(mesh, label(scale))
+            b = b.model_copy(update={"labeled": labeled})
+            if not labeled:
                 warnings.append(f"{label(scale)}: its scale could not be cut into its side, so it is plain")
         block = mesh_block(mesh)
         dims = [round(float(v), 2) for v in mesh.extents]

@@ -90,7 +90,7 @@ def compare(s: SetDef, i: int, path: Path) -> Path:
 
 
 def _boxes(steps: list[Step], library: Library) -> list[tuple[int, str, str, np.ndarray, np.ndarray]]:
-    """(step, part, colour, low corner, high corner) of every piece, in LDU."""
+    """(step, part, color, low corner, high corner) of every piece, in LDU."""
     cache: dict[str, np.ndarray | None] = {}
     out = []
     for n, st in enumerate(steps):

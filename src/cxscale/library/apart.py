@@ -3,7 +3,7 @@
 Built in the window's own process, a part's pure-Python steps held Python's one lock for as long as they took: the
 window froze, and a set's build waited for the part to finish (minutes, for the biggest parts). Here the part is
 built by a process that shares nothing with the window, and is ended (with its Blender) as soon as a build is asked
-for; the part is built again afterwards. Solids are put in the cache whole (``build._whole``), so nothing is left
+for; the part is built again afterward. Solids are put in the cache whole (``build._whole``), so nothing is left
 half done.
 """
 

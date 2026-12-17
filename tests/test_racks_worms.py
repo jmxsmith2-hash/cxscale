@@ -18,7 +18,7 @@ def rack(teeth: int = 6) -> tuple[trimesh.Trimesh, list[dict]]:
     """A bar with ``teeth`` trapezoid teeth standing on it along x, and the tooth primitives that would draw them."""
     def tooth(x: float) -> trimesh.Trimesh:
         outline = [(-ROOT_HALF, -0.5), (ROOT_HALF, -0.5), (ROOT_HALF, 0), (ROOT_HALF / 3, HEIGHT), (-ROOT_HALF / 3, HEIGHT),
-                   (-ROOT_HALF, 0)]                          # sunk half a millimetre into the bar
+                   (-ROOT_HALF, 0)]                          # sunk half a millimeter into the bar
         corners = [(x + dx, y, z) for dx, z in outline for y in (-WIDE / 2, WIDE / 2)]
         return trimesh.Trimesh(corners).convex_hull
     where = (np.arange(teeth) - (teeth - 1) / 2) * PITCH
@@ -91,7 +91,7 @@ def ring_rack(teeth: int = 4) -> tuple[trimesh.Trimesh, list[dict]]:
 
 def ring_widths(mesh: trimesh.Trimesh, teeth: int, mm: float = 1.0) -> np.ndarray:
     """Half the width of the rings between the end ones (their outer sides are not flanks) at a few radii, for a rod
-    drawn ``mm`` millimetres to the LDU."""
+    drawn ``mm`` millimeters to the LDU."""
     return measure.rack_half_widths(mesh, np.zeros(3), np.array([1.0, 0, 0]), np.array([0, 0, 1.0]), PITCH * mm,
                                     np.array([6.5, 8.0, 9.0]) * mm, np.array([0.0]),
                                     ((PITCH / 2) * mm, ((teeth - 1) * PITCH - PITCH / 2) * mm))
@@ -117,7 +117,7 @@ def test_a_stated_round_rack_stands_its_rings_on_the_axis_with_their_root_radius
     assert fits.load_overrides()["racks"]["2790a"]["round"] is True
 
 
-def test_the_clearance_step_eases_a_round_racks_rings_in_millimetres():
+def test_the_clearance_step_eases_a_round_racks_rings_in_millimeters():
     mesh, _ = ring_rack()
     stated = {"round": True, "first": [0, 0, 0], "step": [0, 0, 8], "teeth": 4, "root": 4.0, "height": 6.0}
     overrides = {"extra_holes": {}, "abs_holes": {}, "racks": {"ring": stated}}

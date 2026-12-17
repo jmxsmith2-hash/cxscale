@@ -56,7 +56,7 @@ def test_combine_doesnt_replace_a_set_unasked(capsys):
     assert r.status_code == 400 and "one of the sets" in r.json()["detail"]
 
 
-def test_a_failed_piece_finds_its_colour_or_says_which_there_are(tmp_path, capsys):
+def test_a_failed_piece_finds_its_color_or_says_which_there_are(tmp_path, capsys):
     settings_mod.save(settings_mod.Settings(split_big=False))
     s = small_set()
     store.save(s)

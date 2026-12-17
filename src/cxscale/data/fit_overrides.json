@@ -50,7 +50,7 @@
   "6589": {
    "teeth": 12,
    "root": 10.0,
-   "centre": [
+   "center": [
     0.0,
     0.0,
     3.0
@@ -69,7 +69,7 @@
  },
  "worms": {
   "4716": {
-   "centre": [
+   "center": [
     0.0,
     0.0,
     0.0
@@ -83,7 +83,7 @@
    "root": 7.0
   },
   "27938": {
-   "centre": [
+   "center": [
     0.0,
     0.0,
     0.0
@@ -97,7 +97,7 @@
    "root": 7.0
   },
   "15457": {
-   "centre": [
+   "center": [
     0.0,
     0.0,
     0.0
@@ -173,7 +173,7 @@
  "ball_seats": {
   "32172": [
    {
-    "centre": [
+    "center": [
      0.0,
      0.0,
      0.0
@@ -184,7 +184,7 @@
   ],
   "3730": [
    {
-    "centre": [
+    "center": [
      0.0,
      4.0,
      -32.0
@@ -195,7 +195,7 @@
   ],
   "62712": [
    {
-    "centre": [
+    "center": [
      40.3,
      10.0,
      0.0
@@ -206,7 +206,7 @@
   ],
   "92013": [
    {
-    "centre": [
+    "center": [
      40.1,
      10.0,
      0.0
@@ -217,7 +217,7 @@
   ],
   "3613": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      -20.2
@@ -228,7 +228,7 @@
   ],
   "3183a": [
    {
-    "centre": [
+    "center": [
      0,
      4,
      -20.5
@@ -239,7 +239,7 @@
   ],
   "3183b": [
    {
-    "centre": [
+    "center": [
      0,
      4,
      -20.5
@@ -250,7 +250,7 @@
   ],
   "3183c": [
    {
-    "centre": [
+    "center": [
      0,
      4,
      -16.5
@@ -261,7 +261,7 @@
   ],
   "3491": [
    {
-    "centre": [
+    "center": [
      -52,
      10,
      0
@@ -272,7 +272,7 @@
   ],
   "6571": [
    {
-    "centre": [
+    "center": [
      0,
      23,
      0
@@ -281,7 +281,7 @@
     "why": "steering arm: a towball socket at each end, a bore of radius 8 capped by a dome"
    },
    {
-    "centre": [
+    "center": [
      0,
      -23,
      0
@@ -292,7 +292,7 @@
   ],
   "57910": [
    {
-    "centre": [
+    "center": [
      40.3,
      10,
      0
@@ -303,7 +303,7 @@
   ],
   "32174": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      -20
@@ -314,7 +314,7 @@
   ],
   "47296": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      40
@@ -323,7 +323,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -40
@@ -334,7 +334,7 @@
   ],
   "50898": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      60
@@ -343,7 +343,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -60
@@ -354,7 +354,7 @@
   ],
   "60176": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      -20
@@ -365,7 +365,7 @@
   ],
   "61053": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      40
@@ -374,7 +374,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -40
@@ -385,7 +385,7 @@
   ],
   "61054": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      60
@@ -394,7 +394,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -60
@@ -405,7 +405,7 @@
   ],
   "64311": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      60
@@ -414,7 +414,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -60
@@ -425,7 +425,7 @@
   ],
   "89650": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      40
@@ -434,7 +434,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -40
@@ -445,7 +445,7 @@
   ],
   "89651": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      60
@@ -454,7 +454,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -60
@@ -465,7 +465,7 @@
   ],
   "98565": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      20
@@ -474,7 +474,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -20
@@ -485,7 +485,7 @@
   ],
   "90622": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      40
@@ -494,7 +494,7 @@
     "why": "Connector: 10 mm ball seat (radius 12.81, the sphere LDraw comments out in s/90617s04), at its nominal place"
    },
    {
-    "centre": [
+    "center": [
      0,
      0,
      -40
@@ -505,7 +505,7 @@
   ],
   "32475": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      0
@@ -516,18 +516,18 @@
   ],
   "41668": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      0
     ],
     "radius": 12.81,
-    "why": "Foot with a ball socket: a 10 mm ball seat at the part origin, like 32475's (centre measured from the cavity LDraw draws in s/41668s01)"
+    "why": "Foot with a ball socket: a 10 mm ball seat at the part origin, like 32475's (center measured from the cavity LDraw draws in s/41668s01)"
    }
   ],
   "39370": [
    {
-    "centre": [
+    "center": [
      0,
      46,
      0
@@ -538,7 +538,7 @@
   ],
   "30396": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      10
@@ -549,7 +549,7 @@
   ],
   "47326": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      -20
@@ -560,7 +560,7 @@
   ],
   "47325": [
    {
-    "centre": [
+    "center": [
      0,
      0,
      -20

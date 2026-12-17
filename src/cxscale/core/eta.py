@@ -133,7 +133,7 @@ class BuildClock:
 
     def plan(self, prepare: list[str], write: list[str]) -> None:
         """The stages after the cut, by the part each piece of their work is of (a part twice: twice the work):
-        ``prepare`` has a part once for each of its colours, ``write`` and the plates once for each line of the
+        ``prepare`` has a part once for each of its colors, ``write`` and the plates once for each line of the
         set."""
         with self._lock:
             self.later = {"prepare": list(prepare), "write": list(write), "plates": list(write)}

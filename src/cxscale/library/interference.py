@@ -46,26 +46,26 @@ def _boolean(kind: str, parts: list[trimesh.Trimesh]) -> trimesh.Trimesh | None:
     return out if len(out.faces) else None
 
 
-def _stretches(walls: trimesh.Trimesh, centre: np.ndarray, axis: np.ndarray) -> list[tuple[float, float]]:
+def _stretches(walls: trimesh.Trimesh, center: np.ndarray, axis: np.ndarray) -> list[tuple[float, float]]:
     """Where along the axis there is wall: one (start, end) for each separate piece of ``walls``."""
     out = []
     for piece in walls.split(only_watertight=False):
-        t = (np.asarray(piece.vertices) - centre) @ axis
+        t = (np.asarray(piece.vertices) - center) @ axis
         out.append((float(t.min()), float(t.max())))
     return out
 
 
-def _slab(centre: np.ndarray, axis: np.ndarray, x: np.ndarray, start: float, end: float, side: float
+def _slab(center: np.ndarray, axis: np.ndarray, x: np.ndarray, start: float, end: float, side: float
           ) -> trimesh.Trimesh:
     box = trimesh.creation.box(extents=[side, side, end - start])
     m = np.eye(4)
     m[:3, 0], m[:3, 1], m[:3, 2] = x, np.cross(axis, x), axis
-    m[:3, 3] = centre + axis * (start + end) / 2
+    m[:3, 3] = center + axis * (start + end) / 2
     box.apply_transform(m)
     return box
 
 
-def narrow_bore(mesh: trimesh.Trimesh, tool: Tool, centre: np.ndarray, axis: np.ndarray, x: np.ndarray,
+def narrow_bore(mesh: trimesh.Trimesh, tool: Tool, center: np.ndarray, axis: np.ndarray, x: np.ndarray,
                 target: float, edge_mm: float) -> trimesh.Trimesh | None:
     """The ring that brings a hole in to ``target`` mm from its nominal size, over its walls only; None if none is needed.
 
@@ -81,35 +81,35 @@ def narrow_bore(mesh: trimesh.Trimesh, tool: Tool, centre: np.ndarray, axis: np.
     walls = _boolean("intersection", [mesh, zone])
     if walls is None:
         return None
-    stretches = _stretches(walls, centre, axis)
+    stretches = _stretches(walls, center, axis)
     if not stretches:
         return None
     side = float(np.max(zone.extents)) * 2 + 1.0
-    slabs = [_slab(centre, axis, x, a, b, side) for a, b in stretches]
+    slabs = [_slab(center, axis, x, a, b, side) for a, b in stretches]
     slab = slabs[0] if len(slabs) == 1 else _boolean("union", slabs)
     return None if slab is None else _boolean("intersection", [zone, slab])
 
 
 def fill_bores(mesh: trimesh.Trimesh, bores: list[tuple[Tool, np.ndarray, np.ndarray, np.ndarray]], target: float,
                edge_mm: float) -> tuple[trimesh.Trimesh, int]:
-    """Bring every bore (``(tool, centre, axis, x)``) in to ``target`` mm from nominal. Returns (mesh, bores built up)."""
+    """Bring every bore (``(tool, center, axis, x)``) in to ``target`` mm from nominal. Returns (mesh, bores built up)."""
     rings = [r for r in (narrow_bore(mesh, t, c, a, x, target, edge_mm) for t, c, a, x in bores) if r is not None]
     out, ok = union(mesh, rings)
     return (out, len(rings)) if ok else (mesh, 0)
 
 
-def fatten_sphere(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float, shrink: float
+def fatten_sphere(mesh: trimesh.Trimesh, center: np.ndarray, radius: float, shrink: float
                   ) -> trimesh.Trimesh | None:
     """The shell that makes a spherical cavity of ``radius`` ``shrink`` mm smaller, where its wall is.
 
     The wall (the material just outside ``radius``, twice ``shrink`` deep) is copied inwards by scaling it about
-    the centre: radius ``radius`` goes to ``radius - shrink``, and the outer face still lands outside ``radius``,
+    the center: radius ``radius`` goes to ``radius - shrink``, and the outer face still lands outside ``radius``,
     so the copy overlaps the wall it grows from. An open side (a slit) stays open.
     """
     ball = trimesh.creation.icosphere(subdivisions=4, radius=radius + 2 * shrink)
-    ball.apply_translation(centre)
+    ball.apply_translation(center)
     inner = trimesh.creation.icosphere(subdivisions=4, radius=radius - 0.01)
-    inner.apply_translation(centre)
+    inner.apply_translation(center)
     shell = _boolean("difference", [ball, inner])
     walls = _boolean("intersection", [mesh, shell]) if shell is not None else None
     if walls is None:
@@ -117,7 +117,7 @@ def fatten_sphere(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float, shri
     k = (radius - shrink) / radius
     m = np.eye(4)
     m[:3, :3] *= k
-    m[:3, 3] = centre * (1 - k)
+    m[:3, 3] = center * (1 - k)
     walls.apply_transform(m)
     return walls
 
@@ -125,9 +125,9 @@ def fatten_sphere(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float, shri
 FILLET_HALF_ANGLE = np.radians(30.0)   # the sector round a web that a cutter or ring leaves alone (the web itself is +-22.5 deg)
 
 
-def without_fillets(ring: trimesh.Trimesh, spec: dict, centre: np.ndarray, axis: np.ndarray, reach: float,
+def without_fillets(ring: trimesh.Trimesh, spec: dict, center: np.ndarray, axis: np.ndarray, reach: float,
                     length: float) -> trimesh.Trimesh:
-    """``ring`` (round ``centre`` and ``axis``, out to ``reach``) with the sector round each of the spec's webs removed."""
+    """``ring`` (round ``center`` and ``axis``, out to ``reach``) with the sector round each of the spec's webs removed."""
     out = ring
     for f in spec.get("fillets", []):
         f = np.asarray(f, float)
@@ -135,7 +135,7 @@ def without_fillets(ring: trimesh.Trimesh, spec: dict, centre: np.ndarray, axis:
         far = 2.0 * reach
         pts = []
         for z in (-1.0, length + 1.0):
-            base = centre + axis * z
+            base = center + axis * z
             pts += [base] + [base + far * (np.cos(s * FILLET_HALF_ANGLE) * f + np.sin(s * FILLET_HALF_ANGLE) * w)
                              for s in (-1.0, 1.0)]
         wedge = trimesh.convex.convex_hull(np.array(pts))
@@ -143,12 +143,12 @@ def without_fillets(ring: trimesh.Trimesh, spec: dict, centre: np.ndarray, axis:
     return out
 
 
-ARC_MARGIN = np.radians(5.0)     # a half tube is checked this far in from each end of its arc: the end meets a wall or a neighbour
+ARC_MARGIN = np.radians(5.0)     # a half tube is checked this far in from each end of its arc: the end meets a wall or a neighbor
 
 
-def within_arc(ring: trimesh.Trimesh, spec: dict, centre: np.ndarray, axis: np.ndarray, reach: float,
+def within_arc(ring: trimesh.Trimesh, spec: dict, center: np.ndarray, axis: np.ndarray, reach: float,
                length: float) -> trimesh.Trimesh:
-    """``ring`` (round ``centre`` and ``axis``, out to ``reach``) cut down to the arc of a half tube, and left whole for
+    """``ring`` (round ``center`` and ``axis``, out to ``reach``) cut down to the arc of a half tube, and left whole for
     any other surface. The cut is made exactly on the radial faces where the tube's wall ends."""
     if "arc" not in spec:
         return ring
@@ -160,7 +160,7 @@ def within_arc(ring: trimesh.Trimesh, spec: dict, centre: np.ndarray, axis: np.n
         a0, a1 = sweep * i / steps, sweep * (i + 1) / steps
         pts = []
         for z in (-1.0, length + 1.0):
-            base = centre + axis * z
+            base = center + axis * z
             pts += [base] + [base + far * (np.cos(t) * u + np.sin(t) * v) for t in (a0, a1)]
         pieces.append(trimesh.convex.convex_hull(np.array(pts)))
     wedge = pieces[0] if len(pieces) == 1 else boolean("union", pieces)
@@ -181,7 +181,7 @@ def slant_extent(spec: dict, start: float, length: float, edge_mm: float) -> tup
     return start, length
 
 
-def trim_to_slant(piece: trimesh.Trimesh, spec: dict, centre: np.ndarray, axis: np.ndarray, mm: float
+def trim_to_slant(piece: trimesh.Trimesh, spec: dict, center: np.ndarray, axis: np.ndarray, mm: float
                   ) -> trimesh.Trimesh:
     """``piece`` (a ring round a sloped tube) with what lies beyond the slanted end cut off.
 
@@ -199,7 +199,7 @@ def trim_to_slant(piece: trimesh.Trimesh, spec: dict, centre: np.ndarray, axis: 
     big = 4.0 * (float(np.linalg.norm(piece.extents)) + height)
     for n, offset in planes:        # keep what is on the near side of each plane: a big box with that plane as its top
         m = trimesh.geometry.align_vectors([0.0, 0.0, 1.0], n)
-        m[:3, 3] = centre + n * (offset - SLANT_GAP_MM - big / 2)
+        m[:3, 3] = center + n * (offset - SLANT_GAP_MM - big / 2)
         piece = boolean("intersection", [piece, trimesh.creation.box(extents=[big] * 3, transform=m)])
     return piece
 

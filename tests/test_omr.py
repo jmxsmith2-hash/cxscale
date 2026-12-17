@@ -69,7 +69,7 @@ def test_a_set_is_found_by_a_short_search_of_the_list_and_remembered(site):
     assert omr.find(want) == found and site == []       # the second time from the cache
     assert omr.find("99999") is None                    # not in the library
     with pytest.raises(ValueError):
-        omr.normalise("not a number")
+        omr.normalize("not a number")
 
 
 def test_every_set_in_the_list_is_found_though_it_is_in_number_order_not_text_order(site, tmp_path):
@@ -187,9 +187,9 @@ def test_which_file_names_are_the_sets(stem, yes):
     ("https://www.lego.com/en-gb/product/millennium-falcon-75192/?icmp=x", "75192-1"),
 ])
 def test_a_set_number_can_be_pasted_as_a_link(typed, number):
-    assert omr.normalise(typed) == number
+    assert omr.normalize(typed) == number
 
 
 def test_a_link_with_no_set_number_in_it_is_not_one():
     with pytest.raises(ValueError):
-        omr.normalise("https://rebrickable.com/sets/")
+        omr.normalize("https://rebrickable.com/sets/")

@@ -46,7 +46,7 @@
   .fig-hero { grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem); min-height: 0; }
   .fig-art { width: 100%; filter: drop-shadow(0 16px 16px rgb(0 0 0 / .45)); }
   .fig-parts .extra-id { display: flex; gap: .5rem; }
-  /* a phone: each part is a small card, its name over its colour and number, so neither is cut short */
+  /* a phone: each part is a small card, its name over its color and number, so neither is cut short */
   @media (max-width: 34rem) {
     .fig-parts thead { display: none; }
     .fig-parts tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .375rem .75rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
@@ -69,7 +69,7 @@
     <div class="hero-copy">
       <span class="eyebrow">Mini figures</span>
       <h1>Your figure, any size</h1>
-      <p class="sub">The body comes from LDraw, so its shape is exact. Its joints get your print clearance so it snaps together. Add a photo of each printed side, click its four corners, and the print is painted on in the colours you have loaded.</p>
+      <p class="sub">The body comes from LDraw, so its shape is exact. Its joints get your print clearance so it snaps together. Add a photo of each printed side, click its four corners, and the print is painted on in the colors you have loaded.</p>
     </div>
     <svg class="fig-art" viewBox="0 0 300 220" aria-hidden="true" id="fig-art"></svg>
   </section>
@@ -202,21 +202,21 @@ function filamentPanel() {
   const chips = F.filaments.map((h, i) => {
     const x = el("button", { type: "button", textContent: "×", title: "Remove", "aria-label": `Remove ${nice(nameOf(h))}` });
     x.onclick = () => {
-      if (Object.values(F.colors).includes(h)) { alert("A part is that colour: change the part first."); return; }
+      if (Object.values(F.colors).includes(h)) { alert("A part is that color: change the part first."); return; }
       F.filaments.splice(i, 1); save(); render();
     };
     return el("span", { className: "fil" }, el("span", { className: "n", textContent: i + 1 }),
       el("span", { className: "swatch", style: `background:${h}` }), nice(nameOf(h)), x);
   });
-  const pick = el("select", { id: "fil-pick", "aria-label": "Add an LDraw colour" }, el("option", { value: "", textContent: "Add an LDraw colour…" }),
+  const pick = el("select", { id: "fil-pick", "aria-label": "Add an LDraw color" }, el("option", { value: "", textContent: "Add an LDraw color…" }),
     ...Object.entries(I.colors).filter(([n]) => n !== "unknown" && !/^(trans|chrome|glitter|speckle|glow|opal|satin)-/.test(n)).map(([n, h]) => el("option", { value: h, textContent: nice(n) })));
   pick.onchange = () => { if (pick.value) addFilament(pick.value); };
-  const own = el("input", { type: "color", value: "#888888", "aria-label": "Your own colour" });
-  const addOwn = el("button", { className: "btn small", type: "button", textContent: "Add this colour" });
+  const own = el("input", { type: "color", value: "#888888", "aria-label": "Your own color" });
+  const addOwn = el("button", { className: "btn small", type: "button", textContent: "Add this color" });
   addOwn.onclick = () => addFilament(own.value);
   const over = F.filaments.length > I.ams_slots;
   return el("section", { className: "panel" }, head("spool", "Filaments", "What you have loaded, or can load"),
-    el("p", { className: "lead", textContent: "The colours you have loaded or can load. Every print is snapped to these, so add the ones it needs: the colours each photo holds are shown under it." }),
+    el("p", { className: "lead", textContent: "The colors you have loaded or can load. Every print is snapped to these, so add the ones it needs: the colors each photo holds are shown under it." }),
     el("div", { className: "fils" }, ...chips),
     el("div", { className: "row", style: "align-items:center" }, el("div", { style: "min-width:14rem" }, pick), own, addOwn),
     el("p", { className: "note" + (over ? " warn" : ""), textContent: over
@@ -232,31 +232,31 @@ function addFilament(h) {
 // ---- parts ----------------------------------------------------------------------------------------------------
 function partsPanel() {
   const rows = I.slots.map(s => {
-    const c = el("select", { "aria-label": `${s.title} colour` }, ...F.filaments.map(h =>
+    const c = el("select", { "aria-label": `${s.title} color` }, ...F.filaments.map(h =>
       el("option", { value: h, textContent: nice(nameOf(h)), selected: h === F.colors[s.key] })));
     const sw = el("span", { className: "swatch", style: `background:${F.colors[s.key]}` });
     c.onchange = () => { F.colors[s.key] = c.value; sw.style.background = c.value; save(); };
     const id = el("input", { type: "text", value: F.parts[s.key] || "", placeholder: s.part, "aria-label": `${s.title} LDraw part`, autocomplete: "off" });
     id.oninput = () => { F.parts[s.key] = id.value; save(); };
-    if (s.key === "head") id.onchange = () => render();   // a moulded head changes the face card's instructions
-    return el("tr", {}, el("td", {}, sw, " ", s.title), el("td", { "data-label": "Colour" }, c), el("td", { "data-label": "LDraw part" }, id));
+    if (s.key === "head") id.onchange = () => render();   // a molded head changes the face card's instructions
+    return el("tr", {}, el("td", {}, sw, " ", s.title), el("td", { "data-label": "Color" }, c), el("td", { "data-label": "LDraw part" }, id));
   });
   const extras = F.extras.map((x, i) => {
     const id = el("input", { type: "text", value: x.id, placeholder: "e.g. 62810 (hair)", "aria-label": "Extra part number", autocomplete: "off" });
     id.oninput = () => { x.id = id.value; save(); };
-    const c = el("select", { "aria-label": "Extra part colour" }, ...F.filaments.map(h =>
+    const c = el("select", { "aria-label": "Extra part color" }, ...F.filaments.map(h =>
       el("option", { value: h, textContent: nice(nameOf(h)), selected: h === x.color })));
     c.onchange = () => { x.color = c.value; save(); };
     const rm = el("button", { className: "btn small", type: "button", textContent: "Remove" });
     rm.onclick = () => { F.extras.splice(i, 1); save(); render(); };
-    return el("tr", {}, el("td", {}, "Extra"), el("td", { "data-label": "Colour" }, c), el("td", { className: "extra-id", "data-label": "Part number" }, id, rm));
+    return el("tr", {}, el("td", {}, "Extra"), el("td", { "data-label": "Color" }, c), el("td", { className: "extra-id", "data-label": "Part number" }, id, rm));
   });
   const add = el("button", { className: "btn small", type: "button", textContent: "Add hair, a hat or an accessory" });
   add.onclick = () => { F.extras.push({ id: "", color: F.filaments[0] }); save(); render(); };
   return el("section", { className: "panel" }, head("layers", "Parts", "The body, and anything it wears or holds"),
     el("p", { className: "lead", textContent: "The standard body is filled in. To use a printed part LDraw already has (it has hundreds of torsos and faces, like 973p01), type its number: its print comes with it." }),
     el("div", { className: "tablewrap" }, el("table", { className: "fig-parts" },
-      el("thead", {}, el("tr", {}, el("th", { textContent: "Part" }), el("th", { textContent: "Colour" }), el("th", { textContent: "LDraw part" }))),
+      el("thead", {}, el("tr", {}, el("th", { textContent: "Part" }), el("th", { textContent: "Color" }), el("th", { textContent: "LDraw part" }))),
       el("tbody", {}, ...rows, ...extras))),
     el("div", {}, add),
     modelsBlock());
@@ -291,7 +291,7 @@ function modelsBlock() {
     name.oninput = () => { m.name = name.value; save(); };
     const on = el("select", { "aria-label": "Where the model goes" }, ...Object.entries(PLACES).map(([k, t]) => el("option", { value: k, textContent: t, selected: k === m.on })));
     on.onchange = () => { m.on = on.value; save(); };
-    const c = el("select", { "aria-label": "Model colour" }, ...F.filaments.map(h =>
+    const c = el("select", { "aria-label": "Model color" }, ...F.filaments.map(h =>
       el("option", { value: h, textContent: nice(nameOf(h)), selected: h === m.color })));
     c.onchange = () => { m.color = c.value; save(); };
     const rm = el("button", { className: "btn small", type: "button", textContent: "Remove" });
@@ -302,16 +302,16 @@ function modelsBlock() {
       el("div", { className: "row" },
         el("div", { className: "field", style: "flex:1 1 12rem" }, el("label", { textContent: "Name" }), name),
         el("div", { className: "field" }, el("label", { textContent: "Goes" }), on),
-        el("div", { className: "field" }, el("label", { textContent: "Colour" }), c)),
+        el("div", { className: "field" }, el("label", { textContent: "Color" }), c)),
       el("label", { className: "note", style: "display:flex;gap:.5rem;align-items:center" }, ldu,
-        "The file is drawn in LDraw units (otherwise millimetres at the original size, 1x)"),
+        "The file is drawn in LDraw units (otherwise millimeters at the original size, 1x)"),
       msg);
   });
   const add = el("button", { className: "btn small", type: "button", textContent: "Add your own model (STL)" });
   add.onclick = () => { F.models.push({ file: "", name: "", color: F.filaments[0], on: "head", ldu: false }); save(); render(); };
   return el("div", { style: "display:grid;gap:.75rem" },
     el("h3", { textContent: "Your own models" }),
-    el("p", { className: "note", textContent: "For hair, a hat or an accessory LDraw doesn't have. The file is taken as millimetres at the original size (1x) and grows with the figure. Draw it with z up and the front towards -y. Its origin (0, 0, 0) goes where it is placed: the centre of the top of the head, under the stud, or the middle of the hand's grip. It must be a closed solid under 200 mm. No room is cut in it: it is printed as it is." }),
+    el("p", { className: "note", textContent: "For hair, a hat or an accessory LDraw doesn't have. The file is taken as millimeters at the original size (1x) and grows with the figure. Draw it with z up and the front toward -y. Its origin (0, 0, 0) goes where it is placed: the center of the top of the head, under the stud, or the middle of the hand's grip. It must be a closed solid under 200 mm. No room is cut in it: it is printed as it is." }),
     ...rows, el("div", {}, add));
 }
 
@@ -432,7 +432,7 @@ function editor(r, p) {
       flat.replaceChildren(el("img", { src: got.png, alt: `${r.title}, flattened in your filaments` }));
       info.textContent = `This photo holds lines down to about ${got.finest_mm} mm at ${F.scale}x` +
         (got.finest_mm > 0.4 ? ": a closer or sharper photo would keep more." : " (finer than a 0.4 mm nozzle draws).");
-      found.replaceChildren(el("span", { className: "note", style: "width:100%", textContent: "Colours in the photo (click to add one as a filament):" }),
+      found.replaceChildren(el("span", { className: "note", style: "width:100%", textContent: "Colors in the photo (click to add one as a filament):" }),
         ...got.found.map(c => {
           const b = el("button", { type: "button", title: `${c.hex}: ${Math.round(c.share * 100)}% of the print` },
             el("span", { className: "swatch", style: `background:${c.hex}` }), `${nice(c.nearest)} ${Math.round(c.share * 100)}%`);

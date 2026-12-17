@@ -1,4 +1,4 @@
-"""The set as a 3D model (sets/model3d.py and the window's #model page): where each piece goes, in which colour,
+"""The set as a 3D model (sets/model3d.py and the window's #model page): where each piece goes, in which color,
 whether it is printed yet, and each part's shape for the window to draw."""
 
 import struct
@@ -51,7 +51,7 @@ def _boxes(sc):
     return out
 
 
-def test_a_model_puts_each_piece_where_its_file_does_in_its_colour(lib):
+def test_a_model_puts_each_piece_where_its_file_does_in_its_color(lib):
     s = importers.from_ldr(HOUSE, "cubes", "")
     store.save(s)
     sc = model3d.scene(s, 2)
@@ -95,7 +95,7 @@ def test_pieces_the_model_file_leaves_out_go_beside_it(lib):
     assert all(lo[0] > model_right for (lo, hi), p in zip(boxes, sc.pieces, strict=True) if p.step == sc.steps)
 
 
-def test_whats_printed_comes_from_the_tracker_and_survives_a_recolour(lib):
+def test_whats_printed_comes_from_the_tracker_and_survives_a_recolor(lib):
     s = importers.from_ldr(HOUSE, "cubes", "")
     store.save(s)
     build_set(s, 2, Tolerance.NORMAL, builder=PartBuilder(library=lib, remesher=PassThroughRemesher()))
@@ -108,7 +108,7 @@ def test_whats_printed_comes_from_the_tracker_and_survives_a_recolour(lib):
     assert (sc.tracked, sc.printed) == (True, 1)
     assert [p.color for p in sc.pieces if p.printed] == ["red"]
 
-    # printed red, then recoloured blue in the set: the model shows it blue, and still printed
+    # printed red, then recolored blue in the set: the model shows it blue, and still printed
     s2, n = store.recolor("cubes", "red", "blue")
     assert n == 1
     sc = model3d.scene(s2, 2, Tolerance.NORMAL)
@@ -214,16 +214,16 @@ def test_a_model_file_puts_a_parts_lists_pieces_where_it_has_them(lib):
     store.save(s)
     model = HOUSE + "1 2 0 -40 0 1 0 0 0 1 0 0 0 1 nosuch99.dat\n0 STEP\n"
     s, done = store.place("list", importers.model_steps("house.ldr", model))
-    # red and trans-clear as the model has them; its yellow is the set's orange (recoloured); two blue it doesn't
+    # red and trans-clear as the model has them; its yellow is the set's orange (recolored); two blue it doesn't
     # have; nosuch99 isn't in the set
-    assert (done.pieces, done.recoloured, done.left, done.dropped) == (3, 1, 2, 1)
+    assert (done.pieces, done.recolored, done.left, done.dropped) == (3, 1, 2, 1)
     sc = model3d.scene(s, 2)
     assert (sc.layout, sc.steps, sc.loose) == ("placed", 2, 2)
     assert [(p.color, p.step, p.matrix[3], p.matrix[7]) for p in sc.pieces[:3]] == [
         ("red", 0, 0, 0), ("orange", 0, 20, 0), ("trans-clear", 1, 10, -20)]
     assert [p.color for p in sc.pieces[3:]] == ["blue", "blue"]
 
-    # a recolour and a swap change the places too; forgetting the file packs them again
+    # a recolor and a swap change the places too; forgetting the file packs them again
     s, _ = store.recolor("list", "orange", "white")
     assert [pc.color for st in s.placed for pc in st.pieces] == ["red", "white", "trans-clear"]
     with pytest.raises(ValueError, match="no part 3001"):          # not in this LDraw library: refused

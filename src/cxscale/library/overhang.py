@@ -13,7 +13,7 @@ below, so the layers never see it, but it is the underside of an inverted slope 
 down (3960ps2) or 58846's tapered edge, and Bambu Studio calls it a floating cantilever and supports it.
 
 Each layer is compared with the one below, and with those ``FAR`` layers below: an underside that climbs a few degrees
-gains only a millimetre a layer, and the fourteen layers of it droop all the same (a hinge's finger at 8 degrees, the
+gains only a millimeter a layer, and the fourteen layers of it droop all the same (a hinge's finger at 8 degrees, the
 whole underside of a wedge at 18).
 """
 
@@ -80,7 +80,7 @@ def hanging(mesh: trimesh.Trimesh) -> Hanging | None:
         now = section(k)
         for back, out, thin in ((1, LINE_MM, 0.2), (TIP, 1.0, 0.1), *((n, n * GAIN_MM, 1.0) for n in FAR)):
             if k < back or k not in (tips if back == TIP else flat) or (back in FAR and k % 3):
-                continue                    # (two millimetres' worth: every third layer sees it all)
+                continue                    # (two millimeters' worth: every third layer sees it all)
             low = section(k - back)
             bare = now - low
             # nothing new, or only a slope's thin rim: spares the slow offset of the whole section

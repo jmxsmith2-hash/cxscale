@@ -2,11 +2,11 @@
 
 LDraw builds a gear from one tooth primitive per tooth (``tooth8.dat``, ``toothb20.dat`` ...), each placed
 at the root of its tooth with local +Y pointing out from the axle. Those placements give the gear's axle,
-centre, root radius and tooth count. The tooth profile itself comes from the repaired mesh: slicing it at a few heights, the
+center, root radius and tooth count. The tooth profile itself comes from the repaired mesh: slicing it at a few heights, the
 outline of a tooth at each radius gives its half-width.
 
-The flanks are then moved in by warping the mesh sideways, towards the middle of each tooth. Everything
-around a flank (from half way out from the tooth's centre line to half way across the gap) moves by the
+The flanks are then moved in by warping the mesh sideways, toward the middle of each tooth. Everything
+around a flank (from half way out from the tooth's center line to half way across the gap) moves by the
 whole amount, so the flank moves by exactly that even where its measured width is a little off; the middle
 of the tooth and the middle of the gap stay put and the stretch between takes up the slack, so the mesh
 never tears or folds and stays watertight. The gap floor (the root circle) and the hub don't move.
@@ -55,14 +55,14 @@ def _smooth(x: np.ndarray) -> np.ndarray:
 
 
 def gear_frame(tooth_origins: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
-    """(centre, axle, u, v) of the gear whose tooth primitives sit at ``tooth_origins``; None when they are not on a circle."""
+    """(center, axle, u, v) of the gear whose tooth primitives sit at ``tooth_origins``; None when they are not on a circle."""
     return _frame(np.asarray(tooth_origins, float))
 
 
-def _frame(centres: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
-    """(centre, axle, u, v) from the tooth origins, or None when they don't lie on a circle."""
-    centre = centres.mean(axis=0)
-    rel = centres - centre
+def _frame(centers: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
+    """(center, axle, u, v) from the tooth origins, or None when they don't lie on a circle."""
+    center = centers.mean(axis=0)
+    rel = centers - center
     _, s, vt = np.linalg.svd(rel)
     if s[0] < 1e-9 or s[2] > 0.05 * s[0]:
         return None
@@ -71,7 +71,7 @@ def _frame(centres: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.
     if np.linalg.norm(u) < 1e-9:
         return None
     u /= np.linalg.norm(u)
-    return centre, axle, u, np.cross(axle, u)
+    return center, axle, u, np.cross(axle, u)
 
 
 def ease_teeth(mesh: trimesh.Trimesh, tooth_origins: list[list[float]], flank_mm: float
@@ -79,22 +79,22 @@ def ease_teeth(mesh: trimesh.Trimesh, tooth_origins: list[list[float]], flank_mm
     """Move every tooth flank in by ``flank_mm`` (out, when it is negative). Returns (mesh, teeth eased); the input when it isn't a gear."""
     if len(tooth_origins) < MIN_TEETH or flank_mm == 0 or not mesh.is_watertight:
         return mesh, 0
-    centres = np.asarray(tooth_origins, float)
-    frame = _frame(centres)
+    centers = np.asarray(tooth_origins, float)
+    frame = _frame(centers)
     if frame is None:
         return mesh, 0
-    centre, axle, u, v = frame
-    n = len(centres)
+    center, axle, u, v = frame
+    n = len(centers)
     pitch = 2 * np.pi / n
 
-    rel = centres - centre
+    rel = centers - center
     root = float(np.linalg.norm(rel - np.outer(rel @ axle, axle), axis=1).mean())
     theta0 = np.arctan2(rel @ v, rel @ u)
     if np.max(np.abs(((theta0 + pitch / 2) % pitch) - pitch / 2)) > 0.1 * pitch:
         return mesh, 0                       # not evenly spaced: not a gear we understand
 
     verts = np.asarray(mesh.vertices)
-    vrel = verts - centre
+    vrel = verts - center
     t = vrel @ axle
     px, py = vrel @ u, vrel @ v
     r = np.hypot(px, py)
@@ -116,7 +116,7 @@ def ease_teeth(mesh: trimesh.Trimesh, tooth_origins: list[list[float]], flank_mm
     # off the outline (decimated meshes have long flat flanks with no vertices in the middle of them)
     radii = np.linspace(root + 0.2 * height, tip - 0.05 * height, RADII)
     heights = np.linspace(t0 + 0.06 * (t1 - t0), t1 - 0.06 * (t1 - t0), HEIGHTS)
-    half = measure.tooth_half_widths(mesh, centre, axle, u, v, n, radii, heights)
+    half = measure.tooth_half_widths(mesh, center, axle, u, v, n, radii, heights)
     mid_r = radii[RADII // 2]
     share = half[RADII // 2, HEIGHTS // 2] / (np.pi * mid_r / n)
     if not OCCUPANCY[0] <= share <= OCCUPANCY[1]:
@@ -125,9 +125,9 @@ def ease_teeth(mesh: trimesh.Trimesh, tooth_origins: list[list[float]], flank_mm
 
     # the flanks of a decimated mesh are a few long triangles; the thinning varies along them (it fades
     # in from the root), so split the faces in the teeth until each is short against the tooth height
-    verts, faces = _split_teeth(np.asarray(mesh.vertices), np.asarray(mesh.faces), centre, axle, u, v, root,
+    verts, faces = _split_teeth(np.asarray(mesh.vertices), np.asarray(mesh.faces), center, axle, u, v, root,
                                 height * MAX_EDGE)
-    vrel = verts - centre
+    vrel = verts - center
     t = vrel @ axle
     px, py = vrel @ u, vrel @ v
     r = np.hypot(px, py)
@@ -155,7 +155,7 @@ def ease_teeth(mesh: trimesh.Trimesh, tooth_origins: list[list[float]], flank_mm
 
     moved = verts.copy()
     idx = np.where(sel)[0]
-    moved[idx] = (centre + np.outer(ts, axle)
+    moved[idx] = (center + np.outer(ts, axle)
                   + np.outer(rs * np.cos(theta_new), u) + np.outer(rs * np.sin(theta_new), v))
     out = trimesh.Trimesh(moved, faces, process=False)
     wrong_way = out.volume < mesh.volume if flank_mm < 0 else out.volume > mesh.volume
@@ -189,7 +189,7 @@ def _accept(mesh: trimesh.Trimesh, out: trimesh.Trimesh, flank_mm: float) -> boo
 def ease_rack(mesh: trimesh.Trimesh, teeth: list[dict], flank_mm: float) -> tuple[trimesh.Trimesh, int]:
     """Move the flanks of a rack's teeth in by ``flank_mm`` (out, when negative). Returns (mesh, teeth eased).
 
-    ``teeth`` are the tooth primitives, in millimetres: ``c`` the middle of the root, ``a`` the way the tooth
+    ``teeth`` are the tooth primitives, in millimeters: ``c`` the middle of the root, ``a`` the way the tooth
     points, ``x`` the way the teeth repeat, ``len`` the tooth's height and ``r`` half its width at the root.
     The tooth is LDraw's own trapezoid, so its width at each height is known and is not measured.
 
@@ -197,7 +197,7 @@ def ease_rack(mesh: trimesh.Trimesh, teeth: list[dict], flank_mm: float) -> tupl
     is then measured outwards from the axis, and what lies beyond the end teeth (the end of the rack) is left alone.
 
     Teeth that stand in one line facing one way are a row, and each row is eased by itself: a rack with teeth
-    on two sides has two, and a tooth on its own (round the end of a rack) has no neighbours to space it by and
+    on two sides has two, and a tooth on its own (round the end of a rack) has no neighbors to space it by and
     is left as it is.
     """
     if flank_mm == 0 or not mesh.is_watertight:
@@ -264,18 +264,18 @@ def fold_to(x: np.ndarray, pitch: float) -> np.ndarray:
     return (np.asarray(x) + pitch / 2) % pitch - pitch / 2
 
 
-def ease_worm(mesh: trimesh.Trimesh, centre: np.ndarray, axle: np.ndarray, lead: float, root: float,
+def ease_worm(mesh: trimesh.Trimesh, center: np.ndarray, axle: np.ndarray, lead: float, root: float,
               flank_mm: float) -> tuple[trimesh.Trimesh, int]:
     """Move the flanks of a worm's thread in by ``flank_mm`` (out, when negative). Returns (mesh, turns eased).
 
-    ``centre`` is a point on the axle, ``lead`` how far the thread climbs in one turn and ``root`` the radius
-    it stands on (all in millimetres). Which way the thread winds, and where it is, are read from the mesh.
+    ``center`` is a point on the axle, ``lead`` how far the thread climbs in one turn and ``root`` the radius
+    it stands on (all in millimeters). Which way the thread winds, and where it is, are read from the mesh.
     """
     if flank_mm == 0 or not mesh.is_watertight or lead <= 0:
         return mesh, 0
-    centre, axle = np.asarray(centre, float), np.asarray(axle, float) / np.linalg.norm(axle)
+    center, axle = np.asarray(center, float), np.asarray(axle, float) / np.linalg.norm(axle)
     u, v = measure.frame(axle)
-    rel = np.asarray(mesh.vertices) - centre
+    rel = np.asarray(mesh.vertices) - center
     r = np.hypot(rel @ u, rel @ v)
     thread = r > root + 0.5 * (float(r.max()) - root)
     if not thread.any():
@@ -286,7 +286,7 @@ def ease_worm(mesh: trimesh.Trimesh, centre: np.ndarray, axle: np.ndarray, lead:
     angles = np.linspace(0, 2 * np.pi, WORM_ANGLES, endpoint=False)
     hands = []
     for hand in (lead, -lead):               # right hand, left hand: the one whose flanks line up from angle to angle
-        near_tip = measure.worm_crossings(mesh, centre, axle, u, v, hand, root + WORM_NEAR_TIP * height, angles, (z0, z1))
+        near_tip = measure.worm_crossings(mesh, center, axle, u, v, hand, root + WORM_NEAR_TIP * height, angles, (z0, z1))
         hands.append((*measure.worm_phase(near_tip, hand), hand))
     (phase, agree, hand), (_, other, _) = sorted(hands, key=lambda found: -found[1])
     if agree < WORM_AGREE or agree < 2 * other:
@@ -294,15 +294,15 @@ def ease_worm(mesh: trimesh.Trimesh, centre: np.ndarray, axle: np.ndarray, lead:
     radii = np.linspace(root + 0.2 * height, tip - 0.05 * height, RADII)
     half = np.zeros(RADII)
     for i, rr in enumerate(radii):
-        found = np.concatenate(measure.worm_crossings(mesh, centre, axle, u, v, hand, rr, angles, (z0, z1)))
+        found = np.concatenate(measure.worm_crossings(mesh, center, axle, u, v, hand, rr, angles, (z0, z1)))
         if len(found):
             half[i] = float(np.percentile(np.abs(fold_to(found - phase, lead)), 90))   # the ends of the thread taper off
     if not OCCUPANCY[0] <= half[RADII // 2] / (lead / 2) <= OCCUPANCY[1]:
         return mesh, 0
 
-    verts, faces = _split_teeth(np.asarray(mesh.vertices), np.asarray(mesh.faces), centre, axle, u, v, root,
+    verts, faces = _split_teeth(np.asarray(mesh.vertices), np.asarray(mesh.faces), center, axle, u, v, root,
                                 height * MAX_EDGE)
-    rel = verts - centre
+    rel = verts - center
     px, py, t = rel @ u, rel @ v, rel @ axle
     r = np.hypot(px, py)
     sel = (r > root) & (t >= z0 - 0.02 * lead) & (t <= z1 + 0.02 * lead)
@@ -339,11 +339,11 @@ def _split_face(vs: tuple[int, int, int], mids: tuple[int, int, int]) -> list[tu
     return [(m1, q, m2), (p, m1, m2), (p, m2, r)]
 
 
-def _split_teeth(verts: np.ndarray, faces: np.ndarray, centre: np.ndarray, axle: np.ndarray, u: np.ndarray,
+def _split_teeth(verts: np.ndarray, faces: np.ndarray, center: np.ndarray, axle: np.ndarray, u: np.ndarray,
                  v: np.ndarray, root: float, max_edge: float) -> tuple[np.ndarray, np.ndarray]:
     """Split the edges in the teeth (radius above the root) that climb more than ``max_edge`` in radius, over and over."""
     def radius(verts: np.ndarray) -> np.ndarray:
-        rel = verts - centre
+        rel = verts - center
         return np.hypot(rel @ u, rel @ v)
     return _split(verts, faces, radius, root, max_edge)
 
@@ -353,7 +353,7 @@ def _split(verts: np.ndarray, faces: np.ndarray, level: Callable[[np.ndarray], n
     """Split the edges above ``root`` that climb more than ``max_edge`` in ``level`` (a height for each vertex).
 
     A face with some of its edges split is cut to match, so the mesh stays closed and no face outside the
-    teeth is touched more than its neighbours need.
+    teeth is touched more than its neighbors need.
     """
     limit = MAX_GROWTH * len(faces)          # relative to the part, so a big gear at a big scale is not cut short
     for _ in range(MAX_SPLITS):

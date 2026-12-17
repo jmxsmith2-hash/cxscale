@@ -17,12 +17,12 @@ from cxscale.sets import colors
 
 
 def cmd_filament(args: argparse.Namespace) -> int:
-    """The filament you have, by colour: cxscale filament red 1000 (or +1000 for a new spool, 0 to stop counting)."""
+    """The filament you have, by color: cxscale filament red 1000 (or +1000 for a new spool, 0 to stop counting)."""
     st = settings_mod.load()
     if args.color is not None:
-        name = colors.normalise(args.color)
+        name = colors.normalize(args.color)
         if name == colors.UNKNOWN:
-            print(f"{args.color!r} isn't a colour CXscale knows (see a set's parts list for the names)", file=sys.stderr)
+            print(f"{args.color!r} isn't a color CXscale knows (see a set's parts list for the names)", file=sys.stderr)
             return 2
         if args.grams is None:
             print("say how many grams: cxscale filament red 1000 (+1000 adds a spool, 0 stops counting it)",

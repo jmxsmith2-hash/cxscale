@@ -90,9 +90,9 @@ def test_a_set_from_a_file_is_named_by_its_title_then_its_file_then_its_id():
 
 # -- Rebrickable ---------------------------------------------------------------------------------------------
 
-def _part(num, ldraw, color_name, ldraw_colour, qty, spare=False):
+def _part(num, ldraw, color_name, ldraw_color, qty, spare=False):
     return {"part": {"part_num": num, "external_ids": {"LDraw": [ldraw]} if ldraw else {}},
-            "color": {"name": color_name, "external_ids": {"LDraw": {"ext_ids": [ldraw_colour]}}},
+            "color": {"name": color_name, "external_ids": {"LDraw": {"ext_ids": [ldraw_color]}}},
             "quantity": qty, "is_spare": spare}
 
 
@@ -194,7 +194,7 @@ def library(tmp_path, monkeypatch):
 
 
 def test_rebrickable_says_what_it_guessed_or_dropped(rebrickable, library):
-    extra = [_part("9999", None, "Weird", 9999, 2),         # a colour code and name that aren't in the table
+    extra = [_part("9999", None, "Weird", 9999, 2),         # a color code and name that aren't in the table
              _part("x-y", "x y", "Red", 4, 1),              # a part id that can't be looked up
              _part("87654", None, "Red", 4, 5)]             # no LDraw number, and not in the library
     PAGES["/sets/42115-1/parts/?page=2"]["results"] += extra
@@ -207,7 +207,7 @@ def test_rebrickable_says_what_it_guessed_or_dropped(rebrickable, library):
     assert kinds[("part_id", "87654")].used == "87654" and kinds[("part_id", "87654")].pieces == 5
     assert ("part_id", "3001") not in kinds                 # Rebrickable's number is LDraw's: it is in the library
     assert ("part_id", "32316") not in kinds                # it has an LDraw number
-    assert kinds[("colour_unknown", "Weird")].pieces == 2
+    assert kinds[("color_unknown", "Weird")].pieces == 2
     assert kinds[("dropped", "x y")].pieces == 1
     assert ("x y", "red") not in _counts(s)
     assert any("not in your LDraw library" in line for line in report.lines())
@@ -220,7 +220,7 @@ def test_without_a_library_rebrickables_own_numbers_are_taken_quietly(rebrickabl
     assert not [n for n in report.notes if n.kind == "part_id"]
 
 
-def test_a_colour_without_an_ldraw_match_is_named_by_its_name(monkeypatch):
+def test_a_color_without_an_ldraw_match_is_named_by_its_name(monkeypatch):
     pages = {"/sets/42115-1/": PAGES["/sets/42115-1/"],
              "/sets/42115-1/parts/": {"results": [_part("3001", None, "Dark Bluish Gray", 9999, 2)]},
              "/sets/42115-1/minifigures/": {"results": []}}
@@ -229,12 +229,12 @@ def test_a_colour_without_an_ldraw_match_is_named_by_its_name(monkeypatch):
         .replace("?page_size=1000", "")])
     report = importers.ImportReport()
     s = importers.from_rebrickable("42115", "k", report=report)
-    assert _counts(s) == {("3001", "dark-bluish-grey"): 2}
-    guess = next(n for n in report.notes if n.kind == "colour_guess")
-    assert (guess.what, guess.used, guess.pieces) == ("Dark Bluish Gray", "dark-bluish-grey", 2)
+    assert _counts(s) == {("3001", "dark-bluish-gray"): 2}
+    guess = next(n for n in report.notes if n.kind == "color_guess")
+    assert (guess.what, guess.used, guess.pieces) == ("Dark Bluish Gray", "dark-bluish-gray", 2)
 
 
-def test_an_ldr_reports_unknown_colours_and_parts_it_leaves_out():
+def test_an_ldr_reports_unknown_colors_and_parts_it_leaves_out():
     text = ("1 4 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n"
             "1 9999 0 0 0 1 0 0 0 1 0 0 0 1 3002.dat\n"
             "1 4 0 0 0 1 0 0 0 1 0 0 0 1 mycustom!.dat\n")
@@ -242,7 +242,7 @@ def test_an_ldr_reports_unknown_colours_and_parts_it_leaves_out():
     s = importers.from_ldr(text, "x", "x", report)
     assert _counts(s) == {("3001", "red"): 1, ("3002", "unknown"): 1}
     kinds = {n.kind: n for n in report.notes}
-    assert kinds["colour_unknown"].what == "code 9999" and kinds["dropped"].what == "mycustom!.dat"
+    assert kinds["color_unknown"].what == "code 9999" and kinds["dropped"].what == "mycustom!.dat"
 
 
 def test_a_csv_reports_the_rows_it_skipped():
@@ -250,7 +250,7 @@ def test_a_csv_reports_the_rows_it_skipped():
     s = importers.from_csv("Part,Color,Quantity\n3001,Red,2\nbad part!,Red,1\n3002,Mauve,3\n3003,Red,x\n",
                            "x", "x", report)
     assert _counts(s) == {("3001", "red"): 2, ("3002", "unknown"): 3}
-    assert {(n.kind, n.what) for n in report.notes} == {("dropped", "bad part!"), ("colour_unknown", "Mauve"),
+    assert {(n.kind, n.what) for n in report.notes} == {("dropped", "bad part!"), ("color_unknown", "Mauve"),
                                                           ("dropped", "3003")}
 
 
@@ -260,7 +260,7 @@ def test_the_window_and_the_command_line_show_the_report(rebrickable, capsys, mo
     c = TestClient(create_app())
     r = c.post("/api/sets/import", json={"filename": "a.ldr", "id": "rep", "name": "Rep",
                                          "text": "1 9999 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n"}, headers=H)
-    assert r.status_code == 200 and r.json()["report"][0]["kind"] == "colour_unknown"
+    assert r.status_code == 200 and r.json()["report"][0]["kind"] == "color_unknown"
     assert "not known" in r.json()["report"][0]["line"]
     r = c.post("/api/sets/fetch", json={"number": "42115-1", "key": "k"}, headers=H)
     assert any(n["kind"] == "part_id" for n in r.json()["report"])

@@ -32,7 +32,7 @@ def _edge_points(tris: np.ndarray) -> np.ndarray:
 
 def _write_head(root: Path) -> None:
     """A can like a printed minifigure head: the back half a 2-4cyli, the front half drawn by hand on the 16-gon's
-    facets, with a print on the middle six (four triangles round an odd point, in colour 4) and the two next to
+    facets, with a print on the middle six (four triangles round an odd point, in color 4) and the two next to
     the cylinder fanned to meet its full-height side; discs on top and bottom."""
     (root / "p").mkdir(parents=True)
     (root / "parts").mkdir()

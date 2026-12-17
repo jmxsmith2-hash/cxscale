@@ -2,12 +2,12 @@
 
 Each step is an isometric drawing of the model so far (LDraw's -y is up), made with Pillow: every piece's
 triangles from the LDraw library, placed with the piece's matrix, sorted back to front and filled in the piece's
-colour, shaded by the angle of the face to a light. The pieces a step adds are drawn at full strength and the
+color, shaded by the angle of the face to a light. The pieces a step adds are drawn at full strength and the
 earlier ones faded. All the triangles of the model are projected and sorted once; a step draws the ones of its
 pieces and the earlier steps' from that one list, so the cost grows with the steps but never re-projects.
 Each triangle is filled once, as its number, into a picture of which triangle shows at each pixel (``layers``),
-carried from step to step; a step's picture is that coloured in (``step_picture``). The pixels are the same as
-filling every triangle of every step again in colour (``draw_step``), which took most of the time.
+carried from step to step; a step's picture is that colored in (``step_picture``). The pixels are the same as
+filling every triangle of every step again in color (``draw_step``), which took most of the time.
 A part is drawn from at most ``triangle_budget / pieces`` of its largest triangles (never fewer than ``MIN_TRIS``),
 which keeps a 400 piece model quick.
 """
@@ -37,8 +37,8 @@ INDEX = "index.html"
 SIZE = (800, 600)               # a step's picture, in pixels
 SUPERSAMPLE = 2                 # drawn this many times bigger and shrunk, which smooths the edges
 BACKGROUND = (246, 246, 243)
-FADE = 0.55                     # how far earlier pieces are mixed towards the background
-LIGHT = np.array([0.35, 0.85, 0.4])      # towards the light, y up
+FADE = 0.55                     # how far earlier pieces are mixed toward the background
+LIGHT = np.array([0.35, 0.85, 0.4])      # toward the light, y up
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
 TRIANGLE_BUDGET = 90000
 MIN_TRIS = 120
@@ -97,7 +97,7 @@ def prepare(steps: list[Step], library: Library, triangle_budget: int = TRIANGLE
     pts: list[np.ndarray] = []
     shade: list[np.ndarray] = []
     owner: list[np.ndarray] = []
-    colour: list[np.ndarray] = []
+    color: list[np.ndarray] = []
     for i, p in pieces:
         tris = _part_triangles(library, cache, p.id, cap)
         if tris is None:
@@ -111,14 +111,14 @@ def prepare(steps: list[Step], library: Library, triangle_budget: int = TRIANGLE
         pts.append(world)
         shade.append(0.5 + 0.5 * np.abs(n @ LIGHT))
         owner.append(np.full(len(world), i))
-        colour.append(np.tile(_rgb(colors.hex_of(p.color)), (len(world), 1)))
+        color.append(np.tile(_rgb(colors.hex_of(p.color)), (len(world), 1)))
     if not pts:
         return None
     world = np.concatenate(pts)
     screen, depth = _project(world)
     order = np.argsort(depth.mean(axis=1), kind="stable")             # far to near
     screen, step = screen[order], np.concatenate(owner)[order]
-    base = np.concatenate(colour)[order] * np.concatenate(shade)[order][:, None]
+    base = np.concatenate(color)[order] * np.concatenate(shade)[order][:, None]
     bg = np.array(BACKGROUND, dtype=np.float64)
     faded = base * (1 - FADE) + bg * FADE
     lo, hi = screen.reshape(-1, 2).min(axis=0), screen.reshape(-1, 2).max(axis=0)
@@ -134,8 +134,8 @@ def prepare(steps: list[Step], library: Library, triangle_budget: int = TRIANGLE
 
 
 def _inks(d: Drawing, dr: ImageDraw.ImageDraw) -> tuple[np.ndarray, np.ndarray]:
-    """Each triangle's colour, full and faded, as Pillow's own ink numbers: worked out once per colour, not once a
-    triangle (``ImageDraw.polygon`` converts its colour on every call, which took as long as the drawing)."""
+    """Each triangle's color, full and faded, as Pillow's own ink numbers: worked out once per color, not once a
+    triangle (``ImageDraw.polygon`` converts its color on every call, which took as long as the drawing)."""
     seen: dict[tuple[int, int, int], int] = {}
 
     def ink(c: tuple[int, int, int]) -> int:
@@ -149,7 +149,7 @@ def _inks(d: Drawing, dr: ImageDraw.ImageDraw) -> tuple[np.ndarray, np.ndarray]:
 def draw_step(d: Drawing, index: int) -> Image.Image:
     """The model as it is after step ``index`` (from 0).
 
-    Each triangle is filled, edge included, in its colour: what ``ImageDraw.polygon(xy, fill=c, outline=c)`` does
+    Each triangle is filled, edge included, in its color: what ``ImageDraw.polygon(xy, fill=c, outline=c)`` does
     (one filled polygon, as the outline is the same ink), called on Pillow's drawing directly with the ink worked out
     beforehand, so the pictures are the same, pixel for pixel."""
     big = (SIZE[0] * SUPERSAMPLE, SIZE[1] * SUPERSAMPLE)
@@ -170,7 +170,7 @@ def layers(d: Drawing, count: int) -> Iterator[tuple[np.ndarray, np.ndarray]]:
     """Step by step (``count`` of them), which triangle shows at each pixel of the drawing (its number; -1 where
     none does) and the triangles the step adds.
 
-    Filled far to near, a pixel is the colour of the last triangle over it, which is the one with the highest
+    Filled far to near, a pixel is the color of the last triangle over it, which is the one with the highest
     number. So each step's triangles are filled once, as their numbers, and kept with the earlier steps' by the
     larger number at each pixel: the same pixels as filling them all again for every step, from one fill each.
     The array given is the one carried on: copy it to keep it past the next step."""
@@ -191,7 +191,7 @@ def layers(d: Drawing, count: int) -> Iterator[tuple[np.ndarray, np.ndarray]]:
 
 
 def step_picture(d: Drawing, shown: np.ndarray, mine: np.ndarray) -> Image.Image:
-    """A step's picture from ``layers``: its own triangles in full colour, the earlier ones faded, shrunk to
+    """A step's picture from ``layers``: its own triangles in full color, the earlier ones faded, shrunk to
     ``SIZE``. The same pixels as ``draw_step``."""
     if d.tables is None:
         d.tables = (np.array(d.full, dtype=np.uint8).reshape(-1, 3),
@@ -307,7 +307,7 @@ def _table(counts: dict[tuple[str, str], int], library: Library, plates_of: dict
         f"<td>{_swatch(color)}{html.escape(color.replace('-', ' '))}</td>"
         f"<td>{html.escape(_plates_text(plates_of.get((pid, color), [])))}</td></tr>"
         for (pid, color), n in counts.items())
-    return (f"<table><thead><tr><th>Qty</th><th>Part</th><th>Name</th><th>Colour</th><th>Printed on</th></tr></thead>"
+    return (f"<table><thead><tr><th>Qty</th><th>Part</th><th>Name</th><th>Color</th><th>Printed on</th></tr></thead>"
             f"<tbody>{rows}</tbody></table>")
 
 
@@ -324,7 +324,7 @@ def write(steps: list[Step], library: Library, out: Path, title: str,
           files_of_step: dict[int, list[str]] | None = None, labels: list[str] | None = None,
           stems: list[str] | None = None) -> str | None:
     """Write ``out/instructions``: ``step-001.png`` ... and ``index.html`` (the pictures inside it too, so the one
-    file opens anywhere). ``plates_of`` gives the plate numbers of each (part id, colour); ``files_of_step`` the
+    file opens anywhere). ``plates_of`` gives the plate numbers of each (part id, color); ``files_of_step`` the
     plate file(s) of each step (0 is the first) when each step has its own. ``labels`` and ``stems`` name the steps
     (``SetDef.step_labels`` / ``step_stems``: "Minifigure 1" and its picture "minifigure-1.png", then "1", "2" ...);
     by default they count from 1. Returns the page's path relative to ``out``, or None when no part of the model
@@ -343,7 +343,7 @@ def write(steps: list[Step], library: Library, out: Path, title: str,
     headings = [lab if lab.startswith(FIGURE_STEP) else f"Step {lab} of {building}" for lab in labels]
 
     def picture(i: int, shown: np.ndarray, mine: np.ndarray) -> str:
-        """Step ``i``'s picture, coloured in, shrunk, saved, and as base64 for the page. Pillow lets other threads
+        """Step ``i``'s picture, colored in, shrunk, saved, and as base64 for the page. Pillow lets other threads
         run while it shrinks and packs a picture, so several steps are finished at once while the next is filled.
         Packed at zlib's usual level: the same pixels (PNG loses nothing) about three times as quickly as
         ``optimize``, for a file about 1% bigger."""
@@ -390,7 +390,7 @@ def write(steps: list[Step], library: Library, out: Path, title: str,
     return f"{FOLDER}/{INDEX}"
 
 
-MODEL_INTRO = "{count}. The pieces a step adds are in colour, the ones already built are faded."
+MODEL_INTRO = "{count}. The pieces a step adds are in color, the ones already built are faded."
 BOOKLET_INTRO = ("{count} steps, from the set's printed instructions: each step's pieces, and where they are printed. "
                  "Follow the booklet's pictures to build; the page numbers are the booklet's.")
 

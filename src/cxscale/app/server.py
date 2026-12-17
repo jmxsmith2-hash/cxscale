@@ -44,7 +44,7 @@ from cxscale.sets.run import build_set
 
 ASSET = re.compile(r"^(app\.css|js/[a-z]{1,20}\.js|vendor/three\.module\.min\.js|fonts/(outfit|figtree)\.woff2)$")
 # ^ the page's own files under /static/: its stylesheet, scripts, the 3D library and the two typefaces
-PART_FILE = re.compile(r"^[A-Za-z0-9_-]{1,60}/[^/\\]{1,200}\.3mf$")     # a built part's file: <colour>/<name>.3mf
+PART_FILE = re.compile(r"^[A-Za-z0-9_-]{1,60}/[^/\\]{1,200}\.3mf$")     # a built part's file: <color>/<name>.3mf
 HEADER = "x-cxscale"          # every change must carry it: a page on another site cannot add a header
 
 
@@ -53,7 +53,7 @@ class BuildBody(BaseModel):
     scale: float
     clearance: str | None = None
     gap_mm: float | None = None     # space between parts on a plate; None: the saved setting
-    merge_prints: bool | None = None    # fit a print's colours to the AMS; None: the saved setting
+    merge_prints: bool | None = None    # fit a print's colors to the AMS; None: the saved setting
     force: bool = False                 # build again even when nothing changed since the last build
     by_step: bool | None = None         # plates in building-step order; None: the saved setting
     step_files: bool | None = None      # ... each step a file of its own; None: the saved setting
@@ -78,7 +78,7 @@ class OpenBody(BaseModel):
     set: str | None = None          # a build's folder; with none of these, the folder holding every build
     scale: float | None = None
     clearance: str | None = None
-    display: str | None = None      # a scale display's colour: its folder, at ``clearance``
+    display: str | None = None      # a scale display's color: its folder, at ``clearance``
     plates: bool = False            # with ``set``: the build's plates folder
     minifigures: bool = False          # with ``set``: the build's minifigures folder
     instructions: bool = False      # with ``set``: open the build's building instructions page in the browser
@@ -558,7 +558,7 @@ def create_app(apart: bool = False) -> FastAPI:
         except ValueError as e:
             raise HTTPException(400, str(e)) from None
         if body.color not in colors.HEX:
-            raise HTTPException(400, f"not a colour CXscale knows: {body.color}")
+            raise HTTPException(400, f"not a color CXscale knows: {body.color}")
         job_id = uuid.uuid4().hex[:12]
         job = jobs[job_id] = Job()
 
@@ -718,7 +718,7 @@ def create_app(apart: bool = False) -> FastAPI:
             from cxscale.outputs import display
 
             if body.display not in colors.HEX:
-                raise HTTPException(400, "not a colour CXscale knows")
+                raise HTTPException(400, "not a color CXscale knows")
             try:
                 folder = display.out_folder(parse(body.clearance or ""), body.display)
             except ValueError as e:
@@ -774,7 +774,7 @@ def create_app(apart: bool = False) -> FastAPI:
     @app.get("/api/part-mesh")
     def part_mesh(set: str, scale: float, clearance: str, file: str) -> Response:
         """One built part's shape, as binary STL, for the window's 3D view. Only a part file of that build, named
-        as the build names it (``<colour folder>/<file>.3mf``): nothing else on the computer can be read this way."""
+        as the build names it (``<color folder>/<file>.3mf``): nothing else on the computer can be read this way."""
         if not PART_FILE.match(file):
             raise HTTPException(400, "not one of the build's part files")
         try:

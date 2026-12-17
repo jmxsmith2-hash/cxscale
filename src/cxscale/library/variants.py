@@ -3,7 +3,7 @@
 Of LDraw's 21,000 parts, over 8,000 are another part with a pattern (3001p01 is 3001), and remeshing the half of them
 that LDraw leaves open makes the same solids again and again. Here LDraw's own surfaces are compared, and the plain
 part's solid is taken only when they are the same all over: the same box, the same studs, tubes and holes, and points
-all over either surface on the other. A part that differs at all (another mould, a sticker with a thickness of its own) is made from its own file.
+all over either surface on the other. A part that differs at all (another mold, a sticker with a thickness of its own) is made from its own file.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from cxscale.library.geometry import hole_axes
 
 PRINTED = re.compile(r"^(.*\d[a-z]?)p[a-z0-9]{2,4}$")     # 3001p01, 3626cps2, 973psz: LDraw's numbers for a printed part
 BOX_LDU = 0.02
-SURFACE_LDU = 0.06       # the pattern on a curve is drawn in flats of its own: a fiftieth of a millimetre at 1x
+SURFACE_LDU = 0.06       # the pattern on a curve is drawn in flats of its own: a fiftieth of a millimeter at 1x
 AREA_SHARE = 0.01
 POINTS = 1200            # on each surface
 

@@ -36,7 +36,7 @@ async function api(path, method, body) {
 }
 
 // The server words its refusals as the end of a sentence ("give the set's number, like 10019-1"): shown on their own,
-// they start with a capital and end with a full stop. A path or a part number at the start is left as it is.
+// they start with a capital and end with a period. A path or a part number at the start is left as it is.
 function sentence(text) {
   const t = (text || "").trim();
   if (!t) return t;
@@ -171,8 +171,8 @@ function cardTitle(icon, title, sub) {
   return el("div", { className: "card-title" }, el("span", { className: "ico ico-" + icon }, ico(icon)),
     el("div", {}, el("h2", { textContent: title }), sub ? el("p", { textContent: sub }) : null));
 }
-// A set's mark: a 1x2 brick in a colour picked from its number (so each set keeps its own), with the number's first
-// characters. Brick colours, a little muted, all dark enough for white letters (4.5:1, tests/test_colours.py).
+// A set's mark: a 1x2 brick in a color picked from its number (so each set keeps its own), with the number's first
+// characters. Brick colors, a little muted, all dark enough for white letters (4.5:1, tests/test_colors.py).
 const SWATCHES = ["#C23B22", "#1F5FA8", "#946C08", "#2F7D4A", "#AE541A", "#7A5B3A", "#4E4A44", "#1F7F86", "#6B4B8F", "#557459"];
 function swatchFor(id) {
   let h = 0;

@@ -1,7 +1,7 @@
 {
   "id": "42233-6",
   "name": "42233 Excavator",
-  "notes": "Parts identified from sibling sets' geometry; quantities are not known yet (1 each) and colours are not set. The bucket halves are not modelled. Parts the LDraw library lacks are listed under missing. See excavator/README.md for the evidence and the known gaps.",
+  "notes": "Parts identified from sibling sets' geometry; quantities are not known yet (1 each) and colors are not set. The bucket halves are not modeled. Parts the LDraw library lacks are listed under missing. See excavator/README.md for the evidence and the known gaps.",
   "parts": [
     {
       "id": "32316",

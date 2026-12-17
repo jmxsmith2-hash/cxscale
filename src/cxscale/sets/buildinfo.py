@@ -6,14 +6,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from cxscale.core import settings as settings_mod
 from cxscale.core.paths import builds_dir
 from cxscale.core.scale import label
 from cxscale.core.tolerance import Tolerance
 from cxscale.library.build import PartResult
-from cxscale.library.ldraw import MAIN_COLOUR, Library
+from cxscale.library.ldraw import MAIN_COLOR, Library
 from cxscale.outputs import bambu
 from cxscale.outputs.threemf import Filament
 from cxscale.sets import colors
@@ -31,25 +31,40 @@ class PlatePart(BaseModel):
     brim: bool = False              # ... and a brim round it
     across_deg: float | None = None     # lies across the plate at this angle (it fits no other way)
     piece: str = ""                 # one piece of a part too big for the bed ("piece 2 of 3", "pin"), else ""
-    color: str = ""                 # its colour when the plate has several (plates by step), else "": the plate's
+    color: str = ""                 # its color when the plate has several (plates by step), else "": the plate's
     material: str = "PLA"           # "TPU": a cloth part, printed flat in TPU
+
+    @field_validator("color")
+    @classmethod
+    def _color(cls, v: str) -> str:
+        return colors.renamed(v)          # a build made before colors were spelled the American way
 
 
 class PlateInfo(BaseModel):
-    """One plate: its number in the set (plates are numbered through the whole set), its one colour, the file and
+    """One plate: its number in the set (plates are numbered through the whole set), its one color, the file and
     the plate of that file that holds it, and the copies of each part on it."""
     number: int
-    color: str                      # its colour; with several (plates by step), the one most of its pieces are
+    color: str                      # its color; with several (plates by step), the one most of its pieces are
     file: str
     file_plate: int
     pieces: int
     parts: list[PlatePart]
-    colors: list[str] = []          # every colour on it, when it has more than one
+    colors: list[str] = []          # every color on it, when it has more than one
     steps: list[int] = []           # plates by step: the building steps (1 is the first) its pieces are for
     step_labels: list[str] = []     # ... and what those steps are called ("Minifigure 1", "7": SetDef.step_labels)
     by_object: bool = False         # printed one piece at a time (Bambu Studio's "by object"): one change a piece
     material: str = "PLA"           # "TPU": the cloth parts' plates, each its own (its slot is the printer's TPU)
     minifigure: bool = False        # it has mini figure parts, and nothing else
+
+    @field_validator("color")
+    @classmethod
+    def _color(cls, v: str) -> str:
+        return colors.renamed(v)
+
+    @field_validator("colors")
+    @classmethod
+    def _colors(cls, v: list[str]) -> list[str]:
+        return [colors.renamed(c) for c in v]
 
     @property
     def all_colors(self) -> list[str]:
@@ -97,7 +112,7 @@ class BuiltPart(BaseModel):
     print_changes: int = 0
     print_purge_g: float = 0.0
     print_hours: float = 0.0
-    plain: bool = False             # printed plain, in its own colour, as the set asks (``SetDef.plain``)
+    plain: bool = False             # printed plain, in its own color, as the set asks (``SetDef.plain``)
     error: str | None = None
 
 
@@ -140,11 +155,11 @@ def out_folder(set_id: str, scale: float, tol: Tolerance, draft: bool | None = N
     return builds_dir() / set_id / (f"{label(scale)}-{tol.value}" + ("-draft" if draft else ""))
 
 
-ALL_FOLDER = "all_parts"        # every part again, in one folder, beside the colour folders
-PLATES_FOLDER = "plates"        # one file per colour with all its parts in it, and one with every colour
+ALL_FOLDER = "all_parts"        # every part again, in one folder, beside the color folders
+PLATES_FOLDER = "plates"        # one file per color with all its parts in it, and one with every color
 MINIFIGURE_FOLDER = "minifigures"     # the minifigure parts again (body, hair, accessories), and minifigures.3mf with them all
 MINIFIGURE_PLATES = "minifigures.3mf"
-ALL_COLOURS = "all_colours"
+ALL_COLORS = "all_colors"
 BY_STEP = "by_step"            # plates by building step: the one plate file, in building order
 STEPS_FOLDER = "steps"         # plates by building step, a file for each step: plates/steps/step-001.3mf ...
 NOT_IN_A_STEP = "not_in_a_step"     # ... and the pieces no step adds (spares), after the last
@@ -175,7 +190,7 @@ FIGURES = 1 << 20       # added to the group of a mini figure part's plates: aft
 
 
 def _plate_name(color: str, material: str = "PLA", figure: bool = False) -> str:
-    """The plate file of a colour: "black", and "black_tpu" for the cloth parts in black (TPU, plates of their own).
+    """The plate file of a color: "black", and "black_tpu" for the cloth parts in black (TPU, plates of their own).
     The mini figure parts' plates are in the minifigures folder's file instead (but for cloth)."""
     if figure and material != bambu.TPU:
         return MINIFIGURE_FOLDER
@@ -189,8 +204,8 @@ def _file_name(r: PartResult, color: str, qty: int, material: str = "PLA") -> st
 
 
 def pattern_filament(code: int, library: Library | None = None) -> Filament:
-    """The filament for an LDraw colour code that a printed pattern uses."""
-    known = colors.of_code(code) or (library.colour(code) if library else None)
+    """The filament for an LDraw color code that a printed pattern uses."""
+    known = colors.of_code(code) or (library.color(code) if library else None)
     if known is None:
         return Filament(colors.UNKNOWN, colors.hex_of(colors.UNKNOWN))
     name = colors.slug(known[0])
@@ -220,11 +235,11 @@ def mixed_clearances(out: Path, scale: float, tol: Tolerance) -> list[str]:
 
 
 def filament_slots(s: SetDef, patterns: list[Filament] | None = None, tpu: set[str] | None = None) -> list[Filament]:
-    """The set's colours as filament slots: the colour with the most pieces is slot 1.
+    """The set's colors as filament slots: the color with the most pieces is slot 1.
 
-    Every file of a build uses this one list, so a colour is the same slot in all of them. The colours that
-    only printed patterns use (``patterns``) come after the parts' colours, by name. The parts in ``tpu`` (cloth)
-    have TPU slots of their own, one for each of their colours, last.
+    Every file of a build uses this one list, so a color is the same slot in all of them. The colors that
+    only printed patterns use (``patterns``) come after the parts' colors, by name. The parts in ``tpu`` (cloth)
+    have TPU slots of their own, one for each of their colors, last.
     """
     pieces: dict[str, int] = {}
     cloth: dict[str, int] = {}
@@ -239,7 +254,7 @@ def filament_slots(s: SetDef, patterns: list[Filament] | None = None, tpu: set[s
 
 def split_shortcuts(s: SetDef, library: Library | None) -> SetDef:
     """``s`` with every LDraw shortcut (an assembly in one file, like minifigure hips and legs) replaced by its
-    separate parts, each in the set's colour unless the shortcut gives it its own, so they print as separate pieces."""
+    separate parts, each in the set's color unless the shortcut gives it its own, so they print as separate pieces."""
     if library is None:
         return s
     parts = []
@@ -251,14 +266,14 @@ def split_shortcuts(s: SetDef, library: Library | None) -> SetDef:
             continue
         changed = True
         for pid, code in pieces:
-            own = colors.normalise(code) if code != MAIN_COLOUR else p.color
+            own = colors.normalize(code) if code != MAIN_COLOR else p.color
             parts.append(p.model_copy(update={"id": pid, "color": own if own != colors.UNKNOWN else p.color}))
     return s.model_validate(s.model_dump() | {"parts": [x.model_dump() for x in parts]}) if changed else s
 
 
-def in_any_colour(s: SetDef) -> SetDef:
+def in_any_color(s: SetDef) -> SetDef:
     """``s`` with every piece in ``colors.ANY``: in its parts list, its building steps, the pieces placed for its
-    3D model and its booklet's steps. A part in several colours is then one line, packed by size alone."""
+    3D model and its booklet's steps. A part in several colors is then one line, packed by size alone."""
     data = s.model_dump()
     data["parts"] = [{**p, "color": colors.ANY} for p in data["parts"]]
     for key in ("steps", "placed"):

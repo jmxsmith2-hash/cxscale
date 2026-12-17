@@ -1,4 +1,4 @@
-"""Plates by building step: the first steps' pieces on the first plates, a few colours shared by object."""
+"""Plates by building step: the first steps' pieces on the first plates, a few colors shared by object."""
 
 import zipfile
 from pathlib import Path
@@ -26,7 +26,7 @@ def plain():
 
 def stepped() -> SetDef:
     """Three steps: red cubes, then a blue cube and a bar, then a red cube; one blue cube in no step at all. Six
-    small pieces in two colours: one plate printed by object holds them all."""
+    small pieces in two colors: one plate printed by object holds them all."""
     def step(*pieces):
         return {"pieces": [{"id": i, "color": c, "matrix": EYE} for i, c in pieces]}
     return SetDef(id="stepped", name="Stepped", parts=[
@@ -43,7 +43,7 @@ RULES = stepplates.Rules(radius_mm=72.0, rod_mm=32.5, lid_mm=141.5)
 BED = (256.0, 256.0)
 
 
-def test_light_colours_share_a_plate_printed_by_object_in_step_order():
+def test_light_colors_share_a_plate_printed_by_object_in_step_order():
     items = [item(0, 1), item(0, 2), item(1, 3), item(1, 1, size=60, copies=12)]
     groups = stepplates.plan(items, BED, 6.0, 4, RULES)
     assert [g.steps for g in groups][0] == [0, 1] and groups[0].by_object is False      # red: a plate of its own
@@ -173,7 +173,7 @@ def test_by_step_is_kept_apart_from_a_normal_build_and_off_without_steps(tmp_pat
     assert not any(p.steps for p in build_set(plain, 1, N, builder=builder(tmp_path / "c"), by_step=True).plates)
 
 
-def test_the_tracker_counts_a_shared_plate_by_each_pieces_colour(tmp_path):
+def test_the_tracker_counts_a_shared_plate_by_each_pieces_color(tmp_path):
     s = stepped()
     store.save(s)
     r = build_set(s, 1, N, builder=builder(tmp_path), by_step=True)

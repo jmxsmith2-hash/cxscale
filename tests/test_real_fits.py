@@ -31,7 +31,7 @@ def builder():
 
 
 def finished(builder, pid, scale):
-    """(the finished mesh, its fits with centres in the mesh's own millimetres, millimetres per LDU)."""
+    """(the finished mesh, its fits with centers in the mesh's own millimeters, millimeters per LDU)."""
     r = builder.build([pid], scale, TOL)[0]
     assert r.status == "ok" and r.watertight and r.corner_mm
     mesh = load_mesh(r.file)
@@ -61,7 +61,7 @@ def inside(mesh, pts, chunk=16):
 
 
 def ldraw_mesh(builder, pid, mm):
-    """LDraw's own triangles in millimetres: the nominal shape (not a closed mesh)."""
+    """LDraw's own triangles in millimeters: the nominal shape (not a closed mesh)."""
     tris, _ = builder.library.load_part(builder.library.resolve_part(pid))
     v, f = weld(tris)
     return trimesh.Trimesh(v * mm, f, process=False)
@@ -203,7 +203,7 @@ def test_an_axle_hole_drawn_with_a_reduced_rim_is_the_clearance_wider(builder, p
                 if len(hits) == 2:
                     inside.append(np.linalg.norm(hits - p, axis=1).min())
         if inside:
-            reach.append(inside[len(inside) // 2])  # the middle of the hole, clear of its bevelled mouths
+            reach.append(inside[len(inside) // 2])  # the middle of the hole, clear of its beveled mouths
     assert any(abs(d - (fits.HOLE_RADIUS_LDU * mm + TOL.mm)) <= WITHIN for d in reach), reach
 
 
@@ -227,8 +227,8 @@ def test_a_ball_socket_is_the_clearance_wider_than_ldraw_draws_it(builder, scale
     mesh, specs, mm, corner = finished(builder, "14704", scale)             # plate 1 x 2 with a ball socket
     socket = next(s for s in specs if s["kind"] == "socket")
 
-    def radius(m, centre):
-        d = measure.cavity_radii(m, centre)
+    def radius(m, center):
+        d = measure.cavity_radii(m, center)
         return float(np.median(d[(d > 4.8 * mm) & (d < 11.2 * mm)]))        # the walls about a ball's radius away
 
     drawn = radius(ldraw_mesh(builder, "14704", mm), socket["c"] + corner)
@@ -253,10 +253,10 @@ def test_a_gear_flank_is_thinned_by_its_share_along_the_whole_tooth(builder, sca
     mesh, specs, mm, corner = finished(builder, pid, scale)
     drawn = ldraw_mesh(builder, pid, mm)
     origins = np.array([s["c"] + corner for s in specs if s["kind"] == "tooth"])
-    centre, axle, u, v = gears.gear_frame(origins)
-    rel = origins - centre
+    center, axle, u, v = gears.gear_frame(origins)
+    rel = origins - center
     root = float(np.linalg.norm(rel - np.outer(rel @ axle, axle), axis=1).mean())
-    at = np.asarray(drawn.vertices) - centre
+    at = np.asarray(drawn.vertices) - center
     radius = np.hypot(at @ u, at @ v)
     height = float(radius.max()) - root
     along = (at @ axle)[radius > root + 0.5 * height]
@@ -264,8 +264,8 @@ def test_a_gear_flank_is_thinned_by_its_share_along_the_whole_tooth(builder, sca
     radii = np.linspace(root + (gears.FADE + 0.02) * height, root + 0.97 * height, 12)
     heights = np.linspace(along.min(), along.max(), 9)[1:-1]
     teeth = len(origins)
-    before = measure.tooth_half_widths(drawn, centre, axle, u, v, teeth, radii, heights)
-    after = measure.tooth_half_widths(mesh, centre - corner, axle, u, v, teeth, radii, heights)
+    before = measure.tooth_half_widths(drawn, center, axle, u, v, teeth, radii, heights)
+    after = measure.tooth_half_widths(mesh, center - corner, axle, u, v, teeth, radii, heights)
     assert (before > 0).all() and (after > 0).all()
     taken = before - after
     assert np.abs(taken - TOL.mm * fits.SURFACE_SHARE).max() <= WITHIN, taken
@@ -317,10 +317,10 @@ def test_the_steering_racks_ring_teeth_are_thinned_from_its_override(builder, sc
     span = (0.5 * pitch, 6.5 * pitch)
     angles = np.linspace(0, np.pi, 4, endpoint=False)
 
-    def half(mesh_, centre):
+    def half(mesh_, center):
         out = []
         for level in np.linspace(0.3, 0.9, 6):
-            found = measure.worm_crossings(mesh_, centre, axle, u, v, 0.0, root + level * height, angles, span)
+            found = measure.worm_crossings(mesh_, center, axle, u, v, 0.0, root + level * height, angles, span)
             out.append(max(np.abs(measure.fold(z - 0, pitch)).max() for z in found if len(z)))
         return np.array(out)
 
@@ -341,9 +341,9 @@ def test_a_ball_seat_from_the_overrides_is_the_clearance_wider(builder, pid):
     mesh, mm = load_mesh(r.file), mm_per_ldu(2.0)
     dirs = _directions(600)
     for seat in seats:
-        centre = np.asarray(seat["centre"]) * mm - np.asarray(r.corner_mm)
-        hits, _, _ = mesh.ray.intersects_location(np.tile(centre, (600, 1)), dirs, multiple_hits=False)
-        dist = np.linalg.norm(hits - centre, axis=1)
+        center = np.asarray(seat["center"]) * mm - np.asarray(r.corner_mm)
+        hits, _, _ = mesh.ray.intersects_location(np.tile(center, (600, 1)), dirs, multiple_hits=False)
+        dist = np.linalg.norm(hits - center, axis=1)
         assert dist.min() >= seat["radius"] * mm + TOL.mm - WITHIN      # nothing of the seat inside the ball + gap
 
 
@@ -352,11 +352,11 @@ def test_the_12_tooth_bevel_gear_is_thinned_although_ldraw_draws_its_teeth_one_p
     assert builder.build(["6589"], 2.0, TOL)[0].teeth_eased == 12
     stated = fits.load_overrides()["gears"]["6589"]
     roots = np.array(fits._stated_gear(stated)) * mm
-    centre, axle, u, v = gears.gear_frame(roots)
+    center, axle, u, v = gears.gear_frame(roots)
     radii = np.array([12.0, 13.0, 14.0, 15.0]) * mm                         # above where the thinning fades in
-    heights = (np.array([2.5, 3.5, 4.5, 5.0]) - stated["centre"][2]) * mm   # where the teeth are full
-    before = measure.tooth_half_widths(ldraw_mesh(builder, "6589", mm), centre, axle, u, v, 12, radii, heights)
-    after = measure.tooth_half_widths(mesh, centre - corner, axle, u, v, 12, radii, heights)
+    heights = (np.array([2.5, 3.5, 4.5, 5.0]) - stated["center"][2]) * mm   # where the teeth are full
+    before = measure.tooth_half_widths(ldraw_mesh(builder, "6589", mm), center, axle, u, v, 12, radii, heights)
+    after = measure.tooth_half_widths(mesh, center - corner, axle, u, v, 12, radii, heights)
     assert (before > 0).all() and np.abs(before - after - TOL.mm * fits.SURFACE_SHARE).max() <= TEETH_WITHIN
 
 
@@ -365,20 +365,20 @@ def test_a_worms_thread_is_thinned_by_its_share(builder, pid, turns):
     mesh, _, mm, corner = finished(builder, pid, 2.0)
     assert builder.build([pid], 2.0, TOL)[0].teeth_eased == turns
     stated = fits.load_overrides()["worms"][pid]
-    centre, axle = np.asarray(stated["centre"], float) * mm, np.asarray(stated["axle"], float)
+    center, axle = np.asarray(stated["center"], float) * mm, np.asarray(stated["axle"], float)
     lead, root = stated["lead"] * mm, stated["root"] * mm
     u, v = measure.frame(axle)
     drawn = ldraw_mesh(builder, pid, mm)
-    at = np.asarray(drawn.vertices) - centre
+    at = np.asarray(drawn.vertices) - center
     tip = float(np.hypot(at @ u, at @ v).max())
     angles = np.linspace(0, 2 * np.pi, 24, endpoint=False)
     long = (-1000.0, 1000.0)
     near_tip = root + gears.WORM_NEAR_TIP * (tip - root)
-    phase, agree = measure.worm_phase(measure.worm_crossings(drawn, centre, axle, u, v, lead, near_tip, angles, long), lead)
+    phase, agree = measure.worm_phase(measure.worm_crossings(drawn, center, axle, u, v, lead, near_tip, angles, long), lead)
     assert agree > gears.WORM_AGREE                                         # a right-hand thread of this lead
     for radius in np.linspace(root + 0.35 * (tip - root), root + 0.9 * (tip - root), 5):
-        before = np.concatenate(measure.worm_crossings(drawn, centre, axle, u, v, lead, radius, angles, long))
-        after = np.concatenate(measure.worm_crossings(mesh, centre - corner, axle, u, v, lead, radius, angles, long))
+        before = np.concatenate(measure.worm_crossings(drawn, center, axle, u, v, lead, radius, angles, long))
+        after = np.concatenate(measure.worm_crossings(mesh, center - corner, axle, u, v, lead, radius, angles, long))
         taken = np.median(np.abs(measure.fold(before - phase, lead))) - np.median(np.abs(measure.fold(after - phase, lead)))
         assert abs(taken - TOL.mm * fits.SURFACE_SHARE) <= WITHIN
 
@@ -418,10 +418,10 @@ def test_the_ball_socket_of_a_ball_foot_is_the_clearance_wider(builder, scale):
     r = builder.build(["32475"], scale, TOL)[0]
     assert r.status == "ok" and r.watertight and r.sockets_eased == 1
     mesh, mm = load_mesh(r.file), mm_per_ldu(scale)
-    centre = np.asarray(seat["centre"]) * mm - np.asarray(r.corner_mm)
+    center = np.asarray(seat["center"]) * mm - np.asarray(r.corner_mm)
     dirs = _directions(600)
-    hits, _, _ = mesh.ray.intersects_location(np.tile(centre, (600, 1)), dirs, multiple_hits=False)
-    dist = np.linalg.norm(hits - centre, axis=1)
+    hits, _, _ = mesh.ray.intersects_location(np.tile(center, (600, 1)), dirs, multiple_hits=False)
+    dist = np.linalg.norm(hits - center, axis=1)
     assert dist.min() >= seat["radius"] * mm + TOL.mm - WITHIN
     wall = dist[dist < 1.1 * (seat["radius"] * mm + TOL.mm)]                # the ball's own wall, not the open side
     assert len(wall) > 50 and np.percentile(wall, 5) <= seat["radius"] * mm + TOL.mm + WITHIN

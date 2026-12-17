@@ -3,13 +3,13 @@
 Both are the socket side of a fit whose other half (a ball, a bar) is a plain shape on some other part, and
 the clearance goes entirely on the socket, like a pin hole: the ball or bar stays at its real size.
 
-* A **ball socket** is a spherical cavity centred on the origin of ``joint8socket1.dat`` / ``joint8socket2.dat``.
-  Its radius is measured from the repaired mesh (rays from the centre; the first wall each one meets), and the
+* A **ball socket** is a spherical cavity centered on the origin of ``joint8socket1.dat`` / ``joint8socket2.dat``.
+  Its radius is measured from the repaired mesh (rays from the center; the first wall each one meets), and the
   cavity is widened to that radius plus the clearance. The ball (``joint8ball.dat``, radius 8 LDU) is not touched.
 * A **clip** (``clip2.dat``, ``clip6.dat`` ...) holds a 4 LDU bar in a bore the clip primitive itself draws as a
   cylinder of radius 4 and length 8. The loader finds that cylinder and the bore is widened by the clearance.
 
-A candidate is only cut if it is really there: the cavity centre must be free space, and the walls must be
+A candidate is only cut if it is really there: the cavity center must be free space, and the walls must be
 found around it. Sockets and bores that are open on one side (a slit to snap the ball or bar in) are fine.
 """
 
@@ -37,16 +37,16 @@ def _directions(n: int) -> np.ndarray:
     return np.column_stack([np.cos(theta) * np.sin(phi), np.sin(theta) * np.sin(phi), np.cos(phi)])
 
 
-def socket_radius(mesh: trimesh.Trimesh, centre: np.ndarray, mm: float, ball_ldu: float = BALL_LDU) -> float | None:
-    """The radius of the spherical cavity at ``centre`` (mm) for a ball of about ``ball_ldu``, or None when there
+def socket_radius(mesh: trimesh.Trimesh, center: np.ndarray, mm: float, ball_ldu: float = BALL_LDU) -> float | None:
+    """The radius of the spherical cavity at ``center`` (mm) for a ball of about ``ball_ldu``, or None when there
     isn't one."""
-    if mesh.contains([centre])[0]:
+    if mesh.contains([center])[0]:
         return None
     dirs = _directions(RAYS)
-    hits, _, _ = mesh.ray.intersects_location(np.tile(centre, (RAYS, 1)), dirs, multiple_hits=False)
+    hits, _, _ = mesh.ray.intersects_location(np.tile(center, (RAYS, 1)), dirs, multiple_hits=False)
     if len(hits) == 0:
         return None
-    dist = np.linalg.norm(hits - centre, axis=1)
+    dist = np.linalg.norm(hits - center, axis=1)
     nominal = ball_ldu * mm
     wall = dist[(dist > 0.6 * nominal) & (dist < 1.4 * nominal)]
     if len(wall) < MIN_HIT_SHARE * RAYS:
@@ -57,24 +57,24 @@ def socket_radius(mesh: trimesh.Trimesh, centre: np.ndarray, mm: float, ball_ldu
     return radius
 
 
-def _sphere(centre: np.ndarray, radius: float) -> trimesh.Trimesh:
+def _sphere(center: np.ndarray, radius: float) -> trimesh.Trimesh:
     k = next((k for k in range(3, 7) if radius * (1 - np.cos(np.radians(63.4 / 2**k) / 2)) <= SAG_MM), 6)
     s = trimesh.creation.icosphere(subdivisions=k, radius=radius)
-    s.apply_translation(centre)
+    s.apply_translation(center)
     return s
 
 
 SEAT_SHELL = 1.5          # a stated seat's cut may take at most this many times a thin shell's worth of material
 
 
-def seat_cutter(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float, tol: float) -> trimesh.Trimesh | None:
+def seat_cutter(mesh: trimesh.Trimesh, center: np.ndarray, radius: float, tol: float) -> trimesh.Trimesh | None:
     """The sphere that widens a ball seat stated in the overrides (``ball_seats``: a socket LDraw draws from plain
-    shapes, with nothing to find it by): ``radius`` + ``tol`` at ``centre`` (mm). Only where the seat is: its centre
+    shapes, with nothing to find it by): ``radius`` + ``tol`` at ``center`` (mm). Only where the seat is: its center
     must be free space, and the cut must only skim the walls the ball rests on, no more material than a shell
     ``tol`` thick over the whole sphere (a jaw or a wall that reaches inside the ball's radius would be carved)."""
-    if mesh.contains([centre])[0]:
+    if mesh.contains([center])[0]:
         return None
-    tool = _sphere(centre, radius + tol)
+    tool = _sphere(center, radius + tol)
     taken = boolean("intersection", [mesh, tool])
     shell = 4 * np.pi * radius**2 * tol
     return tool if volume(taken) <= SEAT_SHELL * shell else None
@@ -83,14 +83,14 @@ def seat_cutter(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float, tol: f
 SNUG_SLACK_MM = 0.02      # a stated seat whose nearest walls are further than this past radius + clearance is built up
 
 
-def seat_reach(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float) -> float | None:
-    """How far the nearest of a stated seat's walls are from its centre (mm), among the walls met round it about
+def seat_reach(mesh: trimesh.Trimesh, center: np.ndarray, radius: float) -> float | None:
+    """How far the nearest of a stated seat's walls are from its center (mm), among the walls met round it about
     ``radius`` away (what a ball rests on), or None when too few are met to tell."""
     dirs = _directions(RAYS)
-    hits, _, _ = mesh.ray.intersects_location(np.tile(centre, (RAYS, 1)), dirs, multiple_hits=False)
+    hits, _, _ = mesh.ray.intersects_location(np.tile(center, (RAYS, 1)), dirs, multiple_hits=False)
     if len(hits) == 0:
         return None
-    dist = np.linalg.norm(hits - centre, axis=1)
+    dist = np.linalg.norm(hits - center, axis=1)
     wall = dist[(dist > 0.6 * radius) & (dist < 1.4 * radius)]
     return float(wall.min()) if len(wall) >= MIN_HIT_SHARE * RAYS else None
 
@@ -98,12 +98,12 @@ def seat_reach(mesh: trimesh.Trimesh, centre: np.ndarray, radius: float) -> floa
 SNUG_DEPTH = 3            # the walls swept in reach this many times the gap past the nearest one
 
 
-def _snug_fill(mesh: trimesh.Trimesh, centre: np.ndarray, reach: float, want: float) -> trimesh.Trimesh | None:
+def _snug_fill(mesh: trimesh.Trimesh, center: np.ndarray, reach: float, want: float) -> trimesh.Trimesh | None:
     """What fills a seat's cavity from its walls in to a true sphere of ``want``: the walls within a few gaps of the
-    nearest (``reach``) are copied inwards, step by step about the centre, until the copies reach past ``want``,
+    nearest (``reach``) are copied inwards, step by step about the center, until the copies reach past ``want``,
     and what they sweep is cut back to the sphere. Only where there are walls: an opening stays open."""
     outer = reach + SNUG_DEPTH * (reach - want)
-    near = boolean("difference", [_sphere(centre, outer), _sphere(centre, reach * 0.999)])
+    near = boolean("difference", [_sphere(center, outer), _sphere(center, reach * 0.999)])
     walls = boolean("intersection", [mesh, near]) if near is not None else None
     if walls is None or volume(walls) <= 0:
         return None
@@ -112,23 +112,23 @@ def _snug_fill(mesh: trimesh.Trimesh, centre: np.ndarray, reach: float, want: fl
         c = walls.copy()
         m = np.eye(4)
         m[:3, :3] *= k
-        m[:3, 3] = centre * (1 - k)
+        m[:3, 3] = center * (1 - k)
         copies.append(c.apply_transform(m))
     swept = boolean("union", copies)
-    shell = boolean("difference", [_sphere(centre, outer), _sphere(centre, want)])
+    shell = boolean("difference", [_sphere(center, outer), _sphere(center, want)])
     return boolean("intersection", [swept, shell]) if swept is not None and shell is not None else None
 
 
 def snug_seats(mesh: trimesh.Trimesh, seats: list[tuple[np.ndarray, float]], tol: float) -> trimesh.Trimesh:
     """Build each stated seat's walls in to its radius + ``tol`` where the part draws it wider: BrickLink Studio's
     LDraw library draws the ball foot 32475's cavity at 13.2 LDU, LDraw.org's at the stated 12.8, and a cut only
-    ever widens, so the socket came out loose (0.45 mm at 4x). ``seats`` are (centre, radius) in mm."""
+    ever widens, so the socket came out loose (0.45 mm at 4x). ``seats`` are (center, radius) in mm."""
     fills = []
-    for centre, radius in seats:
-        reach = seat_reach(mesh, centre, radius)
+    for center, radius in seats:
+        reach = seat_reach(mesh, center, radius)
         want = radius + tol
         if reach is not None and reach > want + SNUG_SLACK_MM:
-            fill = _snug_fill(mesh, centre, reach, want)
+            fill = _snug_fill(mesh, center, reach, want)
             if fill is not None:
                 fills.append(fill)
     if not fills:
@@ -182,12 +182,12 @@ def ease_joints(mesh: trimesh.Trimesh, stored: list[dict], mm: float, tol: float
     seats: list[tuple[np.ndarray, float]] = []
     for s in stored:
         if s["kind"] == "socket" and "seat" in s:
-            centre = np.asarray(s["c"], float) * mm
-            tool = seat_cutter(mesh, centre, float(s["seat"]) * mm, tol)
+            center = np.asarray(s["c"], float) * mm
+            tool = seat_cutter(mesh, center, float(s["seat"]) * mm, tol)
             if tool is not None:
                 tools.append(tool)
                 kinds.append("sockets")
-                seats.append((centre, float(s["seat"]) * mm))
+                seats.append((center, float(s["seat"]) * mm))
         elif s["kind"] == "socket":
             radius = socket_radius(mesh, np.asarray(s["c"], float) * mm, mm)
             if radius:
@@ -219,9 +219,9 @@ def _narrow(mesh: trimesh.Trimesh, stored: list[dict], mm: float, shrink: float,
     bores = []
     for s in stored:
         if s["kind"] == "socket":
-            centre = np.asarray(s["c"], float) * mm
-            radius = socket_radius(mesh, centre, mm, float(s.get("seat", BALL_LDU)))
-            ring = interference.fatten_sphere(mesh, centre, radius, shrink) if radius else None
+            center = np.asarray(s["c"], float) * mm
+            radius = socket_radius(mesh, center, mm, float(s.get("seat", BALL_LDU)))
+            ring = interference.fatten_sphere(mesh, center, radius, shrink) if radius else None
             if ring is not None:
                 rings.append(ring)
                 kinds.append("sockets")

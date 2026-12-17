@@ -138,7 +138,7 @@ def prepare_part(r: PartResult, painted: dict | None, xml_to: str | None, scale:
     block = mesh_block(stood, painted)
     changes = None
     if painted:                 # what its print costs, standing as it prints
-        changes = printcost.as_list(printcost.changes(printcost.layer_colours(stood, painted, bambu.layer_mm())))
+        changes = printcost.as_list(printcost.changes(printcost.layer_colors(stood, painted, bambu.layer_mm())))
     ready = Prepared(block=block, rotation=rotation.tolist(), how=how, stance=replace(
         orient.stance(mesh, rotation), hangs=overhang.hanging(stood)), changes=changes)
     if made is not None and (kept := _keep_block(r, ready, made)) is not None:
@@ -234,8 +234,8 @@ def _write_part(path: Path, block: MeshBlock, title: str, color: str, meta: dict
 def _prepare_all(units: dict[tuple[str, str], tuple[PartResult, dict | None]], builder: PartBuilder,
                  xml_dir: Path, each: Callable[[tuple[str, str]], None] | None = None, scale: float | None = None
                  ) -> dict[tuple[str, str], Prepared]:
-    """``prepare_part`` for each (part, colour), side by side in the cut pool when there are enough of them, the
-    meshes kept in ``xml_dir``. ``each`` is called with each (part, colour) as it is ready."""
+    """``prepare_part`` for each (part, color), side by side in the cut pool when there are enough of them, the
+    meshes kept in ``xml_dir``. ``each`` is called with each (part, color) as it is ready."""
     from concurrent.futures import as_completed
 
     from cxscale.library import cutpool
@@ -350,7 +350,7 @@ def _cut_pieces(r: PartResult, ready: Prepared, settings: Settings, pad: float, 
 def _cut_all(s: SetDef, results: dict[str, PartResult], prepared: dict[tuple[str, str], Prepared],
              builder: PartBuilder, settings: Settings, scale: float, room: tuple[float, float],
              clearance_mm: float, gap: float) -> dict[tuple[str, str, float], _Pieces]:
-    """``_cut_pieces`` for each part and colour the files will cut, by (part, colour, brim), side by side in the
+    """``_cut_pieces`` for each part and color the files will cut, by (part, color, brim), side by side in the
     cut pool when there are two or more (else here, as each is asked for)."""
     from cxscale.library import cutpool
 
@@ -405,8 +405,8 @@ class _Pieces:
 
 def _pack_ahead(plates: list[Plate], builder: PartBuilder) -> None:
     """Pack the plates' parts side by side in the cut pool, so closing each file finds its layout worked out
-    (``packing.remember``). Each different packing is done once: a colour's own plates and the same colour on the
-    plates of every colour are the same."""
+    (``packing.remember``). Each different packing is done once: a color's own plates and the same color on the
+    plates of every color are the same."""
     from cxscale.library import cutpool
 
     asked: dict[bytes, tuple] = {}

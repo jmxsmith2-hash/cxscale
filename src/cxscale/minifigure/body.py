@@ -1,11 +1,11 @@
 """The standard minifigure: its parts, where each sits in the assembled figure, where its prints go, and its joints.
 
-Every number here is in LDU, in LDraw's frame (x to the figure's left, y down, front towards -z), with the torso
+Every number here is in LDU, in LDraw's frame (x to the figure's left, y down, front toward -z), with the torso
 at the origin. The head, hips and legs sit where LDraw's own assemblies put them (``3815c01``: legs 12 below the
 hips). The arms are placed exactly on the torso's shoulder sockets (``973``'s two ``4-4cylo`` primitives: a ring
 2 LDU deep, whose outer face is where the arm starts); the hands exactly on the arms' wrist bores, turned as in
 LDraw's ``973c01``. Placing them from the sockets, not from that file, matters at scale: its right hand is a
-third of an LDU off the wrist's axis, which is most of a millimetre at 6x.
+third of an LDU off the wrist's axis, which is most of a millimeter at 6x.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ SLOT_NAMES = {"head": "Head", "torso": "Torso", "arm_left": "Left arm", "arm_rig
 DEFAULT_COLORS = {"head": "yellow", "torso": "red", "arm_left": "red", "arm_right": "red", "hand_left": "yellow",
                   "hand_right": "yellow", "hips": "blue", "leg_left": "blue", "leg_right": "blue"}
 
-# the torso's shoulder socket (973.dat): centre of the ring and its outward axis, on the figure's left (+x)
+# the torso's shoulder socket (973.dat): center of the ring and its outward axis, on the figure's left (+x)
 SOCKET = np.array([13.558, 9.221, 0.0])
 SOCKET_AXIS = np.array([0.9854312205091027, -0.17007442384421062, 0.0])
 SOCKET_DEPTH = 2.0
@@ -62,7 +62,7 @@ def placements(head_bottom: float = STANDARD_HEAD_BOTTOM) -> dict[str, np.ndarra
     """Each slot's 4x4 placement in the figure, in LDU (LDraw part frame -> figure frame).
 
     ``head_bottom`` is how far below its own origin the head's neck ends. LDraw draws the standard head from its
-    top, but moulded heads (C-3PO's 30480 and the like) from the neck, so 0 for those. The neck's bottom sits on
+    top, but molded heads (C-3PO's 30480 and the like) from the neck, so 0 for those. The neck's bottom sits on
     the torso's shoulders (y 0)."""
     origin = SOCKET + SOCKET_DEPTH * SOCKET_AXIS
     c, s = SOCKET_AXIS[0], -SOCKET_AXIS[1]        # the arm's pin (+x in 3818) points into the torso
@@ -95,7 +95,7 @@ class Region:
     ``(x, y)`` of that frame from the front, ``(-x, y)`` from behind (``mirror``). A side of the part is seen
     across its depth instead: ``across`` is which axis of the frame runs left to right as you look at it (0 for x,
     2 for z; ``mirror`` turns it round). ``quad`` is where the four corners you click are, in those coordinates:
-    top left, top right, bottom right, bottom left as you look at it. Only faces turned towards you (``facing``,
+    top left, top right, bottom right, bottom left as you look at it. Only faces turned toward you (``facing``,
     within ``min_facing``) and not hidden behind another face are painted.
     """
     key: str
@@ -161,7 +161,7 @@ REGIONS: dict[str, Region] = {r.key: r for r in (
 
 def head_quad(lo: Sequence[float], hi: Sequence[float], standard: bool) -> tuple[tuple[float, float], ...]:
     """Where the four clicked corners of a head photo are, in the head's own LDU: the standard head's box (stud
-    and neck left out) or, for a moulded head, the box round the whole head (``lo``/``hi``: its bounds)."""
+    and neck left out) or, for a molded head, the box round the whole head (``lo``/``hi``: its bounds)."""
     if standard:
         return _HEAD_QUAD
     x0, y0, x1, y1 = float(lo[0]), float(lo[1]), float(hi[0]), float(hi[1])

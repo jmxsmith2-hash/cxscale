@@ -10,7 +10,7 @@ straight down (``_Search``), and each way of doing it is judged in this order:
 4. the most cuts with room for a pin, cuts square to the part before ones at an angle, then the most even pieces.
 
 Where a cut goes through solid enough material, a round hole is made on both sides of it, and a loose pin (printed
-standing up, in the part's colour) goes in both holes: the pieces line up as they were, and glue holds them. A cut
+standing up, in the part's color) goes in both holes: the pieces line up as they were, and glue holds them. A cut
 face too thin for a hole is only glued.
 
 The holes are cut before the part is cut in pieces, as one round hole through the cut plane: the two halves of
@@ -362,8 +362,8 @@ def _candidates(poly, r: float, wall: float, most: int = 400) -> list[np.ndarray
     inner = poly.buffer(-(r + wall))
     if inner.is_empty:
         return []
-    centre, _ = _widest(poly)
-    out = [centre] if inner.contains(shapely.Point(*centre)) else []
+    center, _ = _widest(poly)
+    out = [center] if inner.contains(shapely.Point(*center)) else []
     x0, y0, x1, y1 = inner.bounds
     step = max(r, math.sqrt((x1 - x0) * (y1 - y0) / most))
     xs, ys = np.meshgrid(np.arange(x0, x1 + step / 2, step), np.arange(y0, y1 + step / 2, step))
@@ -464,7 +464,7 @@ def _hole(point: np.ndarray, normal: np.ndarray, radius: float, depth: float) ->
 
 
 def make_pin(radius: float, length: float) -> trimesh.Trimesh:
-    """A pin standing on the bed, its ends bevelled so it finds its hole."""
+    """A pin standing on the bed, its ends beveled so it finds its hole."""
     bevel = min(0.4, radius / 4, length / 6)
     profile = np.array([[0, 0], [radius - bevel, 0], [radius, bevel], [radius, length - bevel],
                         [radius - bevel, length], [0, length]], dtype=float)

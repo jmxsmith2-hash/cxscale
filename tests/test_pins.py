@@ -166,23 +166,23 @@ def test_a_hole_on_its_side_gets_a_pointed_top_and_a_standing_one_does_not():
     assert _top(standing, mm) == pytest.approx(r, abs=0.02)
 
 
-def _bore_r(hole, mm, x, centre):
+def _bore_r(hole, mm, x, center):
     v = np.asarray(hole.section(plane_origin=[x, 0, 0], plane_normal=[1, 0, 0]).vertices)
-    d = np.hypot(v[:, 1] - centre[0], v[:, 2] - centre[1])
+    d = np.hypot(v[:, 1] - center[0], v[:, 2] - center[1])
     return float(d[d < fittest.RECESS[0] * mm - 0.05].max())
 
 
 def test_the_edge_a_pins_lip_hooks_behind_is_kept_square():
     """A bevel there lets the lip slide back out as easily as it went in."""
     mm, tol = mm_per_ldu(3.24), 0.2
-    centre = (0.0, fittest.BEAM / 2 * mm)
+    center = (0.0, fittest.BEAM / 2 * mm)
     floor = (fittest.BEAM / 2 - fittest.RECESS[1]) * mm         # the recess floor: where the bore ends
     for up in (np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0])):     # standing and on its side
         hole = fittest._beam_hole("round", mm, tol, 0.0, up=up)
-        assert _bore_r(hole, mm, floor - 0.05, centre) == pytest.approx(_bore_r(hole, mm, 0.0, centre), abs=0.02)
+        assert _bore_r(hole, mm, floor - 0.05, center) == pytest.approx(_bore_r(hole, mm, 0.0, center), abs=0.02)
 
 
-def test_only_a_mouth_on_the_plate_is_bevelled():
+def test_only_a_mouth_on_the_plate_is_beveled():
     mm, tol = mm_per_ldu(3.24), 0.2
     r = pins.SHAFT_LDU * mm + tol
     block = trimesh.creation.box(extents=[10 * mm, 30 * mm, 30 * mm])
@@ -194,7 +194,7 @@ def test_only_a_mouth_on_the_plate_is_bevelled():
     bored = fittest.fits.subtract(block, [bore])[0]
     eased, done = fittest.fits.ease_holes(bored, [spec], [tol], mm, 10 * mm, up=np.array([1.0, 0, 0]))
     assert done["mouths"] == 1
-    assert _bore_r(eased, mm, 0.05, (0.0, 0.0)) > r + 0.1      # on the plate: bevelled
+    assert _bore_r(eased, mm, 0.05, (0.0, 0.0)) > r + 0.1      # on the plate: beveled
     assert _bore_r(eased, mm, 10 * mm - 0.05, (0.0, 0.0)) == pytest.approx(r, abs=0.02)   # the top: square
 
 
@@ -227,7 +227,7 @@ def test_the_fit_test_hold_row_is_numbered_and_picked():
     r = fittest.make(1, chosen=["hold"])
     assert r.joints == ["hold"] and r.holds_mm == list(fittest.HOLD_LADDER)
     numbered = [p for p in r.pieces if p.number]
-    assert len(numbered) == len(fittest.HOLD_LADDER) and all(p.labelled for p in numbered)
+    assert len(numbered) == len(fittest.HOLD_LADDER) and all(p.labeled for p in numbered)
     assert [p.joint for p in r.pieces if p.number is None] == ["pin hold hole"]
     guide = (fittest.out_folder(1) / fittest.GUIDE_FILE).read_text()
     assert "pull it out 5 times" in guide and "--joint hold" in guide

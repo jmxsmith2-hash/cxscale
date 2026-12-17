@@ -1,4 +1,4 @@
-"""A set: the parts it needs (with a count and a colour each), and the clearance you chose for it."""
+"""A set: the parts it needs (with a count and a color each), and the clearance you chose for it."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def number_in(text: str) -> str:
     m = _LINKED.search(t) or _LINK_END.search(t)
     return m.group(1) if m else t
 FIGURE_STEP = "Minifigure"     # a model file's step of only minifigure pieces: "Minifigure 1" (``step_labels``)
-MAX_QTY = 1_000_000         # pieces of one part in one colour (a big mosaic has a few thousand)
+MAX_QTY = 1_000_000         # pieces of one part in one color (a big mosaic has a few thousand)
 
 
 class SetPart(BaseModel):
@@ -49,11 +49,11 @@ class SetPart(BaseModel):
     @field_validator("color")
     @classmethod
     def _color(cls, v: str) -> str:
-        return colors.normalise(v)
+        return colors.normalize(v)
 
 
 class StepPiece(BaseModel):
-    """One piece placed in a model step: the part, its colour as the set uses it, and where it sits in the model."""
+    """One piece placed in a model step: the part, its color as the set uses it, and where it sits in the model."""
     id: str
     color: str = colors.UNKNOWN
     matrix: list[float] = Field(min_length=16, max_length=16)       # 4x4, row by row, LDraw units, translation last in each of the first three rows
@@ -68,7 +68,7 @@ class StepPiece(BaseModel):
     @field_validator("color")
     @classmethod
     def _color(cls, v: str) -> str:
-        return colors.normalise(v)
+        return colors.normalize(v)
 
 
 class Step(BaseModel):
@@ -115,13 +115,13 @@ class SetDef(BaseModel):
     # the steps of the set's printed instructions, with no positions (a set with no model file): plates by step
     # follow these when ``steps`` is empty
     booklet: list[BookletStep] = []
-    # parts printed plain, in their own colour: their printed pattern is left off (it can cost hours of filament
+    # parts printed plain, in their own color: their printed pattern is left off (it can cost hours of filament
     # changes: ``BuiltPart.print_hours``)
     plain: list[str] = []
-    # plates in any colour: every piece printed in whatever filament is loaded, packed by size alone onto as few
+    # plates in any color: every piece printed in whatever filament is loaded, packed by size alone onto as few
     # plates as they fill (a build to use up old spools); prints left off. The 3D model and instructions keep the
-    # set's own colours. (``run.build_set``)
-    any_colour: bool = False
+    # set's own colors. (``run.build_set``)
+    any_color: bool = False
 
     @field_validator("id")
     @classmethod
@@ -138,6 +138,15 @@ class SetDef(BaseModel):
         if bad:
             raise ValueError(f"not scales (1x to 10x in steps of 0.5, or 3.24x): {', '.join(bad)}")
         return v
+
+    @model_validator(mode="before")
+    @classmethod
+    def _old_names(cls, data: object) -> object:
+        """A set saved before CXscale spelled its names the American way says ``any_colour``."""
+        if isinstance(data, dict) and "any_colour" in data:
+            data = dict(data)
+            data.setdefault("any_color", data.pop("any_colour"))
+        return data
 
     @model_validator(mode="after")
     def _merge_duplicates(self) -> SetDef:
@@ -162,7 +171,7 @@ class SetDef(BaseModel):
         return list(dict.fromkeys(p.id for p in self.parts))
 
     def step_pieces(self) -> list[list[tuple[str, str]]]:
-        """The (part id, colour) of each piece each building step adds, one entry per copy: the model file's
+        """The (part id, color) of each piece each building step adds, one entry per copy: the model file's
         steps when it has them, else the booklet's."""
         if self.steps:
             return [[(p.id, p.color) for p in st.pieces] for st in self.steps]

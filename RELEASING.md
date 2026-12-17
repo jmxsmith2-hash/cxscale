@@ -5,7 +5,7 @@
 The public repository starts from one commit, "CXscale 1.1.0" (the version in `pyproject.toml`), with none of the
 private repository's history, branches or tags.
 
-1. Make the repository, empty and public (no README, licence or `.gitignore`: CXscale has its own):
+1. Make the repository, empty and public (no README, license or `.gitignore`: CXscale has its own):
 
    ```bash
    gh repo create you/cxscale --public --description "Print any brick set at 1x to 10x, with parts that still snap together"

@@ -85,7 +85,7 @@ def test_bambu_studio_is_found_from_the_setting_first(tmp_path, monkeypatch):
 
 def test_the_extra_files_of_a_split_plate_file_can_be_opened_and_nothing_else():
     from cxscale.app.server import PLATE_FILE
-    for ok in ("plates/all_colours_2.3mf", "plates/light_bluish_grey_3.3mf", "minifigures/minifigures_2.3mf",
+    for ok in ("plates/all_colors_2.3mf", "plates/light_bluish_gray_3.3mf", "minifigures/minifigures_2.3mf",
                "reprint_2.3mf", "reprint.3mf"):
         assert PLATE_FILE.match(ok), ok
     for bad in ("minifigures/minifigures_x.3mf", "reprint_.3mf", "../reprint_2.3mf", "plates/../x.3mf"):

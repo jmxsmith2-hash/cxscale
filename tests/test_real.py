@@ -50,7 +50,7 @@ def test_a_looser_clearance_takes_more_off_studs_and_tubes(builder):
 
 @pytest.mark.smoke
 @pytest.mark.parametrize("pid", ["3941", "4032a"])           # round 2 x 2 brick, round 2 x 2 plate
-def test_round_parts_get_their_studs_and_centre_tube_eased(builder, pid):
+def test_round_parts_get_their_studs_and_center_tube_eased(builder, pid):
     tight = builder.build([pid], 2, Tolerance.TIGHT)[0]
     loose = builder.build([pid], 2, Tolerance.LOOSE)[0]
     assert tight.status == "ok" and loose.watertight
@@ -159,7 +159,7 @@ def test_a_sets_minifigure_goes_together_with_room_at_every_joint(builder):
 @pytest.mark.parametrize("pid", ["6143", "10197", "32133"])     # round 2 x 2 brick (reinforced), a connector, an arrow shaft
 def test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns(builder, pid):
     """The solid Blender makes is refined onto LDraw's surface (bl_remesh ``crease`` and ``refine``): almost all of it
-    within the refine distance, and its sharp edges and curves within five hundredths of a millimetre at 2x."""
+    within the refine distance, and its sharp edges and curves within five hundredths of a millimeter at 2x."""
     import json
 
     import numpy as np

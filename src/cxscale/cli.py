@@ -11,16 +11,16 @@
     cxscale parts SET                a set's parts list with LDraw's names (--csv FILE to save it, --missing)
     cxscale delete SET               delete a set you added (a built-in one goes back as it shipped)
     cxscale undelete SET             bring back the set last deleted under that number, as it was
-    cxscale undo SET                 take back a set's last recolour or swap
+    cxscale undo SET                 take back a set's last recolor or swap
     cxscale clean                    the space builds take (--drafts, --keep N, --orphans, --all to free it)
     cxscale combine NEW SET SET ...  several sets as one, printed on shared plates
     cxscale export SET [BUILD]       a build as one .zip, to move it or send it to someone with a printer
     cxscale backup [FILE]            your sets, settings, printers and tracker progress in one .zip
     cxscale restore FILE             put a backup back (--dry-run to see what it holds first)
-    cxscale where PART               the sets that use a part, and in which colours
-    cxscale recolor SET OLD NEW      print one of a set's colours in another (--part ID: of one part)
+    cxscale where PART               the sets that use a part, and in which colors
+    cxscale recolor SET OLD NEW      print one of a set's colors in another (--part ID: of one part)
     cxscale plain SET PART           print a part plain, its printed pattern left off (--off: with it again)
-    cxscale any-colour SET           print a set in any colour: plates packed by size, to use up old spools (--off)
+    cxscale any-color SET           print a set in any color: plates packed by size, to use up old spools (--off)
     cxscale swap SET OLD NEW         replace a part by another (one LDraw doesn't have, by one it does)
     cxscale copy SET NEW_ID          a copy of a set, to change without touching the first
     cxscale filament red 1000        the filament you have (+1000 adds a spool); the tracker says what to buy
@@ -77,7 +77,7 @@ from cxscale.commands.printing import (
     cmd_share,
 )
 from cxscale.commands.sets import (
-    cmd_any_colour,
+    cmd_any_color,
     cmd_clearance,
     cmd_combine,
     cmd_copy,
@@ -633,7 +633,7 @@ def cmd_stop(args: argparse.Namespace) -> int:
 # The commands as ``cxscale -h`` lists them: by what they are for, in the order you'd reach for them
 COMMAND_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Add a set", ("example", "fetch", "import", "official", "copy", "combine")),
-    ("Your sets", ("sets", "parts", "where", "rename", "clearance", "swap", "recolor", "undo", "plain", "any-colour", "place", "steps",
+    ("Your sets", ("sets", "parts", "where", "rename", "clearance", "swap", "recolor", "undo", "plain", "any-color", "place", "steps",
                    "delete", "undelete")),
     ("Build and print", ("build", "scales", "fit", "builds", "progress", "share", "export", "clean")),
     ("Your printer", ("printer", "fit-test", "coupon", "display", "filament", "emblem", "phone")),
@@ -682,10 +682,11 @@ ALIASES = {"check": "doctor", "status": "doctor", "install": "setup", "init": "s
            "add": "fetch", "get": "fetch", "remove": "delete", "rm": "delete", "start": "app", "open": "app",
            "serve": "app", "server": "app", "window": "app", "gui": "app", "make": "build", "print": "build",
            "quit": "stop", "kill": "stop", "save": "backup", "track": "progress", "printers": "printer",
-           "colours": "recolor", "recolour": "recolor", "figure": "minifigure", "minifig": "minifigure",
+           "colors": "recolor", "colours": "recolor", "recolour": "recolor", "figure": "minifigure", "minifig": "minifigure",
            "tutorial": "tour", "learn": "tour", "guide": "tour", "lesson": "tour", "lessons": "tour", "intro": "tour",
-           "walkthrough": "tour", "any-color": "any-colour", "anycolour": "any-colour", "anycolor": "any-colour",
-           "random-colour": "any-colour", "random-colours": "any-colour", "mixed": "any-colour"}
+           "walkthrough": "tour", "any-colour": "any-color", "anycolor": "any-color", "anycolour": "any-color",
+           "random-color": "any-color", "random-colors": "any-color", "random-colour": "any-color", "random-colours": "any-color",
+           "mixed": "any-color"}
 
 
 def parser() -> argparse.ArgumentParser:
@@ -712,10 +713,10 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--scale", type=_scale, default=2.0, help="1 to 10 in steps of 0.5, or 3.24 (default 2)")
     sp.add_argument("--clearance", type=_tol, default=None, help=f"{choices()} (default: the set's)")
     sp.add_argument("--gap", type=_gap, default=None, metavar="MM", help="space between parts on a plate, 2 to 30 mm (default: the saved setting, 6). Smaller gaps fit more per plate; brims and supports need more room")
-    sp.add_argument("--merge", action=argparse.BooleanOptionalAction, default=None, help="merge a print's closest colours until it fits the AMS (default: the saved setting, on); --no-merge keeps every colour and Bambu Studio asks for a spool swap")
+    sp.add_argument("--merge", action=argparse.BooleanOptionalAction, default=None, help="merge a print's closest colors until it fits the AMS (default: the saved setting, on); --no-merge keeps every color and Bambu Studio asks for a spool swap")
     sp.add_argument("--draft", action=argparse.BooleanOptionalAction, default=None, help="draft parts: quicker first builds and smaller files, curves a little less round and not refined onto LDraw's shape, the same clearance; their own folder (default: the saved setting, off)")
     sp.add_argument("--cloth", type=_cloth, default=None, metavar="MM", help="make a cloth part (a cape, a skirt) at least this thick, 0 to 3 mm, so it prints in enough layers of TPU not to tear; 0 leaves it as drawn (default: the saved setting, 0.8)")
-    sp.add_argument("--no-plates", action="store_true", help="skip the plates folder (every piece of the set on plates, one colour to a plate, and plates.txt)")
+    sp.add_argument("--no-plates", action="store_true", help="skip the plates folder (every piece of the set on plates, one color to a plate, and plates.txt)")
     sp.add_argument("--force", action="store_true", help="build again even when nothing changed since the last build")
     sp.add_argument("--timings", action="store_true", help="say how long each stage took")
     sp.add_argument("--by-step", action=argparse.BooleanOptionalAction, default=None,
@@ -724,14 +725,14 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--step-files", action=argparse.BooleanOptionalAction, default=None,
                     help="plates by step with a 3MF for each step, as many plates as the step needs "
                          "(plates/steps/step-001.3mf ...); turns --by-step on (default: the saved setting, off)")
-    sp.add_argument("--any-colour", action=argparse.BooleanOptionalAction, default=None,
+    sp.add_argument("--any-color", action=argparse.BooleanOptionalAction, default=None,
                     help="every piece in one filament, whatever is loaded: plates packed by size alone, prints left "
-                         "off, to use up old spools (default: the set's choice, cxscale any-colour SET)")
+                         "off, to use up old spools (default: the set's choice, cxscale any-color SET)")
     sp.add_argument("--no-instructions", action="store_true", help="skip the building instructions (a picture per step of a model file's steps, and a page showing them)")
     sp = add("steps", cmd_steps, "a set's building steps from its printed instructions (LEGO's PDFs, or a step list)")
     sp.add_argument("set")
     sp.add_argument("pdfs", nargs="*", metavar="PDF", help="the instruction PDFs from lego.com, book 1 first")
-    sp.add_argument("--list", metavar="CSV", help="load a step list instead (step,part,colour,qty[,bag,book,page])")
+    sp.add_argument("--list", metavar="CSV", help="load a step list instead (step,part,color,qty[,bag,book,page])")
     sp.add_argument("--export", metavar="CSV", help="write the set's steps as a step list, to fix by hand")
     sp.add_argument("--clear", action="store_true", help="take the steps off the set")
     sp = add("clearance", cmd_clearance, "choose a set's clearance")
@@ -749,7 +750,7 @@ def parser() -> argparse.ArgumentParser:
     sp = add("parts", cmd_parts, "a set's parts list, with each part's LDraw name; --csv to save it")
     sp.add_argument("set")
     sp.add_argument("--csv", default=None, metavar="FILE", help="write Part, Color, Quantity to FILE (- for the terminal); it imports again as a set")
-    sp.add_argument("--color", default=None, help="only parts in this colour")
+    sp.add_argument("--color", default=None, help="only parts in this color")
     sp.add_argument("--missing", action="store_true", help="only parts your LDraw library doesn't have")
     sp = add("delete", cmd_delete, "delete a set you added, or put a built-in one back as it shipped")
     sp.add_argument("set")
@@ -757,7 +758,7 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--replace", action="store_true", help="put it back as it ships, in place of the one you have")
     sp = add("undelete", cmd_undelete, "bring back the set last deleted under a number, as it was")
     sp.add_argument("set")
-    sp = add("undo", cmd_undo, "take back a set's last recolour or swap")
+    sp = add("undo", cmd_undo, "take back a set's last recolor or swap")
     sp.add_argument("set")
     sp = add("clean", cmd_clean, "how much space builds take, and delete the ones you don't need")
     sp.add_argument("set", nargs="?", default=None, help="only this set's builds (default: every set's)")
@@ -790,23 +791,23 @@ def parser() -> argparse.ArgumentParser:
     for axis, word in (("width", "wide"), ("depth", "deep"), ("height", "tall")):
         size.add_argument(f"--{axis}", type=_cm, default=None, metavar="CM",
                           help=f"the scales that make the model about this many cm {word}")
-    sp = add("filament", cmd_filament, "the filament you have, by colour, so the tracker says what to buy")
-    sp.add_argument("color", nargs="?", default=None, help="a colour, like red or light-bluish-grey")
+    sp = add("filament", cmd_filament, "the filament you have, by color, so the tracker says what to buy")
+    sp.add_argument("color", nargs="?", default=None, help="a color, like red or light-bluish-gray")
     sp.add_argument("grams", nargs="?", default=None, help="what you have, like 1000; +1000 adds a spool, -250 takes some off, 0 stops counting it")
-    sp = add("recolor", cmd_recolor, "print one of a set's colours in another (of one part, with --part)")
+    sp = add("recolor", cmd_recolor, "print one of a set's colors in another (of one part, with --part)")
     sp.add_argument("set")
-    sp.add_argument("old", help="the colour now, like unknown or red")
-    sp.add_argument("new", help="the colour to print it in, like light-bluish-grey")
+    sp.add_argument("old", help="the color now, like unknown or red")
+    sp.add_argument("new", help="the color to print it in, like light-bluish-gray")
     sp.add_argument("--part", default=None, help="only this part")
     sp = add("plain", cmd_plain, "print one of a set's parts plain, its printed pattern left off (it can cost hours of filament changes)")
     sp.add_argument("set")
     sp.add_argument("part")
     sp.add_argument("--off", action="store_true", help="print it with its pattern again")
-    sp = add("any-colour", cmd_any_colour, "print a set in any colour: every piece on one filament, plates packed by "
+    sp = add("any-color", cmd_any_color, "print a set in any color: every piece on one filament, plates packed by "
              "size alone, to use up old spools")
     sp.add_argument("set")
-    sp.add_argument("--off", action="store_true", help="print it in its own colours again")
-    sp = add("swap", cmd_swap, "replace a part of a set by another, in every colour")
+    sp.add_argument("--off", action="store_true", help="print it in its own colors again")
+    sp = add("swap", cmd_swap, "replace a part of a set by another, in every color")
     sp.add_argument("set")
     sp.add_argument("old")
     sp.add_argument("new")
@@ -825,7 +826,7 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("set")
     sp.add_argument("new_id")
     sp.add_argument("--name", default=None)
-    sp = add("where", cmd_where, "the sets that use a part, and in which colours")
+    sp = add("where", cmd_where, "the sets that use a part, and in which colors")
     sp.add_argument("part")
     sp = add("part", cmd_part, "build one LDraw part")
     sp.add_argument("id")
@@ -897,7 +898,7 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--done", type=_plates, nargs="+", metavar="N", help="these plates came off the printer (1-5 for a run)")
     sp.add_argument("--undo", type=_plates, nargs="+", metavar="N", help="untick these plates (1-5 for a run)")
     sp.add_argument("--failed", metavar="PART", help="a piece of this part came out wrong (its plate is ticked)")
-    sp.add_argument("--color", help="with --failed: its colour")
+    sp.add_argument("--color", help="with --failed: its color")
     sp.add_argument("--count", type=_pieces, default=1, help="with --failed: how many (default 1)")
     sp.add_argument("--reprint", action="store_true", help="write reprint.3mf with every failed piece")
     sp.add_argument("--reprinted", action="store_true", help="the reprint came off the printer")
@@ -910,21 +911,21 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--count", type=_count, default=None, metavar="N", help="or N printers like the one in use")
     sp = add("display", cmd_display, "a 2x4 brick at every whole scale (1x to 10x) and 3.24x, for a shelf")
     sp.add_argument("--clearance", type=_tol, default=Tolerance.NORMAL)
-    sp.add_argument("--color", default="red", help="a colour name, like red, yellow, blue or light-grey (default red)")
+    sp.add_argument("--color", default="red", help="a color name, like red, yellow, blue or light-gray (default red)")
     sp.add_argument("--no-labels", action="store_true", help="leave the sides plain (by default each brick's scale is cut into its side)")
     sp = add("emblem", cmd_emblem, "the emblem engraved in every stud top")
     sp.add_argument("action", nargs="?", choices=("show", "set", "off"), default="show")
     sp.add_argument("file", nargs="?", help="with set: an SVG of closed, filled shapes; its viewBox is the stud top")
     sp.add_argument("--from", dest="from_scale", default=None, help="only parts scaled this much or more get it (default 1: every stud)")
     sp.add_argument("--depth", type=float, default=None, help="how deep it is cut, mm (default 0.6)")
-    sp = add("minifigure", cmd_minifigure, "build a mini figure from a .json: parts, colours, and photos of its prints")
+    sp = add("minifigure", cmd_minifigure, "build a mini figure from a .json: parts, colors, and photos of its prints")
     sp.add_argument("spec", help="the mini figure's .json (see docs/minifigures.md)")
     sp.add_argument("--scale", type=_scale, default=None, help="over the file's scale")
     sp.add_argument("--clearance", type=_tol, default=None, help="over the file's clearance")
-    sp = add("photo-colors", cmd_photo_colors, "the main colours of a print on a photo: what filaments it wants")
+    sp = add("photo-colors", cmd_photo_colors, "the main colors of a print on a photo: what filaments it wants")
     sp.add_argument("photo")
     sp.add_argument("--corners", type=_corners, required=True, help='"x,y x,y x,y x,y": top left, top right, bottom right, bottom left')
-    sp.add_argument("-k", type=int, default=6, help="how many colours (default 6)")
+    sp.add_argument("-k", type=int, default=6, help="how many colors (default 6)")
     add("doctor", cmd_doctor, "check the setup: where LDraw, Blender and your data are, and the bed")
     sp = add("setup", cmd_setup, "first-time setup: download the LDraw library if missing, find Blender")
     sp.add_argument("--solids", action="store_true", help="then make the solids of the whole library (the slow Blender step, once, for every scale)")

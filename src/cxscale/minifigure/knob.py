@@ -1,6 +1,6 @@
 """The arm's shoulder pin, made so that it can be pushed into a printed torso.
 
-LDraw draws the pin as it is moulded (``knob1.dat``, in LDU from the arm's inner face): 5 round for the 2 that are in
+LDraw draws the pin as it is molded (``knob1.dat``, in LDU from the arm's inner face): 5 round for the 2 that are in
 the torso's wall, then a barb 5.5 round, with a bore and a quarter left out. A thin ABS pin gives way and springs back
 behind the wall. A printed one doesn't: at 3.24x the barb is 0.65 mm wider all round than its hole, and even with 0.3 mm
 of clearance 0.35 mm, on fingers as thick as they are long.

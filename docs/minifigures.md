@@ -12,7 +12,7 @@ Any mini figure at 1x to 10x, printed in filament, with no 3D model of your own 
   left alone, as on the original figures, so the torso's sides are not carved with the arm's outline. On a test build at
   3.24x with Normal (0.2 mm) every pin and post kept 0.14 mm or more (0.18 mm over 99% of it), and faces
   that only touch are as close as LDraw draws them (within 0.05 mm).
-- **Arms that snap in.** LDraw draws the arm's pin as it is moulded, with a barb only thin ABS can squeeze through the
+- **Arms that snap in.** LDraw draws the arm's pin as it is molded, with a barb only thin ABS can squeeze through the
   torso's hole. The printed pin's barb is 0.1 mm over its hole, on three fingers that bend (`minifigure/knob.py`): push
   the arm straight in until it clicks; it turns and stays in.
 - **Arms and hands without flats.** LDraw draws them by hand with flat faces, which show when they are scaled up. The
@@ -22,19 +22,19 @@ Any mini figure at 1x to 10x, printed in filament, with no 3D model of your own 
 - **Prints come from your photos.** Photograph each printed side and click its four corners. CXscale reads
   the print straight from the photo through those corners, snaps every pixel to the filaments you have, drops
   specks thinner than the nozzle, and paints it onto the part's faces (as Bambu Studio paint, so the AMS does
-  the colours).
+  the colors).
 
 ## In the window
 
 **Make a mini figure** (top left in CXscale) opens the mini figure page.
 
 1. **Figure:** name, scale and joint clearance.
-2. **Filaments:** what you have loaded. Every print is snapped to these colours, so add what the prints need.
-   Under each photo, the colours it holds are listed; click one to add it.
-3. **Parts:** a colour for each part. To use a printed part LDraw already has, type its number (LDraw has
+2. **Filaments:** what you have loaded. Every print is snapped to these colors, so add what the prints need.
+   Under each photo, the colors it holds are listed; click one to add it.
+3. **Parts:** a color for each part. To use a printed part LDraw already has, type its number (LDraw has
    hundreds of printed torsos and faces, such as `973p01`); its print comes with it. **Add hair, a hat or an
    accessory** takes any LDraw part number.
-   Moulded heads work too, such as C-3PO's `30480ps0` (with its eyes) and its torso `973psr`. The head sits on
+   Molded heads work too, such as C-3PO's `30480ps0` (with its eyes) and its torso `973psr`. The head sits on
    the neck by its own shape, the neck joint gets your clearance, and a photo of it is clicked as the box round
    the whole head.
 4. **Prints:** there are nine areas: face, back of head, torso front, torso back, the torso's left and right
@@ -42,41 +42,41 @@ Any mini figure at 1x to 10x, printed in filament, with no 3D model of your own 
    it; a loupe shows the spot close up. The panel beside it shows the print flattened in your filaments,
    exactly as it will be painted, and the finest line the photo holds at your scale.
 5. **Your own models:** **Add your own model (STL)** takes a file for hair, a hat or an accessory LDraw doesn't
-   have (see below), with its own colour.
+   have (see below), with its own color.
 6. **Build:** the first build at a scale takes a few minutes (Blender rebuilds each part); after that it is
-   quick. The result is one 3MF with every part on plates, standing up, each on the filament of its colour.
+   quick. The result is one 3MF with every part on plates, standing up, each on the filament of its color.
 
 Everything you set is kept, so the page comes back as you left it.
 
 ## How the file is laid out for printing
 
-- **Parts of one colour share plates**: torso and arms, head and hands, hips and legs. Every layer of a plate
-  goes through every colour any part needs at that height, so keeping colours apart means filament only changes
+- **Parts of one color share plates**: torso and arms, head and hands, hips and legs. Every layer of a plate
+  goes through every color any part needs at that height, so keeping colors apart means filament only changes
   where something is printed on. On the 4x test figure, hips and legs had no changes and the torso 15, against
   681 with everything on one plate.
 - **A torso, hips or legs printed on the front only are laid on their backs**, so the print is in the top few
   layers instead of changing filament all the way up. Everything else stands up.
 - **0.12 mm layers, tree supports on, and purges go into each part's own infill.** These are set in the file,
   so your set builds keep their settings. Parts are 15 mm apart, so supports and brims don't run into each other.
-- On the 4x test figure (two prints, five colours), Bambu Studio sliced all three plates cleanly: about 200 g
+- On the 4x test figure (two prints, five colors), Bambu Studio sliced all three plates cleanly: about 200 g
   and 13.6 hours in all.
 
 ## Your own model for hair, a hat or an accessory
 
 A model of your own (an STL, 3MF or OBJ) goes on the figure for what LDraw doesn't have.
 
-- **Units:** the file is taken as millimetres at 1x, the original size, and grows with the figure: a 20 mm hat is
+- **Units:** the file is taken as millimeters at 1x, the original size, and grows with the figure: a 20 mm hat is
   80 mm at 4x. A file drawn in LDraw units (1 LDU is 0.4 mm) is ticked as such in the window, or has
   `"ldu": true` in the .json.
 - **Where it goes:** `head` or a hand (`hand_left`, `hand_right`), per model. It takes that slot's own placement
   in the figure, as LDraw's hats and lightsabers do. Model it the usual way for printing, z up and the front
-  towards -y, with its origin (0, 0, 0) where it is held: for the head, the centre of the top of the head, under
+  toward -y, with its origin (0, 0, 0) where it is held: for the head, the center of the top of the head, under
   the stud; for a hand, the middle of the grip. If the model lands nowhere near, the build says so.
 - **It must be usable:** the file loads, has faces, is a closed solid (small holes are filled in, bigger ones are
   refused) and is under 200 mm at 1x. Anything else is refused with a plain explanation, before the slow part of
   the build, and the window checks it as soon as you add it. A file that looks too big may be in LDraw units.
 - **No room is cut for it.** It is printed as it is, standing the way CXscale finds best for any part, on the
-  plates with the figure's parts, in its own colour. A hat that must sit on the stud needs its own socket drawn
+  plates with the figure's parts, in its own color. A hat that must sit on the stud needs its own socket drawn
   in; allow for your clearance when you draw it.
 
 ## Taking the photos
@@ -91,8 +91,8 @@ A model of your own (an STL, 3MF or OBJ) goes on the figure for what LDraw doesn
 ## What it can't do
 
 - **Only the filaments you load.** Shading, gradients and skin tones become flat areas of the nearest
-  filament, so the result looks like a clean poster version of the print. Each extra colour adds filament
-  changes. With more colours than AMS slots, Bambu Studio asks you to swap spools.
+  filament, so the result looks like a clean poster version of the print. Each extra color adds filament
+  changes. With more colors than AMS slots, Bambu Studio asks you to swap spools.
 - **Fine lines need scale.** A mini figure's finest printed lines are about 0.1 mm, which is 0.4 mm at 4x: the
   width of a 0.4 mm nozzle. At 6x and up, line detail is fine. A 0.2 mm nozzle keeps it from 2x.
 - **Hands, the inside of the arms and the soles of the feet** have no photo areas. The arm areas cover its outer

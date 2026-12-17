@@ -28,7 +28,7 @@ function paletteItems() {
     page("start", "Get started", "start", "setup help"),
     page("learn", "Learn", "learn", "help lessons glossary words questions faq how"),
     { icon: "play", text: tourSaved() > 0 ? "Pick up the tour" : "Take the tour", meta: "A walk round the window", words: "tour tutorial help show new guide", run: () => startTour(tourSaved() > 0 ? tourSaved() : 0) },
-    ...Object.entries(THEMES).filter(([t]) => t !== themeNow()).map(([t, [icon, name]]) => ({ icon, text: `Theme: ${name.toLowerCase()}`, meta: "How the window looks", words: "theme dark light mode colours night day system appearance", run: () => setTheme(t) })),
+    ...Object.entries(THEMES).filter(([t]) => t !== themeNow()).map(([t, [icon, name]]) => ({ icon, text: `Theme: ${name.toLowerCase()}`, meta: "How the window looks", words: "theme dark light mode colors night day system appearance", run: () => setTheme(t) })),
     // Learn's lessons and words: found when typed for (never in the list offered before anything is typed)
     ...LESSONS.map(([id, icon, name]) => ({ icon, text: `Lesson: ${name}`, meta: "Learn", words: `learn lesson how ${id}`, typed: true,
       run: () => onLearn(() => {

@@ -33,10 +33,10 @@ def cube(size: float = 20, at=(0, 0, 0), outward: bool = True, drop: tuple[int, 
 
 def _ordered(pts: np.ndarray, normal: np.ndarray) -> np.ndarray:
     """Four corners of a square, counter-clockwise round ``normal``."""
-    centre = pts.mean(axis=0)
-    u = pts[0] - centre
+    center = pts.mean(axis=0)
+    u = pts[0] - center
     v = np.cross(normal, u)
-    ang = np.arctan2((pts - centre) @ v, (pts - centre) @ u)
+    ang = np.arctan2((pts - center) @ v, (pts - center) @ u)
     return pts[np.argsort(ang)]
 
 
@@ -116,8 +116,8 @@ def test_the_solid_keeps_a_hole_and_closes_a_side_ldraw_leaves_open():
     assert solid is not None and solid.is_watertight
     assert solid.volume == pytest.approx(20 ** 3 - 8 * 8 * 20, rel=0.03)
     assert solid.euler_number == 0                                     # one hole through it: kept open
-    centre = solid.contains([[10, 10, 10], [10, 10, 1], [3, 10, 10], [1, 1, 1]])
-    assert centre.tolist() == [False, False, True, True]
+    center = solid.contains([[10, 10, 10], [10, 10, 1], [3, 10, 10], [1, 1, 1]])
+    assert center.tolist() == [False, False, True, True]
 
 
 def test_the_lattice_is_the_one_the_level_set_samples():
@@ -132,7 +132,7 @@ def test_the_lattice_is_the_one_the_level_set_samples():
     manifold3d.Manifold.level_set(sdf, [*lo, *hi], 0.1)
     steps, counts = winding.lattice(lo, hi, 0.1)
     p = np.array(seen)
-    u = (p - lo) / steps + 1                    # corners at whole numbers, centres half way between
+    u = (p - lo) / steps + 1                    # corners at whole numbers, centers half way between
     frac = u - np.floor(u)
     assert (np.isclose(frac, 0, atol=1e-6) | np.isclose(frac, 1, atol=1e-6) | np.isclose(frac, 0.5, atol=1e-6)).all()
     assert (u >= -1e-6).all() and (u <= counts - 1 + 1e-6).all()
@@ -219,7 +219,7 @@ def test_the_open_ball_sockets_are_listed_with_their_seats():
     listed = build.winding_overrides()
     assert {"47325", "47296", "61053", "61054"} <= set(listed)
     seats = fits.load_overrides()["ball_seats"]
-    assert seats["47325"][0]["centre"] == seats["47326"][0]["centre"] == [0, 0, -20]
+    assert seats["47325"][0]["center"] == seats["47326"][0]["center"] == [0, 0, -20]
 
 
 @pytest.mark.real

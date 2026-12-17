@@ -1,5 +1,5 @@
 """Parts lists and models as people's files really come: spreadsheets saved with semicolons, quantities that
-aren't numbers, LEGO's own colour names, damaged Studio files. Each is read, or refused with a reason; none
+aren't numbers, LEGO's own color names, damaged Studio files. Each is read, or refused with a reason; none
 crashes, and nothing saved is a set that can't be read back."""
 
 import io
@@ -48,21 +48,21 @@ def test_more_than_the_most_of_one_part_is_refused_not_saved_unreadable():
     assert store.get("big").parts[0].qty == 12000                      # the old file left as it was
 
 
-@pytest.mark.parametrize("name, want", [("Bright Red", "red"), ("Medium Stone Grey", "light-bluish-grey"),
-                                        ("Dark Stone Gray", "dark-bluish-grey"), ("Transparent Red", "trans-red"),
+@pytest.mark.parametrize("name, want", [("Bright Red", "red"), ("Medium Stone Gray", "light-bluish-gray"),
+                                        ("Dark Stone Gray", "dark-bluish-gray"), ("Transparent Red", "trans-red"),
                                         ("Tr. Blue", "trans-dark-blue"), ("Brick Yellow", "tan"), ("Red", "red"),
                                         ("Dark Green", "dark-green"), ("0x2FF0000", "red"), ("0x3FFFFFF", "trans-clear"),
                                         ("0x2ZZ0000", "unknown")])
-def test_colour_names(name, want):
-    assert colors.normalise(name) == want
+def test_color_names(name, want):
+    assert colors.normalize(name) == want
 
 
-def test_a_models_direct_colours_and_unreadable_lines_are_said():
+def test_a_models_direct_colors_and_unreadable_lines_are_said():
     r = importers.ImportReport()
     s = importers.from_text("1 0x2FF0000 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n1 4 nan 0 0 1 0 0 0 1 0 0 0 1 3002.dat\n"
                             "1 4 a b c 1 0 0 0 1 0 0 0 1 3003.dat\n", "x", "", "a.ldr", r)
     assert [(p.id, p.color) for p in s.parts] == [("3001", "red")] and s.placed_own
-    assert r.lines() == ["colour 0x2FF0000: no LDraw match, used red (1 piece)",
+    assert r.lines() == ["color 0x2FF0000: no LDraw match, used red (1 piece)",
                          "left out: 3002.dat (1 piece): its line's numbers can't be read",
                          "left out: 3003.dat (1 piece): its line's numbers can't be read"]
     with pytest.raises(importers.ImportError_, match="no pieces with places"):

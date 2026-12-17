@@ -1,18 +1,18 @@
-"""Fitting a printed part's colours into the AMS."""
+"""Fitting a printed part's colors into the AMS."""
 
 from __future__ import annotations
 
 import numpy as np
 
 from cxscale.library.paint import SPLIT
-from cxscale.sets import print_colours as pc
+from cxscale.sets import print_colors as pc
 
 OWN = "#05131D"         # black
-# 1 dark grey and 2 mid-dark grey are near the part colour and each other; 3 white is a small, loud detail
+# 1 dark gray and 2 mid-dark gray are near the part color and each other; 3 white is a small, loud detail
 SIX = [("#6C6E68", 400.0), ("#707268", 90.0), ("#FFFFFF", 60.0), ("#C91A09", 40.0), ("#237841", 30.0)]
 
 
-def test_six_colours_fit_four():
+def test_six_colors_fit_four():
     to = pc.fit_print(OWN, SIX, 4)
     assert to[0] == 0
     assert len({*to.values()}) == 4
@@ -27,7 +27,7 @@ def test_small_high_contrast_beats_large_near_duplicate():
 
 def test_a_small_detail_that_stands_out_outlasts_a_bigger_shade_beside_another():
     """Vader's torso (973psz at 3.24x, black): the red buttons (5 mm2) stay, and the metallic silver goes into the
-    pearl grey next to it, though silver covers 20 times as much. By area alone the buttons went first."""
+    pearl gray next to it, though silver covers 20 times as much. By area alone the buttons went first."""
     prints = [("#237841", 16.2), ("#C91A09", 4.7), ("#6C6E68", 571.3), ("#A5A9B4", 95.5), ("#9CA3A8", 126.0)]
     to = pc.fit_print("#05131D", prints, 4)
     assert to[2] == 2 and to[4] == 5
@@ -38,9 +38,9 @@ def test_part_within_limit_is_unchanged():
     assert to == {0: 0, 1: 1, 2: 2, 3: 3}
 
 
-def test_own_colour_is_kept_even_when_a_print_is_tiny_beside_it():
+def test_own_color_is_kept_even_when_a_print_is_tiny_beside_it():
     to = pc.fit_print(OWN, [("#06141E", 100.0), ("#FFFFFF", 50.0)], 2)
-    assert to[1] == 0 and to[2] == 2        # a print that looks like the part colour is the part colour
+    assert to[1] == 0 and to[2] == 2        # a print that looks like the part color is the part color
 
 
 def test_deterministic():
@@ -63,7 +63,7 @@ def test_remap_keeps_faces_and_split_markers():
     assert set(out) == set(painted)
     assert out[3] == 1
     assert out[5] == [SPLIT, 1, 1, 0, 1]
-    assert out[9] == 1                      # a tree of one colour is that colour
+    assert out[9] == 1                      # a tree of one color is that color
 
 
 def test_reduce_part_renumbers_and_notes():

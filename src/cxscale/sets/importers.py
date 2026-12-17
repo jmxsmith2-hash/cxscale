@@ -37,8 +37,8 @@ class ImportError_(ValueError):
 
 
 class Note(BaseModel):
-    kind: str           # dropped | part_id | colour_guess | colour_unknown
-    what: str           # the part or colour as the source gave it
+    kind: str           # dropped | part_id | color_guess | color_unknown
+    what: str           # the part or color as the source gave it
     used: str = ""      # what was used instead ("" when it was dropped)
     pieces: int = 0     # pieces it affects
 
@@ -64,10 +64,10 @@ class ImportReport(BaseModel):
             elif n.kind == "part_id":
                 out.append(f"part {n.what}: not in your LDraw library and Rebrickable gives no LDraw number for it; "
                            f"kept as {n.used}{many}, so it will be missing from the build")
-            elif n.kind == "colour_guess":
-                out.append(f"colour {n.what}: no LDraw match, used {n.used}{many}")
+            elif n.kind == "color_guess":
+                out.append(f"color {n.what}: no LDraw match, used {n.used}{many}")
             else:
-                out.append(f"colour {n.what}: not known, left as unknown{many}")
+                out.append(f"color {n.what}: not known, left as unknown{many}")
         return out
 
 
@@ -132,9 +132,9 @@ def from_csv(text: str, set_id: str, name: str, report: ImportReport | None = No
             report.add("dropped", pid or "?", why or "not a part number", qty or 0)
             continue
         raw = r.get(color_k) if color_k else None
-        color = colors.normalise(raw)
+        color = colors.normalize(raw)
         if color == colors.UNKNOWN and str(raw or "").strip().lower() not in ("", "unknown"):
-            report.add("colour_unknown", str(raw).strip(), pieces=qty)
+            report.add("color_unknown", str(raw).strip(), pieces=qty)
         parts.append(SetPart(id=pid, qty=qty, color=color))
     if not parts:
         raise ImportError_("no usable rows in the CSV" + _first_why(report))
@@ -144,13 +144,13 @@ def from_csv(text: str, set_id: str, name: str, report: ImportReport | None = No
     return s
 
 
-BRICKLINK_TYPES = {"M": "a mini figure", "S": "a set", "G": "gear", "B": "a book", "C": "a catalogue",
+BRICKLINK_TYPES = {"M": "a mini figure", "S": "a set", "G": "gear", "B": "a book", "C": "a catalog",
                    "I": "instructions", "O": "a box", "U": "an unsorted lot"}
 
 
 def from_bricklink_xml(text: str, set_id: str, name: str, report: ImportReport | None = None) -> SetDef:
     """A BrickLink wanted list or inventory (``<INVENTORY><ITEM>``, as BrickLink and Studio save one): each
-    part's ``ITEMID``, its ``COLOR`` as BrickLink numbers colours, and its ``MINQTY`` (or ``QTY``). Items that
+    part's ``ITEMID``, its ``COLOR`` as BrickLink numbers colors, and its ``MINQTY`` (or ``QTY``). Items that
     aren't parts (mini figures, sets, gear) are left out and said."""
     text = text.lstrip("\ufeff")
     if re.search(r"<!(DOCTYPE|ENTITY)", text, re.IGNORECASE):
@@ -186,10 +186,10 @@ def from_bricklink_xml(text: str, set_id: str, name: str, report: ImportReport |
             skipped.append(pid or "?")
             report.add("dropped", pid or "?", why or "not a part number", qty or 0)
             continue
-        raw = field(item, "COLOR", "COLOUR")
+        raw = field(item, "COLOR", "COLOR")
         color = colors.of_bricklink(raw)
         if color == colors.UNKNOWN and raw not in ("", "0"):
-            report.add("colour_unknown", f"BrickLink {raw}" if raw.isdigit() else raw, pieces=qty)
+            report.add("color_unknown", f"BrickLink {raw}" if raw.isdigit() else raw, pieces=qty)
         parts.append(SetPart(id=pid, qty=qty, color=color))
     if not parts:
         raise ImportError_("no parts in the wanted list" + _first_why(report))
@@ -200,7 +200,7 @@ def from_bricklink_xml(text: str, set_id: str, name: str, report: ImportReport |
 
 
 def _sections(text: str) -> dict[str, list[tuple[str, str]]]:
-    """An .mpd's files (or the whole .ldr as one): name -> [(colour code, referenced file)]."""
+    """An .mpd's files (or the whole .ldr as one): name -> [(color code, referenced file)]."""
     out: dict[str, list[tuple[str, str]]] = {}
     current = "main"
     out[current] = []
@@ -285,7 +285,7 @@ def parse_steps(text: str) -> list[Step]:
                 continue
             assert item is not None
             code, m, ref = item
-            color = inherit if code in ("16", "24") else colors.normalise(code)
+            color = inherit if code in ("16", "24") else colors.normalize(code)
             world = parent @ m
             if ref in sections:
                 walk(ref, world, color, depth + 1)
@@ -324,7 +324,7 @@ def model_title(text: str) -> str:
 
 
 def from_ldr(text: str, set_id: str, name: str, report: ImportReport | None = None, fallback: str = "") -> SetDef:
-    """Count the parts of a model, following sub-models, with each part's colour. With no ``name``, the set
+    """Count the parts of a model, following sub-models, with each part's color. With no ``name``, the set
     takes the model's own title, else ``fallback`` (the file's name), else its id."""
     sections = _sections(text)
     main = next(iter(sections))
@@ -338,7 +338,7 @@ def from_ldr(text: str, set_id: str, name: str, report: ImportReport | None = No
             if code == "bad":
                 report.add("dropped", ref, "its line's numbers can't be read", mult)
                 continue
-            color = inherit if code in ("16", "24") else colors.normalise(code)
+            color = inherit if code in ("16", "24") else colors.normalize(code)
             if ref in sections:
                 walk(ref, mult, color, depth + 1)
             else:
@@ -346,9 +346,9 @@ def from_ldr(text: str, set_id: str, name: str, report: ImportReport | None = No
                 if valid_pid(pid):
                     counts[(pid, color)] += mult
                     if color == colors.UNKNOWN and code not in ("16", "24"):
-                        report.add("colour_unknown", f"code {code}", pieces=mult)
+                        report.add("color_unknown", f"code {code}", pieces=mult)
                     elif code.lower().startswith("0x"):
-                        report.add("colour_guess", code, color, mult)
+                        report.add("color_guess", code, color, mult)
                 else:       # a custom or Studio-only part (or a line that isn't a part) has no LDraw file to use
                     report.add("dropped", ref, "not a part number CXscale can look up", mult)
 
@@ -493,15 +493,15 @@ def from_rebrickable(set_num: str, key: str, set_id: str | None = None,
             pid = _ldraw_id(part)
             qty = int(r.get("quantity", 1)) * times
             color = r.get("color") or {}
-            ldraw_colour = ((color.get("external_ids") or {}).get("LDraw") or {}).get("ext_ids") or []
-            name = colors.normalise(ldraw_colour[0]) if ldraw_colour else colors.UNKNOWN
-            if name == colors.UNKNOWN:      # no LDraw colour (or one not in the table): go by Rebrickable's name
-                name = colors.normalise(color.get("name"))
+            ldraw_color = ((color.get("external_ids") or {}).get("LDraw") or {}).get("ext_ids") or []
+            name = colors.normalize(ldraw_color[0]) if ldraw_color else colors.UNKNOWN
+            if name == colors.UNKNOWN:      # no LDraw color (or one not in the table): go by Rebrickable's name
+                name = colors.normalize(color.get("name"))
                 cname = str(color.get("name") or color.get("id") or "?")
                 if name == colors.UNKNOWN:
-                    report.add("colour_unknown", cname, pieces=qty)
+                    report.add("color_unknown", cname, pieces=qty)
                 else:
-                    report.add("colour_guess", cname, name, qty)
+                    report.add("color_guess", cname, name, qty)
             if not valid_pid(pid):
                 skipped.append(pid or "?")
                 report.add("dropped", pid or "?", "not a part number CXscale can look up", qty)

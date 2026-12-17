@@ -1,5 +1,5 @@
 {
- "about": "Printer and process settings saved by Bambu Studio 02.09.01.70 for Bambu Lab P2S 0.4 nozzle, with one filament (Generic PLA @BBL P2S). CXscale repeats the filament for each colour of a set.",
+ "about": "Printer and process settings saved by Bambu Studio 02.09.01.70 for Bambu Lab P2S 0.4 nozzle, with one filament (Generic PLA @BBL P2S). CXscale repeats the filament for each color of a set.",
  "base": {
   "accel_to_decel_enable": "0",
   "accel_to_decel_factor": "50%",

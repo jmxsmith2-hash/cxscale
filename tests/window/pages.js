@@ -90,14 +90,14 @@ async function run() {
     await p.click(".parts-panel > summary");
     await p.waitForSelector(".parts-body table tbody tr");
     if (scheme === "light") {           // (the light pass then swaps nosuch99 for a part LDraw has)
-      const missing = p.locator(".parts-tools .colour-chip");
+      const missing = p.locator(".parts-tools .color-chip");
       check(await missing.count() === 1, `${tag} the parts list has a Missing chip`);
       await missing.click();
       const shown = await p.locator(".parts-body tbody tr").allTextContents();
       check(shown.length === 1 && shown[0].includes("nosuch99"), `${tag} Missing shows only nosuch99: ${JSON.stringify(shown)}`);
     }
 
-    // change the parts: swap the one LDraw lacks, recolour one colour, and copy the set
+    // change the parts: swap the one LDraw lacks, recolor one color, and copy the set
     if (scheme === "light") {
       await p.click('.parts-body button:has-text("Swap…")');
       await p.fill("#sw-new", "cube");
@@ -106,26 +106,26 @@ async function run() {
       check((await p.locator("#toast").textContent()).includes("nosuch99 now cube"), `${tag} a part swaps for another`);
       await p.click(".parts-panel > summary");
       await p.waitForSelector(".parts-body table tbody tr");
-      check(await p.locator(".parts-tools .colour-chip").count() === 0, `${tag} nothing is missing once it is swapped`);
-      await p.click('.parts-tools button:has-text("Recolour")');
+      check(await p.locator(".parts-tools .color-chip").count() === 0, `${tag} nothing is missing once it is swapped`);
+      await p.click('.parts-tools button:has-text("Recolor")');
       await p.selectOption("#rc-from", "yellow");
       await p.selectOption("#rc-to", "blue");
-      await p.click('dialog button:has-text("Recolour")');
+      await p.click('dialog button:has-text("Recolor")');
       await p.waitForFunction(() => !document.querySelector("dialog"));
-      check((await p.locator("#toast").textContent()).includes("now blue"), `${tag} a colour is printed in another`);
-      // Undo, in the message, takes the recolour back; then recolour again for the checks after
+      check((await p.locator("#toast").textContent()).includes("now blue"), `${tag} a color is printed in another`);
+      // Undo, in the message, takes the recolor back; then recolor again for the checks after
       await p.click('#toast button:has-text("Undo")');
       await p.waitForFunction(() => /Taken back/.test(document.getElementById("toast").textContent));
       const back = await p.evaluate(() => api("/api/sets/demo/parts").then(r => r.parts.map(x => x.color)));
-      check(back.includes("yellow"), `${tag} Undo puts the colour back: ${JSON.stringify(back)}`);
-      if (!(await p.isVisible('.parts-tools button:has-text("Recolour")'))) {
+      check(back.includes("yellow"), `${tag} Undo puts the color back: ${JSON.stringify(back)}`);
+      if (!(await p.isVisible('.parts-tools button:has-text("Recolor")'))) {
         await p.click(".parts-panel > summary");
         await p.waitForSelector(".parts-body table tbody tr");
       }
-      await p.click('.parts-tools button:has-text("Recolour")');
+      await p.click('.parts-tools button:has-text("Recolor")');
       await p.selectOption("#rc-from", "yellow");
       await p.selectOption("#rc-to", "blue");
-      await p.click('dialog button:has-text("Recolour")');
+      await p.click('dialog button:has-text("Recolor")');
       await p.waitForFunction(() => !document.querySelector("dialog"));
       await p.click('button:has-text("Edit set")');
       await p.click('dialog button:has-text("Make a copy")');
@@ -147,20 +147,20 @@ async function run() {
       await onSet(p, "demo");
     }
 
-    // the set in 3D: its own page, from the set's hero; the light pass's recolour (yellow to blue) shows on it
+    // the set in 3D: its own page, from the set's hero; the light pass's recolor (yellow to blue) shows on it
     await p.click('.hero-actions a:has-text("3D model")');
     await p.waitForFunction(() => location.hash === "#model");
     await p.waitForSelector("#model-view canvas");
     await p.waitForFunction(() => document.querySelector("#model-view .vd-msg").hidden, null, { timeout: 30000 });
     const legend = await p.locator("section[aria-label='3D model'] .legend").textContent();
     check(/Printed: 0 of 7 pieces/.test(legend), `${tag} the model counts what's printed: ${legend}`);
-    const shades = await p.locator("[aria-label='Pick out one colour'] button").allTextContents();
-    check(shades.some(t => /blue/i.test(t)) && !shades.some(t => /yellow/i.test(t)), `${tag} the model is in the set's colours now: ${JSON.stringify(shades)}`);
+    const shades = await p.locator("[aria-label='Pick out one color'] button").allTextContents();
+    check(shades.some(t => /blue/i.test(t)) && !shades.some(t => /yellow/i.test(t)), `${tag} the model is in the set's colors now: ${JSON.stringify(shades)}`);
     const can = p.locator("[aria-label='Show beside the model'] button:has-text('Soda can')");
     await can.click();
     check(await can.getAttribute("aria-pressed") === "true", `${tag} a soda can stands beside the model`);
     await p.selectOption("#model-unprinted", "hide");
-    await p.click("[aria-label='Pick out one colour'] button >> nth=0");
+    await p.click("[aria-label='Pick out one color'] button >> nth=0");
     const box = await p.locator("#model-view canvas").boundingBox();
     await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await p.mouse.down({ button: "right" });
@@ -257,8 +257,8 @@ async function run() {
     await p.goto(base + "/#printer");
     if (scheme === "light") {
       await p.waitForSelector('section[aria-label="Filament on hand"]');
-      await p.click('section[aria-label="Filament on hand"] button:has-text("Add")');     // no colour chosen yet: it asks
-      check(/Choose the colour/.test(await p.textContent('section[aria-label="Filament on hand"]')), `${tag} filament on hand asks for the colour first`);
+      await p.click('section[aria-label="Filament on hand"] button:has-text("Add")');     // no color chosen yet: it asks
+      check(/Choose the color/.test(await p.textContent('section[aria-label="Filament on hand"]')), `${tag} filament on hand asks for the color first`);
       await p.selectOption("#fh-color", "yellow");
       await p.fill("#fh-grams", "2");
       await p.click('section[aria-label="Filament on hand"] button:has-text("Add")');
@@ -662,7 +662,7 @@ async function run() {
         .map(v => `${v.id} (${v.nodes.map(n => n.target.join(" ")).slice(0, 3).join(", ")})`));
       check(found.length === 0, `${tag} Mini figures passes the accessibility scan: ${found.join("; ")}`);
     }
-    // on a phone each part is a small card: its colour menu wide enough to read, labelled, and nothing runs off the side
+    // on a phone each part is a small card: its color menu wide enough to read, labeled, and nothing runs off the side
     if (scheme === "light") {
       await p.setViewportSize({ width: 390, height: 844 });
       await p.waitForTimeout(200);
@@ -670,7 +670,7 @@ async function run() {
         const sel = document.querySelector(".fig-parts select"), td = sel.closest("td");
         return { w: sel.getBoundingClientRect().width, label: getComputedStyle(td, "::before").content, wide: document.documentElement.scrollWidth };
       });
-      check(phone.w >= 110 && phone.label === '"Colour"' && phone.wide <= 390,
+      check(phone.w >= 110 && phone.label === '"Color"' && phone.wide <= 390,
         `${tag} Mini figures parts read on a phone: ${JSON.stringify(phone)}`);
       // the top bar's tabs and theme button all fit across a phone; the 3D view's labels stay inside it
       await p.setViewportSize({ width: 360, height: 800 });

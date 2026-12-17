@@ -69,7 +69,7 @@ def _no_remesh(*_a: Any) -> None:
 
 
 def one_thread() -> Any:
-    """Keep numpy's maths library (OpenBLAS) to one thread in this process. Each worker already has a core of its
+    """Keep numpy's math library (OpenBLAS) to one thread in this process. Each worker already has a core of its
     own: left to itself, OpenBLAS starts a thread for every core in every worker, and they fight over the cores
     (preparing the parts took twice as long). The sums are the same, only not split up. ``None`` when
     threadpoolctl is not there."""

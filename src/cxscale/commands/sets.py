@@ -1,5 +1,5 @@
 """Adding sets and changing them: fetch, import, official, copy, combine, and a set's parts, clearance,
-colours, swaps, model, steps, name, deleting and undeleting it."""
+colors, swaps, model, steps, name, deleting and undeleting it."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def cmd_rename(args: argparse.Namespace) -> int:
 
 
 def cmd_parts(args: argparse.Namespace) -> int:
-    """A set's parts list: each part, its colour, its count and its LDraw name; --csv writes the window's .csv."""
+    """A set's parts list: each part, its color, its count and its LDraw name; --csv writes the window's .csv."""
     try:
         s = store.get(args.set)
     except store.UnknownSet:
@@ -66,7 +66,7 @@ def cmd_parts(args: argparse.Namespace) -> int:
         return 0
     ldraw, rows = store.parts_list(s)
     if args.color:
-        want = colors.normalise(args.color)
+        want = colors.normalize(args.color)
         rows = [r for r in rows if r["color"] == want]
     if args.missing:
         rows = [r for r in rows if r["in_ldraw"] is False]
@@ -101,13 +101,13 @@ def cmd_delete(args: argparse.Namespace) -> int:
 
 
 def cmd_undo(args: argparse.Namespace) -> int:
-    """Take back the last recolour or swap of a set."""
+    """Take back the last recolor or swap of a set."""
     try:
         s = store.undo_edit(args.set)
     except store.UnknownSet:
-        print(f"no recolour or swap of {args.set!r} to take back", file=sys.stderr)
+        print(f"no recolor or swap of {args.set!r} to take back", file=sys.stderr)
         return 2
-    _out(args, {"set": s.id, "undone": True}, f"{s.id}: the last recolour or swap is taken back")
+    _out(args, {"set": s.id, "undone": True}, f"{s.id}: the last recolor or swap is taken back")
     return 0
 
 
@@ -144,7 +144,7 @@ def cmd_combine(args: argparse.Namespace) -> int:
 
 
 def cmd_where(args: argparse.Namespace) -> int:
-    """The sets that use a part, and in which colours."""
+    """The sets that use a part, and in which colors."""
     found = store.where(args.part)
     lines = [f"{args.part}: in {len(found)} set{'' if len(found) == 1 else 's'}" if found else f"no set uses {args.part}"]
     for f in found:
@@ -169,20 +169,20 @@ def _edit(fn: Callable[..., _T], *a: Any) -> _T | None:
 
 
 def cmd_recolor(args: argparse.Namespace) -> int:
-    """One colour of a set in another (of one part, with --part): its plates are printed in the new colour."""
+    """One color of a set in another (of one part, with --part): its plates are printed in the new color."""
     got = _edit(store.recolor, args.set, args.old, args.new, args.part)
     if got is None:
         return 2
     s, n = got
     what = f"{args.part} in " if args.part else ""
-    was, now = colors.normalise(args.old).replace('-', ' '), colors.normalise(args.new).replace('-', ' ')
+    was, now = colors.normalize(args.old).replace('-', ' '), colors.normalize(args.new).replace('-', ' ')
     _out(args, {"set": s.id, "pieces": n}, f"{s.id}: {_n(n, 'piece')} of {what}{was} now {now} (cxscale undo {s.id} takes it back)" if was != now
          else f"{s.id}: nothing changed ({what}{was} is {now} already)")
     return 0
 
 
 def cmd_plain(args: argparse.Namespace) -> int:
-    """A part of a set printed plain, in its own colour (its print can cost hours of filament changes), or with
+    """A part of a set printed plain, in its own color (its print can cost hours of filament changes), or with
     its print again (--off). The next build makes its plates so."""
     s = _edit(store.set_plain, args.set, args.part, not args.off)
     if s is None:
@@ -193,21 +193,21 @@ def cmd_plain(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_any_colour(args: argparse.Namespace) -> int:
-    """A set printed in any colour (every piece on one filament, plates packed by size alone: a build to use up old
-    spools), or in its own colours again (--off). The next build makes its plates so."""
-    s = _edit(store.set_any_colour, args.set, not args.off)
+def cmd_any_color(args: argparse.Namespace) -> int:
+    """A set printed in any color (every piece on one filament, plates packed by size alone: a build to use up old
+    spools), or in its own colors again (--off). The next build makes its plates so."""
+    s = _edit(store.set_any_color, args.set, not args.off)
     if s is None:
         return 2
-    _out(args, {"set": s.id, "any_colour": s.any_colour},
-         f"{s.id}: " + ("printed in its own colours again" if args.off else
-                        "printed in any colour, its plates packed by size alone and its prints left off; the "
-                        "instructions keep its colours") + " at the next build")
+    _out(args, {"set": s.id, "any_color": s.any_color},
+         f"{s.id}: " + ("printed in its own colors again" if args.off else
+                        "printed in any color, its plates packed by size alone and its prints left off; the "
+                        "instructions keep its colors") + " at the next build")
     return 0
 
 
 def cmd_swap(args: argparse.Namespace) -> int:
-    """A part of a set replaced by another, in every colour (one LDraw doesn't have, by one it does)."""
+    """A part of a set replaced by another, in every color (one LDraw doesn't have, by one it does)."""
     got = _edit(store.swap_part, args.set, args.old, args.new)
     if got is None:
         return 2
@@ -231,7 +231,7 @@ def _official(number: str):
 
 
 def cmd_official(args: argparse.Namespace) -> int:
-    """A set from its official model in the LDraw library: parts, colours and building steps."""
+    """A set from its official model in the LDraw library: parts, colors and building steps."""
     from cxscale.sets import importers
 
     got = _official(args.number)

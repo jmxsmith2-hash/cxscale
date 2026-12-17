@@ -1,5 +1,5 @@
-"""The set as a 3D model, for the window's model view: every piece where the model file puts it, in the set's colours
-as they are now (so a recolour shows), and whether it has come off the printer yet, from the printing tracker of the
+"""The set as a 3D model, for the window's model view: every piece where the model file puts it, in the set's colors
+as they are now (so a recolor shows), and whether it has come off the printer yet, from the printing tracker of the
 build at that scale.
 
 A parts list doesn't say where its pieces go. Put a model file with it (``store.place``: the set's own model, say
@@ -10,8 +10,8 @@ Each part's shape is LDraw's own (curves as LDraw draws them), welded and kept i
 (``geometry``): four bytes ``CXG1``, the corner and triangle counts (two little-endian uint32), the corners
 (float32 x, y, z in LDraw units) and the triangles (uint32 corner numbers). A printed part, or one with a model's
 stickers on it, then has its print: ``PNT1``, the count of its triangles (uint32), their corners (float32, nine
-each) and the colour of each (uint32 0xRRGGBB). The pieces are placed in LDraw units with
-LDraw's axes (y down); the window turns them over and scales them to millimetres.
+each) and the color of each (uint32 0xRRGGBB). The pieces are placed in LDraw units with
+LDraw's axes (y down); the window turns them over and scales them to millimeters.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ class ModelScene(BaseModel):
     name: str
     scale: float
     scale_label: str
-    mm_per_ldu: float           # at this scale; LDraw units to millimetres
+    mm_per_ldu: float           # at this scale; LDraw units to millimeters
     layout: str                 # model (the set's own model file) | placed (a model file put with a parts list) |
     #                             packed (a parts list packed into a block) | tray (a parts list laid out in rows)
     steps: int                  # building steps (0 for a parts list with no model file)
@@ -148,14 +148,14 @@ def _print(library, real: str) -> bytes:
     tris, codes = painted
     hexes = {}
     for code in set(codes.tolist()):
-        known = library.colour(int(code)) or colors.of_code(int(code))
+        known = library.color(int(code)) or colors.of_code(int(code))
         hexes[code] = int(known[1].lstrip("#"), 16) if known else 0x9BA19D
     rgb = np.array([hexes[c] for c in codes.tolist()], dtype="<u4")
     return PRINT + struct.pack("<I", len(tris)) + np.asarray(tris, dtype="<f4").tobytes() + rgb.tobytes()
 
 
 def _printed(set_id: str, scale: float, tol: Tolerance) -> tuple[dict[tuple[str, str], int], str, bool]:
-    """(part, colour) -> whole copies off the printer, from the build's tracker; and the build's folder ("" when
+    """(part, color) -> whole copies off the printer, from the build's tracker; and the build's folder ("" when
     there is no build), and whether anything is ticked."""
     from cxscale.sets import progress
     from cxscale.sets.buildinfo import out_folder
@@ -280,12 +280,12 @@ def scene(s: SetDef, scale: float, tol: Tolerance | None = None, arrange: str = 
     for pid, color, m, n in placed:
         if pid not in boxes:
             continue
-        done = copies.get((pid, color), 0) > 0          # the same part in the same colour, in building order
+        done = copies.get((pid, color), 0) > 0          # the same part in the same color, in building order
         if done:
             copies[(pid, color)] -= 1
         pieces.append(Piece(part=pid, color=color, hex=colors.hex_of(color), trans=color.startswith("trans-"),
                             matrix=m, step=n, printed=done))
-    for piece in pieces:       # copies printed in a colour the set no longer has (recoloured since): by the part
+    for piece in pieces:       # copies printed in a color the set no longer has (recolored since): by the part
         if piece.printed:
             continue
         other = next((k for k, k_n in copies.items() if k[0] == piece.part and k_n > 0), None)
