@@ -84,7 +84,7 @@ function setupPanel() {
   const bothRow = both ? el("div", { className: "actions both-row" }, both, el("span", { className: "muted", textContent: "or one at a time, below" })) : null;
   return el("section", { className: "panel setup", "aria-label": "Setup" },
     cardTitle("library", ready ? "You're set up" : "Setup needed before building",
-      ready ? "CXscale found everything it needs." : "Two things CXscale needs. Each gets a tick when it's ready."),
+      ready ? "CXscale found everything it needs." : "Two things CXscale needs. Each gets a check mark when it's ready."),
     bothRow,
     el("ul", {},
       row(!!ld, "The LDraw parts library", ldBox),
@@ -280,7 +280,7 @@ function storagePanel() {
       if (!rows.length) return null;
       const b = el("button", { className: "btn small", type: "button" }, ico("trash"), `${text} · ${diskSize(sum(rows))}`);
       b.onclick = async () => {
-        if (!window.confirm(`Delete ${rows.length} ${what}? It frees ${diskSize(sum(rows))}. What you ticked on the tracker is kept.`)) return;
+        if (!window.confirm(`Delete ${rows.length} ${what}? It frees ${diskSize(sum(rows))}. What you checked on the tracker is kept.`)) return;
         b.disabled = true;
         try {
           const done = await api("/api/storage/clean", "POST", { drafts: what.includes("draft"), orphans: what.includes("deleted") });

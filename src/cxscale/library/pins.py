@@ -6,7 +6,7 @@ lip at its tip 6.5 LDU in radius, friction ribs about 6.27, and a collar of radi
 side at 3.24x, which a pin of LEGO's size takes up by bending its thin prongs, and a printed one, 3.24 times as thick,
 can't. A clearance only widens the bore, so no clearance fixed it.
 
-So each pin end is cut to an envelope turned round its axis (``shape``):
+So each pin end is cut to an envelope turned around its axis (``shape``):
 
 - the lip stands ``grip`` mm proud of the hole as it is cut (the bore's own clearance included), at every scale, and
   never more than LDraw draws it; its tip side is a 45 degree lead-in, its back a 75 degree step that hooks behind the far
@@ -25,7 +25,7 @@ material. The hole's mouths stay square (``fits.ease_holes``): they are what the
 A loose pin (or an axle pin) prints lying down, so its layers run along it and it bends rather than snapping
 between them (``lie_down``). Lying on its collar, its shaft would hang over the plate on supports, whose scars make
 it rough and fat just where it has to slide in; so it lies on a flat instead, a tenth of the shaft's radius deep, that
-the collar and the lip are cut down to as well (``flatten``). The lip and ribs still grip all round but there.
+the collar and the lip are cut down to as well (``flatten``). The lip and ribs still grip all around but there.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ LIP_LDU = 6.5              # the snap lip LDraw draws at a pin's tip
 COLLAR_LDU = 8.0           # a pin's collar, and the recess at a hole's end
 LIP_LONG_LDU = 2.0         # how far the lip runs back from the tip
 RIB_SHARE = 0.5            # ribs and stop rings stand this share of the grip proud of the hole
-COLLAR_GAP_MM = 0.1        # a collar is at least this much smaller than its recess, all round and at its front
+COLLAR_GAP_MM = 0.1        # a collar is at least this much smaller than its recess, all around and at its front
 LEAD_MAX_MM = 0.4          # the tip's chamfer and a hole mouth's: half a LDU, and never more than this
 FILLET_SHARE = 0.6         # the fillet at the collar, as a share of the tip's chamfer (and never wider than the hole)
 BACK_SLOPE = math.tan(math.radians(75.0))   # the lip's back: this much in for each mm along (steep: it holds)
@@ -81,7 +81,7 @@ PIN_ENDS: dict[str, End] = {
     # the middle of a long friction pin: ribs, and a collar, but no tip
     "confric8": End(-20.0, 0.0, False, (-2.0, 0.0)),
     "confric9": End(-20.0, 0.0, False, (-2.0, 0.0)),
-    # stop rings round a long pin's middle
+    # stop rings around a long pin's middle
     "connectring": End(-2.0, 2.0, False, None, True),
     "confricrib4": End(-2.0, 2.0, False, None, True),
 }
@@ -94,7 +94,7 @@ def lead_mm(mm: float) -> float:
 
 class Profile(NamedTuple):
     """A pin end's envelope, in mm: (radius, distance from ``start`` along the pin) points of what may stay, and
-    how far out the cut goes there. Turned round the axis, the space between them is cut away."""
+    how far out the cut goes there. Turned around the axis, the space between them is cut away."""
     inner: list[tuple[float, float]]
     outer: list[tuple[float, float]]
     fillet: list[tuple[float, float]] | None
@@ -146,11 +146,11 @@ def profile(end: End, mm: float, rs: float, n: float, pin_tol: float, grip: floa
 
 
 def _ring_solid(inner: list[tuple[float, float]], outer: list[tuple[float, float]]) -> trimesh.Trimesh:
-    """The solid between two profiles (``inner`` and ``outer`` each run from the start to the stop), turned round Z."""
+    """The solid between two profiles (``inner`` and ``outer`` each run from the start to the stop), turned around Z."""
     pts = [*inner, *reversed(outer)]
     pts.append(pts[0])
     line = np.array(pts, dtype=float)
-    # anticlockwise in (radius, z), so the faces look outward
+    # counterclockwise in (radius, z), so the faces look outward
     area = 0.5 * float(np.sum(line[:-1, 0] * line[1:, 1] - line[1:, 0] * line[:-1, 1]))
     if area < 0:
         line = line[::-1]

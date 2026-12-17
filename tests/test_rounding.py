@@ -101,7 +101,7 @@ def test_a_torus_quarter_is_cut_round_its_tube_and_along_its_big_circle_onto_the
     pts = np.concatenate(out)
     assert len(out) > 8 * len(quads)
     assert np.abs(_on_torus(pts, 0.625)).max() < 1e-4
-    # cut round the tube as well as along the big circle: a point between LDraw's four tube steps
+    # cut around the tube as well as along the big circle: a point between LDraw's four tube steps
     phi = np.degrees(np.arctan2(pts[:, 1], np.hypot(pts[:, 0], pts[:, 2]) - 1))
     assert np.abs((phi + 11.25) % 22.5 - 11.25).max() > 2
     assert any(np.ptp(a[:, 1]) > 0.1 for a in arcs)        # the tube edges are kept for ``seams``

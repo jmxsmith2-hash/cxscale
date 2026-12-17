@@ -13,7 +13,7 @@ pytest -m "real and smoke" -n auto   # one case of the main real checks (a minut
 The `typing` extra holds numpy below 2.5 for mypy: numpy 2.5's types make mypy take minutes over each index
 inside an index (`a[b[:, 0]]`), over half an hour for `src`, where with 2.4's it takes 20 seconds and finds the
 same. The tests run on the newest numpy all the same (CI). The slowest test files start first (`SLOW_FIRST` in
-`tests/conftest.py`), so with `-n auto` the quick ones fill in round them; `--dist worksteal` lets a worker that
+`tests/conftest.py`), so with `-n auto` the quick ones fill in around them; `--dist worksteal` lets a worker that
 runs out take over another's queue. A new test file that takes more than a few seconds belongs in that list.
 
 The tests never touch your real `~/.cxscale`: each gets an empty folder (`tests/conftest.py`). The
@@ -177,7 +177,7 @@ src/cxscale/
    1/NN of the big circle (01 whole, 04 a quarter); `o` is the outer quarter of the tube (outer equator to +Y), `i`
    the inner quarter (+Y to the inner equator), `q` the whole tube; RRRR/10000 is the tube's radius with the big
    circle at radius 1 (checked on all 291 such files, within 8e-4). Each segment is cut into a grid, the big-circle
-   edges as before and the tube edges by angle round the tube's center, so a mini figure head's top and bottom edges
+   edges as before and the tube edges by angle around the tube's center, so a mini figure head's top and bottom edges
    are round. **Curves drawn by hand** in a part's own file (`rounding.circle_runs`, `hand_curves`): a chain of at
    least four corners that turn by the same angle (to 0.5 degrees, steps of 22.5 degrees at most) and lie on one
    circle (to 0.01 LDU) is cut like a primitive's arc of the same radius. An arc edge that is also the edge of a
@@ -212,7 +212,7 @@ src/cxscale/
    in the face under it, each with its own corners). Those are cracks of no area that no cap can close. Each open
    edge is split at the open corners lying on it, within `STITCH_LDU` (0.0025 LDU, just over the rounding's sag),
    so the faces on both sides share their corners and no corner moves. Holes that touch at a corner are told apart
-   by the faces' winding (`_touching_rims`: a hole that comes in along one fan of faces round the corner goes on
+   by the faces' winding (`_touching_rims`: a hole that comes in along one fan of faces around the corner goes on
    along the other). Of 404 parts (the big and sample sets) 95 were exact; this made 47 more, among them 3245c,
    14413, 2454, 30181 and 3754, and the 46 compared are within 0.11% of their voxel volume. Of the 257 still
    remeshed, 180 had edges with three or more faces. Those are mostly faces lying on each other in one plane, and
@@ -223,7 +223,7 @@ src/cxscale/
    up between two faces: one equation per edge, mod 2, solved for all cells at once. The faces' winding can't
    be trusted here (the loader ignores BFC), so the count decides: a face drawn twice has one wall at its rim and
    is kept once, an inside wall between two primitives has walls on both sides and goes, the face under a stud
-   goes while the face round it stays. No solution, or more than one, and the part is left to the remesh, as it
+   goes while the face around it stays. No solution, or more than one, and the part is left to the remesh, as it
    is past `MAX_PLANES` planes or when the cells or the splitting grow the faces too much (on the survey, the
    parts it closes stay far inside those, and the rest no longer take minutes). A part still not closed is loaded
    again without the seams (`Library.load_part(seams=False)`) and tried once more; Blender still gets it with
@@ -250,11 +250,11 @@ src/cxscale/
    more parts exact, 206 of the 400: the slopes 3037, 3039, 303926, 3041, 3297, 3299, 4287a and 4445, within 0.08% of
    their voxel volume and on LDraw's surface (Blender's 4445 is 0.03 mm off it). A stud only touching the body along
    a line (3660a) still goes to the remesh. Pipeline 14 fixes the flat caps: a rim was flattened into its plane
-   whichever way round it ran, and manifold3d's triangulate, given a clockwise outline that isn't convex, covers more
+   whichever way around it ran, and manifold3d's triangulate, given a clockwise outline that isn't convex, covers more
    than it, so the cap's area was wrong and the hole was left open. Turned counter-clockwise first, 10 more parts are
    exact, 216 of the 400 (among them 2850a, 4590, 41862, 48914 and 14419), within 0.014% of their voxel volume and on
    LDraw's surface. Pipeline 15 takes away the slivers the join leaves on a flat face where its outline has corners
-   almost in a line (the bottom of 22888, 30182): flipping one there only makes another, so the flat patch round it
+   almost in a line (the bottom of 22888, 30182): flipping one there only makes another, so the flat patch around it
    (the faces within `TINY_MM / 2` of the plane of the face beside it) is triangulated afresh over its own corners,
    constrained Delaunay, which keeps the triangles as fat as the outline allows (`_refilled`, after `_flipped`). That
    closed 11 more parts, 227 of the 400: 7 are exact (the round 2 x 2 brick 3941, 2465, 30275, 44237, 30182, 379523,
@@ -267,7 +267,7 @@ src/cxscale/
    parts it is within 0.004% of the voxel volume, the strip being 1.6 mm wide). That made 230 of the 400. `_flipped`
    also no longer makes a side that some face already has (it left 3684a with edges of four faces). Pipeline 17 lets
    `cap_flat_holes` close a flat rim with several rims of its piece inside it, each overlapping only it, with one
-   face that has those holes (the underside of the 4 x 12 brick 4202 round its five tubes, which all end against its
+   face that has those holes (the underside of the 4 x 12 brick 4202 around its five tubes, which all end against its
    ceiling; before, only a rim with exactly one inside it got a ring): 4202 and 30076, 232 of the 400, within 0.016%
    of their voxel volume (both big enough to be decimated, and 0.002 mm off LDraw's surface at p95 against the voxel
    solids' 0.004). Of the 111 parts where the
@@ -298,7 +298,7 @@ src/cxscale/
    hundreds of loose flaps of one to three faces and pairs of faces back to back lying on the solid, so its edges
    there have four faces, and now and then a slit. The debris is dropped (`_debris`: less than 16 square voxels, a
    closed piece of less than 8 cubic voxels, or a small piece thinner than half a voxel), each slit is patched
-   (faces round it taken out a ring at a time, up to `MEND_RINGS`, until the holes are simple and at most
+   (faces around it taken out a ring at a time, up to `MEND_RINGS`, until the holes are simple and at most
    `MEND_REACH` voxels wide; each filled with a fan from a middle that lies within a voxel of the old surface),
    and the shells are joined. The volume moves by less than 0.001%; the meta file says `"mended": true`. 58846
    (the 10 x 10 round corner brick) at 3.24x is too much for that: its voxel is 0.37 mm (the 700-across cap) and
@@ -429,7 +429,7 @@ src/cxscale/
    the medium sample, a 40 s build said 39 s at its start, and its estimate stayed within a few seconds of the
    real end; with no rates learned, it shows after about 8 s and is within a quarter.
 8. **Real holes only.** Candidates (hole primitives and overrides) must sit in free space and,
-   unless stated outright, be enclosed by material all the way round. LDraw reuses `axlehol*` to build
+   unless stated outright, be enclosed by material all the way around. LDraw reuses `axlehol*` to build
    solid axles and `beamhol*` for the scallop between holes: neither is a hole.
 
 ### Adding a fit
@@ -472,7 +472,7 @@ route that works is the one holes already have: the ball's seat for a part is st
 (`ball_seats`: center and radius, fitted to the part's cavity) and the sphere is cut there (`joints.seat_cutter`),
 but only when it takes no more than a thin shell (so a jaw inside the ball's radius is never carved). A rack drawn
 without `toothr` is stated the same way (`racks`: first root, step, count, direction; `fits._stated_rack`). The steering rack
-2790a has rings round its length for teeth, not teeth standing on a face: its entry is `"round": true`, with `first` the
+2790a has rings around its length for teeth, not teeth standing on a face: its entry is `"round": true`, with `first` the
 middle of the first ring on the rack's axis, and `root` the radius the rings stand on (4 LDU; they rise 6 to a tip of 10,
 the same slope as the rack tooth, 8 apart).
 
@@ -481,7 +481,7 @@ a line: `toothr.dat` gives each tooth's root, direction and size, the teeth are 
 flanks move along the row (`ease_rack`; the tooth is LDraw's own trapezoid, so nothing is measured). A round rack's
 rings are the same trapezoid with its height taken outwards from the axis, and what lies beyond its end rings (the
 rack's ends, which are no flank) stays put. A worm's
-thread is one tooth wound round the axle: at any angle the flanks are a fixed distance apart along the axle,
+thread is one tooth wound around the axle: at any angle the flanks are a fixed distance apart along the axle,
 so they move along the axle (`ease_worm`). The lead and root radius come from `fit_overrides.json` (`worms`);
 the hand of the thread and its place are read from slices through the axle (`measure.worm_crossings`,
 `worm_phase`). A gear drawn without tooth primitives (6589) is stated in `gears`: tooth count, root radius,

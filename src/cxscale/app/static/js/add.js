@@ -140,7 +140,7 @@ function combineCard() {
   const msg = el("p", { className: "muted", role: "status", id: "comb-msg" });
   go.onclick = once(go, async () => {
     const sets = boxes.map(l => l.querySelector("input")).filter(b => b.checked).map(b => b.value);
-    if (sets.length < 2) { msg.textContent = "Tick two or more sets first."; return; }
+    if (sets.length < 2) { msg.textContent = "Check two or more sets first."; return; }
     if (!id.value.trim()) { msg.textContent = "Give the new set a number first."; return; }
     try {
       const s = await addSet("/api/sets/combine", { id: id.value.trim(), sets, name: name.value.trim() });

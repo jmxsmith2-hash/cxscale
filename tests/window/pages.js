@@ -69,7 +69,7 @@ async function run() {
       check(/of printing a day, done about/.test(finish), `${tag} the tracker has a finish date`);
       await p.selectOption("#per-day", "24");
       check(await p.evaluate(() => localStorage.getItem("cxscale.perDay")) === "24", `${tag} the hours a day are kept`);
-      // a tick, then Shift and a tick, ticks every plate between; the tracker is drawn again with them ticked
+      // a click, then a Shift-click, checks every plate between; the tracker is drawn again with them checked
       const plates = await p.locator('section[aria-label="Printing progress"] input[id^="tp-"]').count();
       if (plates >= 2) {
         check(/Next: plate 1, to start with/.test(await p.locator(".tracker").textContent()), `${tag} the tracker says which plate to start with`);
@@ -80,7 +80,7 @@ async function run() {
         check(/Next: plate \d+(: the same filament as plate 1|: after plate 1 it needs|, the last one|, the next in step order)/.test(next), `${tag} after a plate, the tracker says which next: ${next}`);
         await p.click(`#tp-${plates}`, { modifiers: ["Shift"] });
         const all = await p.waitForFunction(n => new RegExp(`${n} of ${n} plates done`).test(document.querySelector(".tracker").textContent), plates, { timeout: 10000 }).then(() => true, () => false);
-        check(all, `${tag} Shift ticks every plate between`);
+        check(all, `${tag} Shift-click checks every plate between`);
         await p.click('.tracker button:has-text("Start again")');
         await p.waitForFunction(() => !document.querySelector("#tp-1").checked);
         check(await p.textContent('#set-list button[aria-current="true"] .set-badge') === "built", `${tag} and as built again when the tracker starts again`);
@@ -271,18 +271,18 @@ async function run() {
       check(got.ok() && (await got.body()).length > 100, `${tag} the backup downloads`);
     }
 
-    // a build that ends while the window is in the background ticks its title, until you look
+    // a build that ends while the window is in the background puts a check mark in its title, until you look
     if (scheme === "light") {
       const titles = await p.evaluate(() => {
         const was = document.title;
         Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
         buildDone("Demo at 2x is built.");
-        const ticked = document.title;
+        const checked = document.title;
         Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
         document.dispatchEvent(new Event("visibilitychange"));
-        return [was, ticked, document.title];
+        return [was, checked, document.title];
       });
-      check(titles[1] === "✓ " + titles[0] && titles[2] === titles[0], `${tag} a finished build ticks the title: ${JSON.stringify(titles)}`);
+      check(titles[1] === "✓ " + titles[0] && titles[2] === titles[0], `${tag} a finished build puts a check mark in the title: ${JSON.stringify(titles)}`);
       // and a build being followed puts how far it is in front
       const pct = await p.evaluate(() => { titlePct(37.4); const t = document.title; titlePct(null); return [t, document.title]; });
       check(pct[0] === "37% · " + pct[1], `${tag} a build's percentage leads the title: ${JSON.stringify(pct)}`);
@@ -477,7 +477,7 @@ async function run() {
       await p.goto(base + "/#learn");
       await p.waitForSelector(".learn .lesson");
       check(/taken it once/.test(await p.textContent(".learn-hero")), `${tag} Learn says the tour has been taken`);
-      check(await p.locator(".road li.ok").count() >= 3, `${tag} Your first print ticks off what's done`);
+      check(await p.locator(".road li.ok").count() >= 3, `${tag} Your first print checks off what's done`);
       await p.click('#lesson-clearance button:has-text("Show me")');
       check(await stepIs("clearance"), `${tag} a lesson's Show me starts the tour at it`);
       check(await p.waitForFunction(() => location.hash === "#sets" && !!document.querySelector('section[aria-label="Size and fit"]'), null, { timeout: 5000 }).then(() => true, () => false), `${tag} Show me goes to the page it's on`);
@@ -590,12 +590,12 @@ async function run() {
     await p.click('.jump-link:has-text("Parts list")');
     check(await p.evaluate(() => document.querySelector(".parts-panel").open), `${tag} Go to opens the parts list`);
     await p.evaluate(() => { document.querySelector(".parts-panel").open = false; scrollTo(0, 0); });
-    // the tour's Try it: asks, then ticks once it is done (here: moving the scale slider)
+    // the tour's Try it: asks, then checks once it is done (here: moving the scale slider)
     await p.evaluate(() => startTour("scale"));
     await p.waitForSelector('.tour-card[data-step="scale"] .tour-try:not(.done)');
     await p.focus('section[aria-label="Size and fit"] input[type=range]');
     await p.keyboard.press("ArrowRight");
-    check(await p.waitForSelector(".tour-try.done", { timeout: 3000 }).then(() => true, () => false), `${tag} the tour's Try it ticks once it is done`);
+    check(await p.waitForSelector(".tour-try.done", { timeout: 3000 }).then(() => true, () => false), `${tag} the tour's Try it checks once it is done`);
     await p.keyboard.press("ArrowLeft");
     await p.keyboard.press("Escape");
     // parts that failed: a plain next step for the reasons CXscale can name, none for others

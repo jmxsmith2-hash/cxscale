@@ -66,7 +66,7 @@ Everything you set is kept, so the page comes back as you left it.
 A model of your own (an STL, 3MF or OBJ) goes on the figure for what LDraw doesn't have.
 
 - **Units:** the file is taken as millimeters at 1x, the original size, and grows with the figure: a 20 mm hat is
-  80 mm at 4x. A file drawn in LDraw units (1 LDU is 0.4 mm) is ticked as such in the window, or has
+  80 mm at 4x. A file drawn in LDraw units (1 LDU is 0.4 mm) is checked as such in the window, or has
   `"ldu": true` in the .json.
 - **Where it goes:** `head` or a hand (`hand_left`, `hand_right`), per model. It takes that slot's own placement
   in the figure, as LDraw's hats and lightsabers do. Model it the usual way for printing, z up and the front

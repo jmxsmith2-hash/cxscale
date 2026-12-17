@@ -66,7 +66,7 @@ def load(path: Path | str, ldu: bool = False) -> trimesh.Trimesh:
         mesh.apply_scale(MM_PER_LDU_REAL)
     longest = float(mesh.extents.max())
     if longest >= MAX_MM_1X:
-        units = "" if ldu else " If it is drawn in LDraw units, tick that option."
+        units = "" if ldu else " If it is drawn in LDraw units, check that option."
         raise ValueError(f"{shown} is {longest:.0f} mm long at 1x: over {MAX_MM_1X:.0f} mm is too big for a mini figure, "
                          f"as the file is taken as millimeters at the original size.{units}")
     if longest < MIN_MM_1X:

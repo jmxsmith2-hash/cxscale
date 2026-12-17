@@ -222,7 +222,7 @@ def _picture(page, number: int, box: tuple[float, float, float, float], digest: 
     x0, y0, x1, y1 = box
     if x1 - x0 < 2 or y1 - y0 < 2:
         return None
-    pad = max(3.0, 0.1 * max(x1 - x0, y1 - y0))        # room round it: its edge is the background, not the piece
+    pad = max(3.0, 0.1 * max(x1 - x0, y1 - y0))        # room around it: its edge is the background, not the piece
     clip = pymupdf.Rect(x0 - pad, y0 - pad, x1 + pad, y1 + pad) & page.rect
     pix = page.get_pixmap(clip=clip, dpi=DPI, alpha=False)
     img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)

@@ -370,7 +370,7 @@ UPPER_SHARE = 0.25             # ... none in a corner higher than this share of 
 
 
 def wall_stretches(mesh: trimesh.Trimesh, spec: dict, mm: float, tol: float, span: float) -> list[tuple[float, float]]:
-    """Where along a hole (mm from its center ``c``, along ``a``) there is wall round the bore as cut, merged into
+    """Where along a hole (mm from its center ``c``, along ``a``) there is wall around the bore as cut, merged into
     runs; a hollow brick's hole has two (its front and back walls), a beam's one. Each run's ends are mouths."""
     inner = cutter(spec, mm, tol + WALL_PROBE_MM[0], span)
     outer = cutter(spec, mm, tol + WALL_PROBE_MM[1], span)
@@ -393,7 +393,7 @@ def wall_stretches(mesh: trimesh.Trimesh, spec: dict, mm: float, tol: float, spa
 
 
 def _along(solid: trimesh.Trimesh, center: np.ndarray, axis: np.ndarray, x: np.ndarray, t: float) -> trimesh.Trimesh:
-    """``solid`` (made round Z) placed with its Z along ``axis`` and its origin ``t`` mm along it from ``center``."""
+    """``solid`` (made around Z) placed with its Z along ``axis`` and its origin ``t`` mm along it from ``center``."""
     z = axis / np.linalg.norm(axis)
     xx = x - z * float(x @ z)
     xx /= max(float(np.linalg.norm(xx)), 1e-12)

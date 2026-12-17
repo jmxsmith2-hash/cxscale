@@ -58,8 +58,8 @@ const TOUR = [
     text: "Every build you make is kept here, with its scale, clearance and size on disk. Open one to see its plates, open them in Bambu Studio, or download them as a .zip.",
     more: "Each build is a folder of 3MF files: one per plate color, one with the whole set as a Bambu Studio project, and plates.txt listing what is on each plate. Any slicer that reads 3MF can open them." },
   { id: "track", chapter: "Printing", title: "Track your printing", target: "#track-btn", view: "sets", set: true,
-    text: "Once you start printing, Track printing lists every plate. Tick each one off as it finishes, and CXscale says which to print next and when you'll be done.",
-    more: "A piece that failed can be reprinted on its own. The plates left can be split between several printers. Shift-click ticks every plate since the last one you ticked." },
+    text: "Once you start printing, Track printing lists every plate. Check each one off as it finishes, and CXscale says which to print next and when you'll be done.",
+    more: "A piece that failed can be reprinted on its own. The plates left can be split between several printers. Shift-click checks every plate since the last one you checked." },
   { id: "printer", chapter: "Your printer", title: "Tell CXscale about your printer", target: ".cards2 > :first-child", view: "printer",
     text: "Choose your printer here so plates fit its bed, and say how many colors its AMS holds. Each printer keeps its own fit-test results.",
     more: "Bambu Lab printers get projects with their own presets, ready to print. Lower down: the filament you have (so the tracker can say what to buy), your own logo on every stud, a phone alert when a long build ends, and a backup of everything." },
@@ -70,7 +70,7 @@ const TOUR = [
     text: "Mini figures has a page of its own: make one at any scale, with its face and torso painted on from a photo, smooth arms and hands, and a cape printed flat.",
     more: "The figures in a set are built with the set too, on plates of their own." },
   { id: "keys", chapter: "More", title: "Quicker with the keyboard", target: "#sidebar .brand",
-    try: { what: "palette", ask: "Try it: press Ctrl+K (⌘K on a Mac), then Esc to close it.", done: "That's the quickest way round CXscale." },
+    try: { what: "palette", ask: "Try it: press Ctrl+K (⌘K on a Mac), then Esc to close it.", done: "That's the quickest way around CXscale." },
     text: "Press Ctrl+K (⌘K on a Mac) anywhere to go to a set, a page or a thing to do by typing a few letters. Press ? to see every key.",
     // a phone or tablet: the same words for when a keyboard is plugged in, and nothing to try without one
     touch: { text: "Search everything, at the top of Learn, finds a set, a page, a lesson or a thing to do as you type a few letters. With a keyboard plugged in, Ctrl+K (⌘K on a Mac) opens it anywhere, and ? shows every key.", try: null },
@@ -213,7 +213,7 @@ function tourDraw(step, target) {
     if (have && current === have.id) { extra.length = 0; next.replaceChildren("Next", ico("arrow")); }
   }
   clearInterval(tourBox.tryTimer);
-  if (step.try) {           // something to do while the card shows: ticked once it's done (it never holds the tour up)
+  if (step.try) {           // something to do while the card shows: checked once it's done (it never holds the tour up)
     const done = () => (didAt[step.try.what] || 0) >= tourStepAt;
     const line = el("p", { className: "tour-try", role: "status" });
     const draw = () => {

@@ -122,12 +122,12 @@ def fatten_sphere(mesh: trimesh.Trimesh, center: np.ndarray, radius: float, shri
     return walls
 
 
-FILLET_HALF_ANGLE = np.radians(30.0)   # the sector round a web that a cutter or ring leaves alone (the web itself is +-22.5 deg)
+FILLET_HALF_ANGLE = np.radians(30.0)   # the sector around a web that a cutter or ring leaves alone (the web itself is +-22.5 deg)
 
 
 def without_fillets(ring: trimesh.Trimesh, spec: dict, center: np.ndarray, axis: np.ndarray, reach: float,
                     length: float) -> trimesh.Trimesh:
-    """``ring`` (round ``center`` and ``axis``, out to ``reach``) with the sector round each of the spec's webs removed."""
+    """``ring`` (round ``center`` and ``axis``, out to ``reach``) with the sector around each of the spec's webs removed."""
     out = ring
     for f in spec.get("fillets", []):
         f = np.asarray(f, float)
@@ -183,7 +183,7 @@ def slant_extent(spec: dict, start: float, length: float, edge_mm: float) -> tup
 
 def trim_to_slant(piece: trimesh.Trimesh, spec: dict, center: np.ndarray, axis: np.ndarray, mm: float
                   ) -> trimesh.Trimesh:
-    """``piece`` (a ring round a sloped tube) with what lies beyond the slanted end cut off.
+    """``piece`` (a ring around a sloped tube) with what lies beyond the slanted end cut off.
 
     The wall of a stud4s is ``len * (1 - x)`` tall at x (a share of the radius, along the part's own X): a plane
     through the tube's slanted end. A stud4s2 is also no taller than ``len``, where x < 0. Other surfaces pass through.

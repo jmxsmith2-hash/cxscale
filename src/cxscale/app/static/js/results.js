@@ -162,7 +162,7 @@ function partTags(p) {
   if (p.status === "ok" && p.watertight === false) tags.push(["warn", "no clearance", "The solid came out with holes in its surface, so it got no clearance: its holes, studs and joints are the original size. Check it in your slicer."]);
   if (p.across_deg != null) tags.push(["", `across at ${p.across_deg}°`, "Too long to lie straight: it lies across the plate"]);
   if (p.supports) tags.push(["warn", "supports", "Bambu Studio adds tree supports under this part only"]);
-  if (p.brim) tags.push(["", "brim", "Bambu Studio adds a brim round this part only, so it stays put"]);
+  if (p.brim) tags.push(["", "brim", "Bambu Studio adds a brim around this part only, so it stays put"]);
   return tags.map(([cls, text, title]) => el("span", { className: "tag ptag " + cls, textContent: text, title }));
 }
 

@@ -270,7 +270,7 @@ def make_room(socket: trimesh.Trimesh, plug: trimesh.Trimesh, clearance_mm: floa
         near = whole ^ inner
         if near.num_tri():
             # back out through the skin along the pin, so the mouth of the hole gets its room too: only the plug
-            # within ``skin`` of what goes in comes back (a ring that wide round the hole, like a chamfer)
+            # within ``skin`` of what goes in comes back (a ring that wide around the hole, like a chamfer)
             near = whole ^ _grown(near, skin)
     if not near.num_tri() or near.volume() <= 0:
         return socket, False

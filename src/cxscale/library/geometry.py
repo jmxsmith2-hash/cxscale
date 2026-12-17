@@ -349,7 +349,7 @@ def fix_winding(mesh: trimesh.Trimesh) -> None:
         plain = ((a[:, 0] != a[:, 1]) & (a[:, 1] != a[:, 2]) & (a[:, 2] != a[:, 0])
                  & (b[:, 0] != b[:, 1]) & (b[:, 1] != b[:, 2]) & (b[:, 2] != b[:, 0])
                  & ((a[:, :, None] == b[:, None, :]).sum(axis=(1, 2)) == 2))
-        # the shared edge's way round in each face: forward when its smaller corner comes first
+        # the shared edge's way around in each face: forward when its smaller corner comes first
         shared = np.asarray(mesh.face_adjacency_edges)
         lo, hi = shared.min(axis=1), shared.max(axis=1)
 

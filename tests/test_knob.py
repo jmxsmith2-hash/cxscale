@@ -10,7 +10,7 @@ from cxscale.minifigure import knob
 
 
 def turned(points, mm):
-    """(radius, x) points in LDU turned round x."""
+    """(radius, x) points in LDU turned around x."""
     return knob._along_x(knob._revolved(points, mm), False)
 
 

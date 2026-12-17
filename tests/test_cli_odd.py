@@ -79,7 +79,7 @@ def test_a_failed_piece_finds_its_color_or_says_which_there_are(tmp_path, capsys
     code, _, err = run(capsys, "progress", "demo", "--scale", "1", "--failed", "bar", "--count", "0")
     assert code == 2 and "count at least one piece" in err
     code, _, err = run(capsys, "progress", "demo", "--scale", "1", "--failed", "bar", "--count", "9")
-    assert code == 2 and "have been printed (ticked off), so 9 can't have failed" in err
+    assert code == 2 and "have been printed (checked off), so 9 can't have failed" in err
     code, out, _ = run(capsys, "share", "demo", "--scale", "1", "--count", "2")
     assert code == 0 and "nothing left to print" in out
 

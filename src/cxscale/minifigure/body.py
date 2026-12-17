@@ -77,7 +77,7 @@ def placements(head_bottom: float = STANDARD_HEAD_BOTTOM) -> dict[str, np.ndarra
             "hips": t(0, 32, 0), "leg_left": t(0, 44, 0), "leg_right": t(0, 44, 0)}
 
 
-# (part that is cut, part it must clear): the cut part gets room for the other, ``clearance`` all round
+# (part that is cut, part it must clear): the cut part gets room for the other, ``clearance`` all around
 JOINTS: tuple[tuple[str, str], ...] = (
     ("head", "torso"),           # the neck post in the head's bore
     ("torso", "arm_left"), ("torso", "arm_right"),       # the shoulder pins
@@ -112,12 +112,12 @@ class Region:
 _HEAD_QUAD = ((-13.0, 0.0), (13.0, 0.0), (13.0, 21.0), (-13.0, 21.0))
 _TORSO_QUAD = ((-12.0, 0.0), (12.0, 0.0), (19.0, 32.0), (-19.0, 32.0))
 _LEGS_QUAD = ((-18.0, 0.0), (18.0, 0.0), (19.5, 40.0), (-19.5, 40.0))
-_HEAD_HOW = ("the corners of the box round the head, stud and neck left out: the top of the head's dome "
+_HEAD_HOW = ("the corners of the box around the head, stud and neck left out: the top of the head's dome "
              "at its sides, and the bottom of its sides where it curves in to the neck")
-SPECIAL_HEAD_HOW = ("the corners of the box round the whole head as you see it: its widest points at the top, "
+SPECIAL_HEAD_HOW = ("the corners of the box around the whole head as you see it: its widest points at the top, "
                     "then the same width down where it meets the torso")
 # The sides. Seen from the figure's left (+x) its front (-z) is on your left and its back on your right, so what
-# runs left to right is z; from the figure's right (-x) the front is on your right, so z is turned round. Measured
+# runs left to right is z; from the figure's right (-x) the front is on your right, so z is turned around. Measured
 # on 973 (the torso's side slopes 10 degrees out, 20 LDU deep from the front to the back, y 0 at the shoulders to
 # 32 at the bottom edge) and on 3818/3819 (the arm's outer side, in the arm's own frame: from the back of the upper
 # arm at z 6 to the forearm's most forward point at z -13, from y -4 at the shoulder to 22 at the wrist).
@@ -130,11 +130,11 @@ _TORSO_LEFT_HOW = ("the corners of the torso's left side (the figure's left, see
 _TORSO_RIGHT_HOW = ("the corners of the torso's right side (the figure's right, seen square on, front to your "
                     "right): the two top corners are where the shoulder slopes down from the neck, at the back and "
                     "at the front, then the two bottom corners straight below them")
-_ARM_LEFT_HOW = ("the box round the left arm's outer side, seen square on from the figure's left with the hand "
+_ARM_LEFT_HOW = ("the box around the left arm's outer side, seen square on from the figure's left with the hand "
                  "down and the front to your left: the top corners are the top of the shoulder, at the back of the "
                  "upper arm and at the front of the forearm's reach, then the same two edges at the bottom, where "
                  "the hand fits (the forearm leans forward, so the box is wider than the shoulder)")
-_ARM_RIGHT_HOW = ("the box round the right arm's outer side, seen square on from the figure's right with the hand "
+_ARM_RIGHT_HOW = ("the box around the right arm's outer side, seen square on from the figure's right with the hand "
                   "down and the front to your right: the top corners are the top of the shoulder, at the back of "
                   "the upper arm and at the front of the forearm's reach, then the same two edges at the bottom, "
                   "where the hand fits (the forearm leans forward, so the box is wider than the shoulder)")
@@ -161,7 +161,7 @@ REGIONS: dict[str, Region] = {r.key: r for r in (
 
 def head_quad(lo: Sequence[float], hi: Sequence[float], standard: bool) -> tuple[tuple[float, float], ...]:
     """Where the four clicked corners of a head photo are, in the head's own LDU: the standard head's box (stud
-    and neck left out) or, for a molded head, the box round the whole head (``lo``/``hi``: its bounds)."""
+    and neck left out) or, for a molded head, the box around the whole head (``lo``/``hi``: its bounds)."""
     if standard:
         return _HEAD_QUAD
     x0, y0, x1, y1 = float(lo[0]), float(lo[1]), float(hi[0]), float(hi[1])

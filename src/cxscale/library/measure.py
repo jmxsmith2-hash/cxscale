@@ -73,7 +73,7 @@ def post_radii_along(mesh: trimesh.Trimesh, point: np.ndarray, directions: np.nd
 
 
 def cavity_radii(mesh: trimesh.Trimesh, center: np.ndarray, n: int = SPHERE_RAYS) -> np.ndarray:
-    """The distance from ``center`` to the first wall in ``n`` directions all round."""
+    """The distance from ``center`` to the first wall in ``n`` directions all around."""
     return _first_hits(mesh, np.tile(np.asarray(center, float), (n, 1)), sphere_directions(n))
 
 
@@ -152,7 +152,7 @@ def rack_half_widths(mesh: trimesh.Trimesh, origin: np.ndarray, up: np.ndarray, 
 
 def worm_crossings(mesh: trimesh.Trimesh, center: np.ndarray, axle: np.ndarray, u: np.ndarray, v: np.ndarray,
                    lead: float, radius: float, angles: np.ndarray, span: tuple[float, float]) -> list[np.ndarray]:
-    """For each angle round a worm: where its thread's outline crosses ``radius``, as a distance along the axle
+    """For each angle around a worm: where its thread's outline crosses ``radius``, as a distance along the axle
     from where a thread starting at angle 0 would be (so every crossing of one flank gives the same number,
     whatever the angle, when ``lead`` is right; a left-hand thread has a negative lead)."""
     out = []

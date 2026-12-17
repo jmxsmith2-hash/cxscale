@@ -135,7 +135,7 @@ function makeStage(box, { zoom = false, ground = true, pan = false, keep = false
     auto = !still;
   }
 
-  // how far the camera must be for the box to fit, from the start's height, turned all the way round
+  // how far the camera must be for the box to fit, from the start's height, turned all the way around
   let fitAt = 0;
   function boxDistance() {
     const { lo, hi } = orbit.bounds, t = orbit.home;
@@ -334,7 +334,7 @@ export function partDialog(opts) {
 // ---- the whole set, put together ----
 // A part's shape from the server (see sets/model3d.py): "CXG1", corner and triangle counts, corners, triangles;
 // then, for a printed part or one with stickers, "PNT1", the print's triangle count, corners and colors.
-// Drawn with each corner's normal the average of the faces round it that meet at under 35° (so studs look round
+// Drawn with each corner's normal the average of the faces around it that meet at under 35° (so studs look round
 // and box edges stay sharp). Returns { geo, print } (print: null when the part has none).
 function readGeometry(buf) {
   const dv = new DataView(buf);
@@ -348,7 +348,7 @@ function readGeometry(buf) {
     const wx = v[c] - v[a], wy = v[c + 1] - v[a + 1], wz = v[c + 2] - v[a + 2];
     fn[t * 3] = uy * wz - uz * wy; fn[t * 3 + 1] = uz * wx - ux * wz; fn[t * 3 + 2] = ux * wy - uy * wx;
   }
-  const deg = new Uint32Array(nv + 1);              // the faces round each corner
+  const deg = new Uint32Array(nv + 1);              // the faces around each corner
   for (let i = 0; i < nt * 3; i++) deg[f[i] + 1]++;
   for (let i = 0; i < nv; i++) deg[i + 1] += deg[i];
   const round = new Uint32Array(nt * 3), fill = deg.slice(0, nv);
@@ -404,14 +404,14 @@ function shapeOf(pid) {
   return shapes.get(pid);
 }
 
-// things everyone knows the size of, in millimeters, each standing on the floor round its own middle
+// things everyone knows the size of, in millimeters, each standing on the floor around its own middle
 function minifigure(col) {
   const g = new THREE.Group();
   const mat = hex => new THREE.MeshPhysicalMaterial({ color: new THREE.Color(hex), roughness: 0.35, clearcoat: 0.5 });
-  const skin = mat(col("yellow")), shirt = mat(col("red")), trousers = mat(col("blue"));
+  const skin = mat(col("yellow")), shirt = mat(col("red")), pants = mat(col("blue"));
   const add = (geo, m, x, y, z, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.z = rz; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-  for (const x of [-3.9, 3.9]) add(new THREE.BoxGeometry(7.4, 12, 7.8), trousers, x, 6, 0);           // legs
-  add(new THREE.BoxGeometry(15.6, 3.2, 7.8), trousers, 0, 13.6, 0);                                   // hips
+  for (const x of [-3.9, 3.9]) add(new THREE.BoxGeometry(7.4, 12, 7.8), pants, x, 6, 0);           // legs
+  add(new THREE.BoxGeometry(15.6, 3.2, 7.8), pants, 0, 13.6, 0);                                   // hips
   add(new THREE.CylinderGeometry(6.2 * Math.SQRT2, 7.8 * Math.SQRT2, 12.8, 4, 1).scale(1, 1, 0.5).rotateY(Math.PI / 4), shirt, 0, 21.6, 0);
   for (const s of [-1, 1]) {
     add(new THREE.CylinderGeometry(2.1, 2.4, 10.5, 16), shirt, s * 8.4, 22, 0, s * 0.12);            // arms
@@ -457,7 +457,7 @@ export function modelView(box, data, opts = {}) {
   const col = name => (opts.colors && opts.colors[name]) || "#9BA19D";
   const stage = makeStage(box, { zoom: "far", pan: true });
   const k = data.mm_per_ldu;
-  // both sides: LDraw doesn't wind every face the same way round (its primitives turn some over)
+  // both sides: LDraw doesn't wind every face the same way around (its primitives turn some over)
   const solid = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.25, side: THREE.DoubleSide });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
   const ghost = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
@@ -591,7 +591,7 @@ export function modelView(box, data, opts = {}) {
     }
     const left = -W / 2, span = Math.max(far.x - left, 2 * far.z);
     const center = new THREE.Vector3((left + far.x) / 2, far.h / 3, 0);
-    // the light and shadow from a sphere round it all; the view fits its box, from all the way round
+    // the light and shadow from a sphere around it all; the view fits its box, from all the way around
     stage.frame(center, Math.max(far.x - left, Math.hypot(2 * far.z, far.h) * 1.2) / 2, 1.04,
       { lo: new THREE.Vector3(left, 0, -far.z), hi: new THREE.Vector3(far.x, far.h, far.z) });
     // a grid on the floor, in squares of a round size

@@ -202,7 +202,7 @@ function backupPanel() {
   const get = el("a", { className: "btn small", href: "/api/backup", download: "" }, ico("download"), "Download a backup");
   return el("section", { className: "panel card", "aria-label": "Backup" },
     cardTitle("folder", "Backup", "Your sets, printers and progress in one file"),
-    el("p", { className: "note", textContent: "Your sets, printers with their fit-tested clearances and spool prices, what you ticked while printing, your emblem and mini figure photos. Not the builds: they are made again from these. Your Rebrickable key stays out of it." }),
+    el("p", { className: "note", textContent: "Your sets, printers with their fit-tested clearances and spool prices, what you checked while printing, your emblem and mini figure photos. Not the builds: they are made again from these. Your Rebrickable key stays out of it." }),
     el("div", { className: "actions" }, get),
     el("div", { className: "field" }, el("label", { htmlFor: "restore-file", textContent: "Restore from a backup" }), pick),
     el("div", {}, go), msg);

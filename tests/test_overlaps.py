@@ -25,7 +25,7 @@ def welded(*meshes: trimesh.Trimesh) -> trimesh.Trimesh:
 
 
 def plate_with_square() -> trimesh.Trimesh:
-    """A 2 x 2 x 1 box whose top is drawn round a 1 x 1 square in its middle, with the square drawn too."""
+    """A 2 x 2 x 1 box whose top is drawn around a 1 x 1 square in its middle, with the square drawn too."""
     plate = trimesh.creation.box((2, 2, 1), trimesh.transformations.translation_matrix((0, 0, -0.5)))
     keep = ~np.isclose(plate.triangles_center[:, 2], 0)
     outer = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
@@ -87,7 +87,7 @@ def test_two_boxes_that_meet_along_an_edge_only_are_left_for_the_remesh():
     b = trimesh.creation.box((1, 1, 1), trimesh.transformations.translation_matrix((1, 1, 0)))
     mesh = welded(a, b)
     assert (counts(mesh) == 4).any()
-    assert resolve_overlaps(mesh, REACH) is mesh      # every way round, the shared edge keeps four faces
+    assert resolve_overlaps(mesh, REACH) is mesh      # every way around, the shared edge keeps four faces
 
 
 def test_an_ldraw_part_with_its_top_drawn_twice_is_made_without_the_remesher(tmp_path):

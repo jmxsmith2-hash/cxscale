@@ -66,7 +66,7 @@ filament.</sub></p>
 - 🎨 **Prints and stickers painted on**, one color per filament, merged to fit your AMS when needed.
 - 📖 **Print in building order.** Plates by color, in step order, or a file for each step: print step 1, build
   it, print step 2. The steps come from a model file, or are read from the set's instruction PDFs.
-- ✅ **Print tracking.** Tick plates off as they finish, reprint just the pieces that failed, and split the
+- ✅ **Print tracking.** Check plates off as they finish, reprint just the pieces that failed, and split the
   remaining plates between several printers.
 - 🧑 **Mini figures at any scale**, with faces and torsos painted on from a photo, smooth arms and hands, and capes
   printed flat in TPU.
@@ -143,7 +143,7 @@ foot of the sidebar goes green as each is found.
 
 1. **Add a set.** To start, add the example: a 1974 Porsche 911 Turbo, built (68 different parts, 168 pieces,
    70 building steps): **+ Add a set → Add the example set** (or `cxscale example`). New to CXscale? **Learn → Take
-   the tour** walks you round the window on it, step by step. You can add any set by its number
+   the tour** walks you around the window on it, step by step. You can add any set by its number
    with a free [Rebrickable API key](https://rebrickable.com/api/), or from a BrickLink Studio, LDraw or CSV file.
    If LDraw's library has a built model of your set, **Find its model** gets it for you.
 2. **Choose a scale.** Under the slider you can see what that scale means: at 2x a stud is 9.6 mm across and a

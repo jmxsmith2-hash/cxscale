@@ -117,7 +117,7 @@ def cmd_clean(args: argparse.Namespace) -> int:
         except FolderBusy as e:
             busy.append(str(e))
     lines = [f"deleted {len(done)} build{'' if len(done) == 1 else 's'}, freed {_mb(freed)}"
-             + (" (what you ticked on the tracker is kept)" if done else "")] + [f"  {d}" for d in done]
+             + (" (what you checked on the tracker is kept)" if done else "")] + [f"  {d}" for d in done]
     lines += [f"  ! {b}" for b in busy]
     _out(args, {"removed": done, "bytes": freed, "busy": busy}, "\n".join(lines))
     return 1 if busy else 0
@@ -201,7 +201,7 @@ def _sized_lines(sized: Any) -> list[str]:
 
     def one(o: Any) -> str:
         off = round(abs(o.off_by) * 100)
-        how = "spot on" if off == 0 else f"{off}% {'over' if o.off_by > 0 else 'under'}"
+        how = "exactly right" if off == 0 else f"{off}% {'over' if o.off_by > 0 else 'under'}"
         return f"{o.label} makes it {o.model_mm[i] / 10:.1f} cm ({how})"
 
     lines = [f"for {sized.want_mm / 10:g} cm {words[sized.axis]}: " + "; ".join(one(o) for o in sized.options)]
@@ -300,7 +300,7 @@ def cmd_share(args: argparse.Namespace) -> int:
         return 2
     if not any(p.plates for p in v.printers):
         _out(args, v.model_dump(), f"{v.set_id} at {v.scale_label}, {v.clearance}: nothing left to print, every plate "
-             "is ticked off" + ("; see what's left out below" if v.left_out else "")
+             "is checked off" + ("; see what's left out below" if v.left_out else "")
              + "".join(f"\n  left out: {why}" for why in v.left_out))
         return 0
     lines = [f"{v.set_id} at {v.scale_label}, {v.clearance}: done in about {v.hours:g} h on "
@@ -319,7 +319,7 @@ def cmd_share(args: argparse.Namespace) -> int:
 
 
 def cmd_progress(args: argparse.Namespace) -> int:
-    """Tick off plates as they come off the printer, see what is left, and reprint just the pieces that failed."""
+    """Check off plates as they come off the printer, see what is left, and reprint just the pieces that failed."""
     from cxscale.sets import progress
 
     try:
@@ -329,9 +329,9 @@ def cmd_progress(args: argparse.Namespace) -> int:
         if args.reset:
             progress.reset(*ref)
         for n in dict.fromkeys(n for run in args.done or [] for n in run):
-            progress.tick(*ref, n)
+            progress.check_off(*ref, n)
         for n in dict.fromkeys(n for run in args.undo or [] for n in run):
-            progress.tick(*ref, n, done=False)
+            progress.check_off(*ref, n, done=False)
         if args.failed:
             color = args.color
             if not color:                   # the part's one color in the set, or say which there are

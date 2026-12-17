@@ -109,7 +109,7 @@ def _batches(items: Sequence[Item], bed: tuple[float, float], gap: float, per_st
 
 def _by_object_fits(items: Sequence[Item], idx: Sequence[int], bed: tuple[float, float], rules: Rules,
                     margin: float) -> bool:
-    """Do these copies make one plate printed by object: room for the toolhead round each, one tall at most?"""
+    """Do these copies make one plate printed by object: room for the toolhead around each, one tall at most?"""
     tall = sum(items[i].copies for i in idx if items[i].height > rules.rod_mm)
     if tall > 1 or any(items[i].height > rules.lid_mm for i in idx):
         return False

@@ -276,7 +276,7 @@ def _size_of(file: str | None) -> int:
 
 def _fit(block: MeshBlock, size: tuple[float, float, float], room: tuple[float, float],
          pad: float) -> tuple[bool, float | None]:
-    """Does a part (with ``pad`` of brim round it) go on the plates, and if only across them, at what angle
+    """Does a part (with ``pad`` of brim around it) go on the plates, and if only across them, at what angle
     (between 0 and 90 degrees either way)? Read from its outline seen from above, as the plates pack it."""
     if packing.fits((size[0] + 2 * pad, size[1] + 2 * pad), room):
         return True, None
@@ -331,7 +331,7 @@ def _standing(block: MeshBlock, stance: orient.Stance, scale: float, room: tuple
     supports = orient.needs_support(stance, scale) or how in figure.SUPPORTED
     brim = orient.needs_brim(stance)
     fit, across = _fit(block, size, room, bambu.BRIM_MM if brim else 0.0)
-    if not fit and brim:                # no room for the brim's width round it: no brim, rather than no plate
+    if not fit and brim:                # no room for the brim's width around it: no brim, rather than no plate
         fit, across = _fit(block, size, room, 0.0)
         if fit:
             brim = False

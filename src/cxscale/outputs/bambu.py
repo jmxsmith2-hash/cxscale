@@ -328,7 +328,7 @@ def support_settings() -> dict[str, str]:
     return {"enable_support": "1", "support_type": "normal(auto)", "bridge_no_support": "1"}
 
 
-STRONG_WALLS = 6          # walls round a Technic pin or axle, or a part with a pin on it (the project has 2)
+STRONG_WALLS = 6          # walls around a Technic pin or axle, or a part with a pin on it (the project has 2)
 
 
 def strength_settings(name: str, pin_ends: int) -> dict[str, str]:
@@ -347,7 +347,7 @@ def strength_settings(name: str, pin_ends: int) -> dict[str, str]:
 
 
 def brim_settings(width_mm: float = BRIM_MM) -> dict[str, str]:
-    """An object's own settings that give it a brim round its outside, ``width_mm`` wide."""
+    """An object's own settings that give it a brim around its outside, ``width_mm`` wide."""
     return {"brim_type": "outer_only", "brim_width": f"{width_mm:g}"}
 
 

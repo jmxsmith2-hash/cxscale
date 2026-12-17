@@ -1,4 +1,4 @@
-"""Tracking a build's printing: plates ticked off, failed pieces, the reprint file and sharing between printers."""
+"""Tracking a build's printing: plates checked off, failed pieces, the reprint file and sharing between printers."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def get_progress(set: str, scale: float, clearance: str) -> dict[str, Any]:
 
 @router.put("/api/progress/plate")
 def tick_plate(body: TickBody) -> dict[str, Any]:
-    return _tracked(progress.tick, *_ref(body.set, body.scale, body.clearance), body.number, body.done)
+    return _tracked(progress.check_off, *_ref(body.set, body.scale, body.clearance), body.number, body.done)
 
 @router.post("/api/progress/failed")
 def piece_failed(body: FailBody) -> dict[str, Any]:

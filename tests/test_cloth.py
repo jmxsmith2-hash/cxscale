@@ -126,7 +126,7 @@ def test_printing_counts_the_cape_as_a_tpu_spool_and_reprints_it_in_tpu(tmp_path
     assert sorted(shared.printers[0].colors) == ["black", "black TPU"]          # two spools, not one
 
     cape = r.plates[1]
-    progress.tick("caped", 2, n, cape.number)
+    progress.check_off("caped", 2, n, cape.number)
     progress.fail("caped", 2, n, "50231", "black", 1)
     path, own = progress.reprint("caped", 2, n)
     assert own == [] and path is not None

@@ -2,7 +2,7 @@
 
 LDraw draws the pin as it is molded (``knob1.dat``, in LDU from the arm's inner face): 5 round for the 2 that are in
 the torso's wall, then a barb 5.5 round, with a bore and a quarter left out. A thin ABS pin gives way and springs back
-behind the wall. A printed one doesn't: at 3.24x the barb is 0.65 mm wider all round than its hole, and even with 0.3 mm
+behind the wall. A printed one doesn't: at 3.24x the barb is 0.65 mm wider all around than its hole, and even with 0.3 mm
 of clearance 0.35 mm, on fingers as thick as they are long.
 
 So the barb is brought down to ``SNAP_MM`` over the hole (never above what LDraw draws), it starts with a long taper, and
@@ -48,7 +48,7 @@ def printable(mesh: trimesh.Trimesh, corner_mm: np.ndarray | list[float], mm: fl
         return None                                     # no barb there
     beside = _revolved([(BARB_R + 0.5, WALL), (OUT_R, WALL), (OUT_R, END), (BARB_R + 0.5, END)], mm)
     if (arm ^ _along_x(beside, left)).volume() > 1e-3 * mm ** 3:
-        return None                                     # not a pin: there is more of the arm round it
+        return None                                     # not a pin: there is more of the arm around it
     r = barb_radius(mm, gap_mm)
     waste = _revolved([(HOLE_R, WALL), (r, WALL + 1.0), (r, WALL + 1.6), (HOLE_R - 1.5, END), (HOLE_R - 1.5, END + 1),
                        (OUT_R, END + 1), (OUT_R, WALL)], mm)
@@ -67,7 +67,7 @@ def printable(mesh: trimesh.Trimesh, corner_mm: np.ndarray | list[float], mm: fl
 
 
 def _revolved(points: list[tuple[float, float]], mm: float) -> manifold3d.Manifold:
-    """(radius, height) points in LDU, turned round z."""
+    """(radius, height) points in LDU, turned around z."""
     ring = nonzero_section([np.asarray(points, dtype=float) * mm])
     if ring.is_empty() or ring.area() <= 0:
         ring = nonzero_section([np.asarray(points[::-1], dtype=float) * mm])

@@ -148,7 +148,7 @@ def test_a_model_takes_the_placement_of_the_head_or_the_hand():
 
 # -- a build with your own model --------------------------------------------------------------------------------------
 class StubBuilder:
-    """Stands in for the part builder: every slot is a box of 12 LDU round its origin (the head is its real size)."""
+    """Stands in for the part builder: every slot is a box of 12 LDU around its origin (the head is its real size)."""
 
     library = None
 

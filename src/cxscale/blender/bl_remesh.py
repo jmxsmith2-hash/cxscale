@@ -69,7 +69,7 @@ STRAY_SHARE = 0.0025
 # finer.json (optional): a big part (coarser than the usual voxel) that comes out cracked, or kept only without the
 # snap, is made again at this finer voxel, and the finer one is kept when it has fewer cracks, or as few and the snap:
 # {"<file>.stl": voxel_mm}. Whether the snap holds on a big part's thin walls goes by the voxel: 208c01 lost it at
-# 700 across and kept it at 1400 (0.22 mm off LDraw's surface -> 0.02), 47855 the other way round. An empty-but-for-
+# 700 across and kept it at 1400 (0.22 mm off LDraw's surface -> 0.02), 47855 the other way around. An empty-but-for-
 # the-voxel <name>.finer in the output says the finer one was kept (``remesh.retry_voxel``).
 try:
     with open(os.path.join(IN, "finer.json")) as f:
@@ -94,7 +94,7 @@ try:
 except (OSError, ValueError, TypeError, AttributeError):
     ADAPT, EXACT, SNAP, DECIMATE, REFINE, REFINE_ROUNDS, REFINE_FACES = 0.0, set(), 0.0, set(), 0.0, 4, 0
     WINDING = set()
-SNAP_FACING = 0.5      # a corner moves only onto a face within 60 degrees of its own direction (either way round:
+SNAP_FACING = 0.5      # a corner moves only onto a face within 60 degrees of its own direction (either way around:
                        # LDraw's faces are not all wound alike)
 
 
@@ -411,7 +411,7 @@ def _crowded(bm):
 
 
 def _split_ok(e, x):
-    """Would splitting edge ``e`` with a corner at ``x`` keep each face beside it the right way round, clear of
+    """Would splitting edge ``e`` with a corner at ``x`` keep each face beside it the right way around, clear of
     slivers, and ``x`` clear of the corners it joins? (Checked before the split, so few new corners stay unmoved.)"""
     for f in e.link_faces:
         if len(f.verts) != 3:
@@ -434,7 +434,7 @@ def refine(ob, tree, tol, reach, rounds, faces=0, retries=0):
     and snap the new corner onto it; ``rounds`` times, or until none is off. A curve's chords and the bevel the voxels
     leave on a sharp edge halve each round, and faces are added only where the surface is still off. An edge is split
     only where its new corner can go (``_split_ok``); a new corner that can't move after all is taken out again
-    (``_unsplit``). A round that would open a crack is undone, and done again without the splits next to the crack
+    (``_unsplit``). A around that would open a crack is undone, and done again without the splits next to the crack
     (``retries`` times, then the refining stops there): one bad split anywhere stopped it for the whole part, and a
     big part, remeshed at a coarser voxel, was left most of a voxel off (30187c03 at 2x: 0.09 mm, 0.04 done again).
     After a crack only edges more than ``REFINE_FAR`` tolerances off are split. (Done for every part, it took small

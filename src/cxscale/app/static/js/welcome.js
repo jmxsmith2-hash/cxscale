@@ -212,6 +212,6 @@ function welcomeView(main) {
         ["Build the set", "CXscale makes every part and packs them onto plates, ready for your slicer."],
         ["Print it, plate by plate", "Track printing says which plate is next and what's left."],
       ].map(([b, t]) => el("li", {}, el("b", { textContent: b }), el("span", { textContent: t })))),
-      el("p", { className: "muted" }, "Learn has a checklist that ticks these off as you go. ",
+      el("p", { className: "muted" }, "Learn has a checklist that checks these off as you go. ",
         el("a", { href: "#learn", textContent: "Open Learn" })))));
 }

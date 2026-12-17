@@ -13,7 +13,7 @@ def without(mesh: trimesh.Trimesh, drop: np.ndarray) -> trimesh.Trimesh:
 
 
 def box_with_bent_hole() -> trimesh.Trimesh:
-    """A unit box missing the faces next to one of its edges, on both sides of it: an L-shaped hole round the fold."""
+    """A unit box missing the faces next to one of its edges, on both sides of it: an L-shaped hole around the fold."""
     box = trimesh.creation.box((1, 1, 1))
     c = box.triangles_center
     top = np.isclose(c[:, 2], 0.5) & (c[:, 0] > 0)      # half the top, by the x = 0.5 edge ...

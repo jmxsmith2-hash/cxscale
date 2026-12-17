@@ -30,7 +30,7 @@ after you close the window: `cxscale stop` quits it, along with any pre-build an
 | **Mini figures** | The mini figure maker: see [minifigures.md](minifigures.md). |
 | **Learn** | The tour, how CXscale works in five stages, a checklist to a first good print, a short lesson on each idea in CXscale (each with **Show me**, which starts the tour at it), the words CXscale uses, common questions, **Something wrong?** and what's new, with a **Go to** bar for each. |
 
-**New to CXscale?** The **tour** walks you round the real window in 21 short steps, lighting up each thing it
+**New to CXscale?** The **tour** walks you around the real window in 21 short steps, lighting up each thing it
 talks about: the sections, a set's page, scale and clearance, fit tests, plates, building order, building, your
 builds, tracking a print, your printer and the parts library. Each step has **More detail** for the numbers. It
 is offered once, at the foot of the window, and can be taken again any time from **Learn**, **Get started** or
@@ -61,7 +61,7 @@ light or dark instead (and back).
 
 The **System** panel at the foot of the sidebar shows whether LDraw, Blender and the printer are found. Until LDraw
 and Blender both are, CXscale opens on **Get started** (with a button for each, and **Download both** when neither is
-there yet), a set's page says what's missing, and the **Parts library** page has a tick or a button for each:
+there yet), a set's page says what's missing, and the **Parts library** page has a check mark or a button for each:
 
 - **Download the LDraw library** fetches the official complete library (a large download) into
   `~/.cxscale/ldraw`, with a progress bar, and remembers it. Bricklink Studio's `ldraw` folder works too.
@@ -113,7 +113,7 @@ You work set by set. Pick a set, slide the scale, choose the clearance for that 
   `.ldr`/`.mpd` model, or a BrickLink Studio `.io` (if a newer Studio's file can't be opened, export it as `.ldr`).
   Or drop the file anywhere on the window. A file named for its set (`10019-1 Rebel Blockade Runner.io`) gives the
   set number.
-- **Combine sets**: tick two or more sets and give the new set a number; they become one set (the same part in the
+- **Combine sets**: check two or more sets and give the new set a number; they become one set (the same part in the
   same color counted together) that prints on shared plates. `cxscale combine` does the same.
 
 Parts LDraw doesn't have are listed and skipped. Parts too big for your bed are flagged.
@@ -149,7 +149,7 @@ Parts LDraw doesn't have are listed and skipped. Parts too big for your bed are 
 - **3D model** (in the set's header): the set put together at the scale you pick, on a page of its own. Drag to
   turn it, right-drag or shift-drag (two fingers on a touch screen) to move it, scroll or pinch to zoom, and double
   click a spot to look closer there; the arrow keys turn it too, and **Reset view** (or Home) puts it back. Pieces you've
-  ticked off in **Track printing** for the build at that scale are solid; the rest are see-through (**Not printed
+  checked off in **Track printing** for the build at that scale are solid; the rest are see-through (**Not printed
   yet** can make them solid like the rest, or hide them). It is in the set's colors as they are now, so a recolor
   shows on it at once. **Beside it** puts things you know the size of next to it, each labeled: the set at 1x, a 2×4
   brick, a mini figure, a soda can, a bank card and a 30 cm ruler; the floor grid's squares are a stated size. Click a
@@ -266,11 +266,11 @@ See [sets.md](sets.md#clearance) for how a build picks its clearance, and for mi
 
 ## Tracking a print
 
-**Track printing** (after a build): tick each plate as it comes off the printer (Shift and a tick does every plate since
+**Track printing** (after a build): check each plate as it comes off the printer (Shift-click checks every plate since
 the one before) and see what is left (plates,
 pieces, filament, time, and the cost when the printer has a spool price). **Next: plate N** says which to print next:
 the next in step order when the plates follow the steps, else the one needing the fewest colors loaded after the
-plate just ticked, so the AMS changes least. If a piece came out wrong, say which: it
+plate just checked, so the AMS changes least. If a piece came out wrong, say which: it
 goes on a reprint list, and **Make the reprint file** writes `reprint.3mf` with just those pieces. **Share between
 printers** deals the plates left between your printers so the set finishes sooner, keeping each color on one
 printer where it can. Kept per build, and kept if you build again.
@@ -323,7 +323,7 @@ turns it off.
 - **Drawing it:** closed, filled shapes; lines on their own can't be cut, and a shape inside a shape is a hole (an
   O). Colors are ignored. The SVG's `viewBox` is the stud top, so the center of the box is the center of the stud
   and the box's width is the stud's width. Without a `viewBox` the drawing is centered and sized to fit.
-- **Which way round:** the drawing reads the right way looking down at the studs; on a part, its right-hand side
+- **Which way around:** the drawing reads the right way looking down at the studs; on a part, its right-hand side
   points along the part's own x (the long way on a 2x4 brick).
 - **Left plain:** open (hollow) studs and studs with something built over them.
 - **Changing it:** CXscale keeps a copy (`~/.cxscale/emblem.svg`), so set the file again after you edit it. Each
@@ -444,7 +444,7 @@ cxscale emblem off                        # plain studs again
   `tooth40`, `toothb12`, `toothb14`, `toothb20`), racks by their rack tooth (`toothr`). Worm gears (4716, 27938,
   15457) and the 12 tooth bevel gear (6589) are drawn polygon by polygon, so they are listed in
   `data/fit_overrides.json`. The rack 2428, drawn without the rack tooth, is listed there too; the steering rack
-  2790a, whose teeth are rings round it, is eased too (a rack with `"round": true` there).
+  2790a, whose teeth are rings around it, is eased too (a rack with `"round": true` there).
 - **Bearings** need nothing of their own: a bush, axle or pin that turns in a hole is the hole fit above, and the
   hole is the side that gets wider.
 - **Ball sockets** (the Joint-8 sockets on plates, `joint8socket1` and `joint8socket2`) and **clip bores** (every

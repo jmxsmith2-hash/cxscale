@@ -40,7 +40,7 @@ def box(dx: float, dy: float, dz: float, flip: int = -1, drop: tuple[int, ...] =
 # open for good: its top left out, and a smaller square floating in the opening (the two rims, one inside the other
 # in one plane but of different pieces, are not a tube's end, so no cap closes them)
 CRACKED = box(0, 0, 0, drop=(3,)) + "4 16 5 20 5 15 20 5 15 20 15 5 20 15\n"
-# one triangle left out on each side of an edge: an L-shaped hole round it, which ``cap_bent_holes`` fills
+# one triangle left out on each side of an edge: an L-shaped hole around it, which ``cap_bent_holes`` fills
 BENT = box(0, 0, 0, drop=(3, 5)) + "3 16 0 20 0 20 20 20 0 20 20\n3 16 20 0 0 20 0 20 20 20 20\n"
 
 
@@ -160,7 +160,7 @@ def test_a_flat_hole_that_is_not_convex_is_capped_however_the_part_is_turned(tur
     ell = shapely.Polygon([(0, 0), (3, 0), (3, 1), (1, 1), (1, 3), (0, 3)])      # an L: 5 square units
     solid = trimesh.creation.extrude_polygon(ell, 2.0)
     lidless = trimesh.Trimesh(solid.vertices, solid.faces[solid.triangles_center[:, 2] < 2 - 1e-9], process=False)
-    # turned, its rim runs one way or the other round the plane it's flattened into (the cap must take either)
+    # turned, its rim runs one way or the other around the plane it's flattened into (the cap must take either)
     lidless.apply_transform(trimesh.transformations.rotation_matrix(np.radians(turn), [1, 0, 0]))
     capped = solids.cap_flat_holes(lidless)
     assert capped is not lidless and capped.is_watertight

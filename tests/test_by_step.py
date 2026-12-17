@@ -178,7 +178,7 @@ def test_the_tracker_counts_a_shared_plate_by_each_pieces_color(tmp_path):
     store.save(s)
     r = build_set(s, 1, N, builder=builder(tmp_path), by_step=True)
     mixed = next(p for p in r.plates if p.colors)
-    v = progress.tick("stepped", 1, N, mixed.number)
+    v = progress.check_off("stepped", 1, N, mixed.number)
     assert v.pieces_printed == mixed.pieces
     state = next(p for p in v.plates if p.number == mixed.number)
     assert state.by_object and state.colors == mixed.colors and all(x["color"] for x in state.parts)

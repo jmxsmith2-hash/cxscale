@@ -1,4 +1,4 @@
-// Tracking printing: plates ticked off, failed pieces, reprints and sharing between printers.
+// Tracking printing: plates checked off, failed pieces, reprints and sharing between printers.
 "use strict";
 
 async function trackPanel(box, ref) {
@@ -7,10 +7,10 @@ async function trackPanel(box, ref) {
   try { v = await api("/api/progress?" + q); }
   catch (e) { box.replaceChildren(alertBox("warn", "Nothing to track yet", e.message)); return; }
   const status = el("p", { className: "muted", role: "status" });
-  // One change at a time, in the order made (ticking plates quickly can't show an older answer last); the tracker
+  // One change at a time, in the order made (checking plates quickly can't show an older answer last); the tracker
   // is drawn again after each, with the focus back where it was. A change that fails is undone on screen too.
   let queue = Promise.resolve();
-  // Shift and a tick ticks (or unticks) every plate from the one ticked before to this one, as in a file list.
+  // Shift-clicking a plate checks (or unchecks) every plate from the one checked before to this one, as in a file list.
   let lastPlate = null, shifted = false;
   function act(fn) {
     queue = queue.then(async () => {
@@ -42,10 +42,10 @@ async function trackPanel(box, ref) {
         const change = v.plates.filter(x => nums.includes(x.number) && (x.number === pl.number || x.done !== want));
         let last = null;
         change.forEach(x => { last = act(() => api("/api/progress/plate", "PUT", { ...ref, number: x.number, done: want })); });
-        if (change.length > 1) last.then(() => { if (!status.textContent) status.textContent = `${want ? "Ticked" : "Unticked"} plates ${Math.min(from, pl.number)} to ${Math.max(from, pl.number)}.`; });
+        if (change.length > 1) last.then(() => { if (!status.textContent) status.textContent = `${want ? "Checked" : "Unchecked"} plates ${Math.min(from, pl.number)} to ${Math.max(from, pl.number)}.`; });
       };
       const failBtn = el("button", { className: "btn small", type: "button", textContent: "A piece failed…", disabled: !pl.done });
-      if (!pl.done) failBtn.title = "Tick the plate first";
+      if (!pl.done) failBtn.title = "Check the plate first";
       const form = el("div", { className: "fail-form", style: "display:none" });
       failBtn.onclick = () => {
         const partSel = el("select", { id: `fp-${pl.number}` }, ...pl.parts.map((p, n) => el("option", { value: String(n), textContent: `${p.id} ${p.name}${p.color ? " (" + p.color.replace(/-/g, " ") + ")" : ""}${p.piece ? ", " + p.piece : ""}` })));
@@ -83,7 +83,7 @@ async function trackPanel(box, ref) {
         el("div", { className: "actions" }, make, doneBtn)));
     }
     const reset = el("button", { className: "btn small", type: "button", textContent: "Start again" });
-    reset.onclick = () => { if (window.confirm("Forget every ticked plate and the reprint list for this build?")) act(() => api("/api/progress?" + q, "DELETE")); };
+    reset.onclick = () => { if (window.confirm("Forget every checked plate and the reprint list for this build?")) act(() => api("/api/progress?" + q, "DELETE")); };
     box.replaceChildren(el("section", { className: "panel tracker", "aria-label": "Printing progress" },
       cardTitle("track", "Printing", `${done} of ${v.plates.length} plates done`),
       meter,
@@ -102,7 +102,7 @@ async function trackPanel(box, ref) {
             ? el("span", { className: "tag warn", style: "margin-left:.375rem", textContent: `have ${c.on_hand} g: buy ${c.spools_to_buy} spool${c.spools_to_buy === 1 ? "" : "s"}` })
             : el("span", { className: "tag ok", style: "margin-left:.375rem", textContent: `have ${c.on_hand} g` })))),
         v.colors_left.some(c => c.on_hand == null) ? el("p", { className: "note", textContent: "Say what you have of each color under Filament on hand on the Printer page, and this says what to buy." }) : null) : null,
-      el("p", { className: "muted", textContent: "Tick a plate as it comes off the printer (Shift and a tick does every plate since the last one). If a piece came out wrong, say which and it goes on a reprint list: print just those, not the whole plate. It is kept if you build again." }),
+      el("p", { className: "muted", textContent: "Check a plate as it comes off the printer (Shift-click checks every plate since the last one). If a piece came out wrong, say which and it goes on a reprint list: print just those, not the whole plate. It is kept if you build again." }),
       ...reprintBox,
       v.plates_left > 1 ? sharePanel(ref) : null,
       ...rows,
@@ -113,8 +113,8 @@ async function trackPanel(box, ref) {
 }
 
 // Which plate to print next. With plates in step order, the next in that order (the model goes together as they
-// come off); else the one that needs the fewest colors the plate just ticked didn't have, so the AMS changes least
-// (the lower number first when they tie). ``after``: the plate ticked last, else the highest ticked.
+// come off); else the one that needs the fewest colors the plate just checked didn't have, so the AMS changes least
+// (the lower number first when they tie). ``after``: the plate checked last, else the highest checked.
 function nextPlate(v, after) {
   const left = v.plates.filter(p => !p.done).sort((a, b) => a.number - b.number);
   if (!left.length) return null;
@@ -162,7 +162,7 @@ function finishLine(hours) {
   return el("p", { className: "muted" }, "At ", per, " of printing a day, done about ", when, ".");
 }
 
-// Deal the plates still to print between printers: the named ones ticked here, or a number like this one.
+// Deal the plates still to print between printers: the named ones checked here, or a number like this one.
 function sharePanel(ref) {
   const pr = S.printer || { name: "", names: [] };
   const named = pr.names || [];
@@ -177,7 +177,7 @@ function sharePanel(ref) {
     const body = { ...ref };
     if (useNamed) {
       body.printers = boxes.filter(b => b.checked).map(b => b.value);
-      if (!body.printers.length) { msg.textContent = "Tick at least one printer."; return; }
+      if (!body.printers.length) { msg.textContent = "Check at least one printer."; return; }
     } else {
       body.count = Number(count.value);
       if (!(body.count >= 1 && body.count <= 50)) { msg.textContent = "Share between 1 and 50 printers."; return; }
@@ -200,7 +200,7 @@ function sharePanel(ref) {
   });
   return el("details", { className: "share" },
     el("summary", {}, "Share between printers"),
-    el("p", { className: "muted", textContent: "The plates not yet ticked are dealt out so the last printer finishes as soon as it can. Each printer keeps to as few spools as it can. Share again whenever you like." }),
+    el("p", { className: "muted", textContent: "The plates not yet checked are dealt out so the last printer finishes as soon as it can. Each printer keeps to as few spools as it can. Share again whenever you like." }),
     useNamed
       ? el("fieldset", { className: "share-pick" }, el("legend", { textContent: "Printers" }),
           ...boxes.map(b => el("label", { htmlFor: b.id }, b, b.value)))

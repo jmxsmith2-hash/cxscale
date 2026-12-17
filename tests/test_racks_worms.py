@@ -146,7 +146,7 @@ LEAD, ROOT, TIP = 8.0, 7.0, 12.0
 
 
 def worm(turns: float = 4.0, hand: int = 1) -> trimesh.Trimesh:
-    """A shaft with a trapezoid thread wound round it: 2.6 wide at the root (radius 7), 1 at the tip (radius 12)."""
+    """A shaft with a trapezoid thread wound around it: 2.6 wide at the root (radius 7), 1 at the tip (radius 12)."""
     steps = int(turns * 48)
     profile = np.array([(ROOT - 0.5, -1.3), (TIP, -0.5), (TIP, 0.5), (ROOT - 0.5, 1.3)])        # (radius, along the axle)
     theta = np.linspace(0, 2 * np.pi * turns, steps + 1)

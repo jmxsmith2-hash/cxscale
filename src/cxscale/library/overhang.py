@@ -130,7 +130,7 @@ def slope_run(mesh: trimesh.Trimesh) -> float:
 
 def _layers_to_look_at(mesh: trimesh.Trimesh, layers: int) -> tuple[set[int], set[int]]:
     """The layers where something can begin to hang: those a near-flat underside is in, and those ``TIP`` layers above
-    a point lower than all round it (the rest of the part only goes on from the layer below)."""
+    a point lower than all around it (the rest of the part only goes on from the layer below)."""
     z = np.asarray(mesh.vertices)[:, 2] - float(mesh.bounds[0][2])
     f = np.asarray(mesh.faces)
     low, high = z[f].min(axis=1), z[f].max(axis=1)
@@ -140,7 +140,7 @@ def _layers_to_look_at(mesh: trimesh.Trimesh, layers: int) -> tuple[set[int], se
     for a, b in np.unique(np.stack([begin, end], axis=1), axis=0).tolist():
         out.update(range(a, b + 2))
     out |= {k + i for k in out for i in range(1, FAR[-1]) if (k + i) % 3 == 0}      # (see ``FAR``)
-    lowest = z.copy()                   # the lowest corner of the faces round each corner
+    lowest = z.copy()                   # the lowest corner of the faces around each corner
     for i in range(3):
         np.minimum.at(lowest, f[:, i], low)
     pits = np.unique(np.floor(z[(lowest >= z - 1e-4) & (z > 0.05)] / LAYER_MM - 0.5).astype(int))

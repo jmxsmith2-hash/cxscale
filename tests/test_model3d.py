@@ -103,7 +103,7 @@ def test_whats_printed_comes_from_the_tracker_and_survives_a_recolor(lib):
     assert (sc.build, sc.tracked, sc.printed) == ("2x-normal", False, 0)
     view = progress.view("cubes", 2, Tolerance.NORMAL)
     red = next(p.number for p in view.plates if p.color == "red")
-    progress.tick("cubes", 2, Tolerance.NORMAL, red)
+    progress.check_off("cubes", 2, Tolerance.NORMAL, red)
     sc = model3d.scene(s, 2, Tolerance.NORMAL)
     assert (sc.tracked, sc.printed) == (True, 1)
     assert [p.color for p in sc.pieces if p.printed] == ["red"]

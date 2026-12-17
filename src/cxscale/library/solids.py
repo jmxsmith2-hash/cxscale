@@ -23,7 +23,7 @@ from scipy.spatial import cKDTree
 from cxscale.library.geometry import fix_winding, solid_of
 from cxscale.library.overlaps import resolve_overlaps
 
-MEND_RINGS = 8         # ``mend_solid``: most rings of faces taken out round a crack in Blender's output ...
+MEND_RINGS = 8         # ``mend_solid``: most rings of faces taken out around a crack in Blender's output ...
 MEND_REACH = 12        # ... and the widest hole (in voxels) that is then patched
 PAINT_SPLIT_MM = 16.0  # a closed solid with a printed pattern and longer edges than this ...
 PAINT_EDGE_MM = 6.0    # ... has them split to about this (``for_paint``)
@@ -122,7 +122,7 @@ def _refilled(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     """``mesh`` with each flat patch that holds a sliver no flip took away triangulated afresh, over the patch's own
     corners (constrained Delaunay, which keeps its triangles as fat as the outline allows). The join leaves such
     slivers on a flat face where its outline has corners almost in a line (the bottom of 22888, 30182), and flipping
-    one only makes another. The patch is the faces round the sliver within ``TINY_MM / 2`` of the plane of the face
+    one only makes another. The patch is the faces around the sliver within ``TINY_MM / 2`` of the plane of the face
     beside it; it is left as it was if its outline isn't one flat polygon (with holes) of the same area, or its new
     triangles still have a sliver."""
     verts = np.asarray(mesh.vertices)
@@ -318,7 +318,7 @@ def cap_flat_holes(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
         elif len(near) > 1 and all(overlaps[j] == [i] for j in near) and piece is not None and all(
                 piece[found[j][0][0]] == piece[loop[0]] for j in near):
             # one rim round several of its piece's, each overlapping only it: a flat face with holes in it (the
-            # underside of 4202 round its tubes, all ending against one ceiling); ``_flat_faces`` checks the
+            # underside of 4202 around its tubes, all ending against one ceiling); ``_flat_faces`` checks the
             # holes are inside it and apart
             face = _flat_faces(verts, [np.asarray(loop, np.int64), *(np.asarray(found[j][0], np.int64) for j in near)],
                                frame[2])
@@ -485,7 +485,7 @@ def _cleaned(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
 
 
 def _patched(mesh: trimesh.Trimesh, voxel: float) -> trimesh.Trimesh | None:
-    """``mesh`` (one shell) with its cracks closed: the faces round each bad edge are taken out, a ring more at a
+    """``mesh`` (one shell) with its cracks closed: the faces around each bad edge are taken out, a ring more at a
     time (up to ``MEND_RINGS``), until what is left has only simple holes, each no wider than ``MEND_REACH`` voxels;
     each is filled with a fan from its middle, which must lie within a voxel of the surface that was there."""
     faces = np.asarray(mesh.faces)
@@ -637,7 +637,7 @@ def cap_curved_rings(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
 def _cap_pairs(mesh: trimesh.Trimesh,
                join: Callable[[np.ndarray, np.ndarray, np.ndarray], np.ndarray | None]) -> trimesh.Trimesh:
     """``mesh`` with every hole closed by ``join`` (corners, outer rim, inner rim -> faces, or None) with the rim
-    inside it or round it, of the same piece; else ``mesh`` itself."""
+    inside it or around it, of the same piece; else ``mesh`` itself."""
     loops = _rims(mesh)
     if not loops:
         return mesh
@@ -663,7 +663,7 @@ def _cap_pairs(mesh: trimesh.Trimesh,
 
 def _strip(verts: np.ndarray, outer: np.ndarray, inner: np.ndarray) -> np.ndarray:
     """The faces of a strip between rims ``outer`` and ``inner`` (one inside the other): both turned the same way
-    round their mean plane, the inner one starting at the corner nearest the outer one's first, then a triangle at a
+    around their mean plane, the inner one starting at the corner nearest the outer one's first, then a triangle at a
     time onto whichever rim's next corner gives the shorter new side."""
     normal = np.linalg.svd(verts[outer] - verts[outer].mean(axis=0))[2][2]
     center = verts[inner].mean(axis=0)
@@ -750,7 +750,7 @@ def _fit(pts: np.ndarray) -> tuple[np.ndarray, float]:
 
 
 def _run(loop: np.ndarray, on: np.ndarray) -> np.ndarray | None:
-    """The corners of ``loop`` flagged ``on`` as one run along it (going round its end), or None when they are all
+    """The corners of ``loop`` flagged ``on`` as one run along it (going around its end), or None when they are all
     of it or more than one run."""
     if on.all() or not on.any():
         return None
@@ -810,7 +810,7 @@ def _least_surface(pts: np.ndarray) -> np.ndarray:
 
 
 def _flat_pieces(pts: np.ndarray, tri: np.ndarray) -> int:
-    """How many flat pieces the triangles make: their directions, either way round, told apart past ``BENT_ANGLE``."""
+    """How many flat pieces the triangles make: their directions, either way around, told apart past ``BENT_ANGLE``."""
     cross = np.cross(pts[tri[:, 1]] - pts[tri[:, 0]], pts[tri[:, 2]] - pts[tri[:, 0]])
     size = np.linalg.norm(cross, axis=1)
     normals = cross[size > TINY_MM * TINY_MM] / size[size > TINY_MM * TINY_MM, None]

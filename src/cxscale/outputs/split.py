@@ -40,7 +40,7 @@ PIN_MIN_R = 1.5           # mm: a pin thinner than 3 mm breaks off; a face that 
 PIN_MAX_R = 5.0           # mm: a pin wider than 10 mm holds no better, and takes a deep hole
 PIN_SHARE = 0.3           # a pin is this share of the widest circle the cut faces hold
 PIN_DEPTH = 2.5           # each hole is this many pin radii deep, at most (a pin is twice that, less the gaps)
-WALL_MM = 1.2             # least material kept round a hole and past its bottom (three walls of a 0.4 mm nozzle)
+WALL_MM = 1.2             # least material kept around a hole and past its bottom (three walls of a 0.4 mm nozzle)
 SLIVER_MM3 = 1.0          # a piece smaller than this is a crumb the cut made, not a piece
 SPECK_MM2 = 1.0           # a smaller bit of a part seen from above, or of a hole in it, is left out
 STEPS = 8                 # tries at a finer grid before giving up
@@ -358,7 +358,7 @@ def _widest(poly) -> tuple[np.ndarray, float]:
 
 def _candidates(poly, r: float, wall: float, most: int = 400) -> list[np.ndarray]:
     """Where a pin of radius ``r`` could go in one outline: its widest point, and points spread evenly over the
-    rest of where a hole would leave ``wall`` round it (at most ``most``)."""
+    rest of where a hole would leave ``wall`` around it (at most ``most``)."""
     inner = poly.buffer(-(r + wall))
     if inner.is_empty:
         return []
@@ -378,7 +378,7 @@ def _candidates(poly, r: float, wall: float, most: int = 400) -> list[np.ndarray
 
 def _room(mesh: trimesh.Trimesh, origins: np.ndarray, normal: np.ndarray, r: float) -> np.ndarray:
     """How deep a hole of radius ``r`` can go from each origin along ``normal`` before it meets the part's other
-    side (or a hollow in it): the nearest wall seen from the hole's middle and four points round its edge."""
+    side (or a hollow in it): the nearest wall seen from the hole's middle and four points around its edge."""
     side = np.cross(normal, [0.0, 0.0, 1.0] if abs(normal[2]) < 0.9 else [1.0, 0.0, 0.0])
     side /= np.linalg.norm(side)
     other = np.cross(normal, side)

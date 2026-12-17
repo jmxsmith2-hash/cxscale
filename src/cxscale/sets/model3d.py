@@ -66,7 +66,7 @@ class ModelScene(BaseModel):
     missing: list[str]          # parts with no shape (not in LDraw): not drawn
     build: str = ""             # the build whose tracker says what is printed ("" when there is none at this scale)
     printed: int = 0
-    tracked: bool = False       # the build has a tracker with anything ticked
+    tracked: bool = False       # the build has a tracker with anything checked
 
 
 def _library():
@@ -156,7 +156,7 @@ def _print(library, real: str) -> bytes:
 
 def _printed(set_id: str, scale: float, tol: Tolerance) -> tuple[dict[tuple[str, str], int], str, bool]:
     """(part, color) -> whole copies off the printer, from the build's tracker; and the build's folder ("" when
-    there is no build), and whether anything is ticked."""
+    there is no build), and whether anything is checked."""
     from cxscale.sets import progress
     from cxscale.sets.buildinfo import out_folder
 
@@ -275,7 +275,7 @@ def scene(s: SetDef, scale: float, tol: Tolerance | None = None, arrange: str = 
     lay = _packed if arrange == "packed" else _tray
     placed += [(pid, c, m, len(places)) for pid, c, m in lay(rest, boxes, start)]
 
-    copies, build, ticked = _printed(s.id, scale, tol)
+    copies, build, checked = _printed(s.id, scale, tol)
     pieces = []
     for pid, color, m, n in placed:
         if pid not in boxes:
@@ -301,4 +301,4 @@ def scene(s: SetDef, scale: float, tol: Tolerance | None = None, arrange: str = 
                       layout="model" if s.steps or s.placed_own else "placed" if s.placed else arrange, steps=len(places),
                       loose=sum(pc.step == len(places) for pc in pieces) if places else 0, pieces=pieces,
                       parts={p: boxes[p] for p in drawn}, names=names, missing=missing,
-                      build=build, printed=sum(pc.printed for pc in pieces), tracked=ticked)
+                      build=build, printed=sum(pc.printed for pc in pieces), tracked=checked)

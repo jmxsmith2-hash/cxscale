@@ -218,7 +218,7 @@ def test_a_filleted_tube_is_eased_but_not_its_web(tol):
     web.apply_translation([11, 0, 0])
     assert cut.intersection(web, engine="manifold").volume == pytest.approx(web.volume, rel=1e-6)
     assert cut.contains([[8.2, 1.4, -10], [8.2, -1.4, -10], [8.0 - t / 2, 0, -10]]).all()
-    # what was removed is the ring round the other 300 degrees or so, not the whole of it
+    # what was removed is the ring around the other 300 degrees or so, not the whole of it
     full = np.pi * (64 - (8 - t) ** 2) * (20 - EDGE)
     assert 0.75 * full < part.volume - cut.volume < 0.95 * full
 
@@ -271,7 +271,7 @@ def test_a_sloped_tube_loses_its_share_along_its_slant_and_the_slope_is_not_cut(
         assert len(tall) > 10
         d = measure.post_radii_along(cut, np.array([0, 0, z]), tall, 10.0)
         assert np.abs(d - target).max() < 0.02
-    # the slope above the slant is whole: all of it still there, round the tube and across the bore
+    # the slope above the slant is whole: all of it still there, around the tube and across the bore
     above = trimesh.boolean.difference([box(100, 100, -50, 50), under_slant(kind)], engine="manifold")
     kept = trimesh.boolean.intersection([cut, above], engine="manifold").volume
     # (to a ten-thousandth of a mm^3: manifold3d 4's booleans round a little differently from 3's, 3e-5 here;
@@ -352,7 +352,7 @@ def test_a_half_tube_loses_its_share_along_its_arc_only(sweep, wall, tol):
     d = measure.post_radii_along(cut, np.array([0, 0, -10.0]), dirs, 12.0)
     assert np.abs(d - (8 - tol * fits.SURFACE_SHARE)).max() < 0.03
     if wall:    # the slab beside the arc is whole
-        away = box(3, 2, -19, -1)          # the slab where a ring cut all the way round would have reached into it
+        away = box(3, 2, -19, -1)          # the slab where a ring cut all the way around would have reached into it
         away.apply_translation([7.5, -1, 0])
         assert cut.intersection(away, engine="manifold").volume == pytest.approx(away.volume, rel=1e-6)
     else:       # the empty side is empty still

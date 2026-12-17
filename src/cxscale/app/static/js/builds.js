@@ -233,7 +233,7 @@ function buildsCard(s, { onShow, onScale, onDeleted }) {
       del.onclick = async () => {
         if (building) { toast("Wait for the build to finish first.", "warn"); return; }
         const size = b.bytes ? ` It frees ${diskSize(b.bytes)}.` : "";
-        if (!window.confirm(`Delete the ${what} build of ${s.name}?${size} What you ticked on the tracker is kept, and comes back if you build it again.`)) return;
+        if (!window.confirm(`Delete the ${what} build of ${s.name}?${size} What you checked on the tracker is kept, and comes back if you build it again.`)) return;
         del.disabled = show.disabled = true;
         try {
           const r = await api(`/api/sets/${encodeURIComponent(s.id)}/builds/${encodeURIComponent(b.folder)}`, "DELETE");
@@ -257,12 +257,12 @@ function buildsCard(s, { onShow, onScale, onDeleted }) {
   return card;
 }
 
-// A build that ends while the window is in the background says so: a notification (when allowed) and a tick in the
+// A build that ends while the window is in the background says so: a notification (when allowed) and a check mark in the
 // tab's title until you look. ``askToNotify`` asks once, on a press of Build (browsers ask only after a click).
 let titleWas = null;
 function askToNotify() {
   try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
-  catch (e) { /* an old browser: the tick in the title is enough */ }
+  catch (e) { /* an old browser: the check mark in the title is enough */ }
 }
 function buildDone(text) {
   if (!document.hidden) return;

@@ -3,7 +3,7 @@
 LDraw draws a circle as 16 straight sides (48 in its ``p/48`` folder). At 1x nobody sees it; scaled up, a round
 1 x 1 brick at 3x is a 16 sided prism with flats 3 mm wide, and every stud and tube shows them too.
 
-Each circle primitive is a unit circle round the Y axis, drawn segment by segment: a cylinder is one quad per
+Each circle primitive is a unit circle around the Y axis, drawn segment by segment: a cylinder is one quad per
 segment between two angles, a disc a fan from the center, a ring or cone a quad between two radii. So the
 segments can be split exactly: a point between two corners is placed by angle, radius and height (polar
 interpolation), which puts it on the true cylinder, cone or ring, not on the flat between the corners. Neighbors
@@ -12,12 +12,12 @@ that share an edge split it the same way, so the surface stays joined.
 Three kinds of primitive are understood:
 
 ``turned``  cylinders, cones, rings and discs (cyli, cyls, cylh, con#, ring#, rin#, disc): every point by polar
-            interpolation round the Y axis
-``torus``   tori (tNN[ioq]RRRR): 1/NN of the big circle, of radius 1 round the Y axis at y = 0, with a tube of
-            radius RRRR/10000 round it; ``o`` is the tube's outer quarter (from its outer equator to +Y), ``i`` its
+            interpolation around the Y axis
+``torus``   tori (tNN[ioq]RRRR): 1/NN of the big circle, of radius 1 around the Y axis at y = 0, with a tube of
+            radius RRRR/10000 around it; ``o`` is the tube's outer quarter (from its outer equator to +Y), ``i`` its
             inner quarter (from +Y to its inner equator), ``q`` the whole tube. Edges along the big circle are cut
-            as a cylinder's are (where the torus meets cylinders and rings); edges round the tube are cut by angle
-            round the tube's center at that point of the big circle, so the tube comes out round too
+            as a cylinder's are (where the torus meets cylinders and rings); edges around the tube are cut by angle
+            around the tube's center at that point of the big circle, so the tube comes out round too
 ``flat``    flat pieces with a circle on one side (ndis, chrd, tang): only their arc edges are split, the rest
             is fanned from the corner
 ``sphere``  sphere pieces (sphe): split evenly and pushed out to the radius
@@ -153,11 +153,11 @@ class _Split:
         return self.keep(_along(a, b, self(a, b)))
 
     def round_tube(self, a: np.ndarray, b: np.ndarray) -> int:
-        """How many pieces a torus edge round its tube is cut into, from the tube's radius at its ends."""
+        """How many pieces a torus edge around its tube is cut into, from the tube's radius at its ends."""
         return splits(max(_on_tube(a)[2], _on_tube(b)[2]) * self.tube, self.sides)
 
     def tube_points(self, a: np.ndarray, b: np.ndarray) -> list[np.ndarray]:
-        """A torus edge round its tube, cut by angle round the tube's center."""
+        """A torus edge around its tube, cut by angle around the tube's center."""
         return self.keep(_round_tube(a, b, self.round_tube(a, b)))
 
 
@@ -201,8 +201,8 @@ def _turned(poly: np.ndarray, cut: _Split) -> list[np.ndarray]:
 
 
 def _on_tube(p: np.ndarray) -> tuple[float, float, float]:
-    """A point of a torus as (angle round the Y axis, angle round the tube from its outer equator toward +Y,
-    distance from the tube's center circle: radius 1 round the Y axis at y = 0)."""
+    """A point of a torus as (angle around the Y axis, angle around the tube from its outer equator toward +Y,
+    distance from the tube's center circle: radius 1 around the Y axis at y = 0)."""
     u = math.hypot(p[0], p[2]) - 1
     return math.atan2(p[2], p[0]), math.atan2(p[1], u), math.hypot(u, p[1])
 
@@ -218,7 +218,7 @@ def _turn(a: float, b: float) -> float:
 
 def _round_tube(a: np.ndarray, b: np.ndarray, k: int) -> list[np.ndarray]:
     """``k + 1`` points from ``a`` to ``b`` by both angles of the torus and the distance from the tube's center:
-    on the torus for an edge round the tube (or one across it), whichever primitive cuts it."""
+    on the torus for an edge around the tube (or one across it), whichever primitive cuts it."""
     ta, pa, sa = _on_tube(a)
     tb, pb, sb = _on_tube(b)
     dt, dp = _turn(ta, tb), _turn(pa, pb)
@@ -228,12 +228,12 @@ def _round_tube(a: np.ndarray, b: np.ndarray, k: int) -> list[np.ndarray]:
 
 
 def _same_ring(a: np.ndarray, b: np.ndarray) -> bool:
-    """Two corners of a torus on one circle round the Y axis (the same height and distance from it)."""
+    """Two corners of a torus on one circle around the Y axis (the same height and distance from it)."""
     return abs(a[1] - b[1]) < 1e-3 and abs(math.hypot(a[0], a[2]) - math.hypot(b[0], b[2])) < 1e-3
 
 
 def _torus_edge(a: np.ndarray, b: np.ndarray, cut: _Split) -> list[np.ndarray]:
-    """A torus edge cut by what it is: round the tube, along the big circle, or (a file's odd triangle) across."""
+    """A torus edge cut by what it is: around the tube, along the big circle, or (a file's odd triangle) across."""
     if _same_angle(a, b):
         return cut.tube_points(a, b)
     if _same_ring(a, b):
@@ -242,7 +242,7 @@ def _torus_edge(a: np.ndarray, b: np.ndarray, cut: _Split) -> list[np.ndarray]:
 
 
 def _torus(poly: np.ndarray, cut: _Split) -> list[np.ndarray]:
-    """A torus segment as a grid: its two edges round the tube cut into the same number of rows, each row cut
+    """A torus segment as a grid: its two edges around the tube cut into the same number of rows, each row cut
     along the big circle as finely as its own radius needs (``_zip`` joins rows of different counts)."""
     if len(poly) == 4:
         for i in (0, 1):
@@ -473,9 +473,9 @@ def join(tris: np.ndarray, arcs: list[np.ndarray]) -> tuple[np.ndarray, list[np.
 # Curves drawn by hand ---------------------------------------------------------------------------------------------
 #
 # Free-form parts (wings, arches, round-cornered bricks, dishes) draw their curves as straight polygons in the part
-# file itself, not from a circle primitive. Where a run of those polygons' edges steps round a circle (every step
+# file itself, not from a circle primitive. Where a run of those polygons' edges steps around a circle (every step
 # turning by the same angle, all in one plane, every point on one circle) the run is cut onto that circle the way a
-# primitive's arc is: the same number of pieces for the same radius and step, by angle round the circle's center.
+# primitive's arc is: the same number of pieces for the same radius and step, by angle around the circle's center.
 
 RUN_TURN_EPS = math.radians(0.5)    # the steps of a run turn alike to within this
 RUN_MIN_TURN = math.radians(1.0)    # a turn smaller than this is a straight line, not a curve
@@ -738,7 +738,7 @@ def signed_volume(tris: np.ndarray) -> float:
 # A printed part draws its print as polygons of its own, lying on the facets of LDraw's 16 sided circle where the
 # plain part has a circle primitive: a printed minifigure head keeps the 2-4cyli for its back and draws the front, face
 # and all, as hundreds of small polygons at odd points on the 16-gon's flats. Rounding the primitive leaves that
-# front a 16 sided prism. So the part's cylinders and tori are taken as whole surfaces (all the way round), and a
+# front a 16 sided prism. So the part's cylinders and tori are taken as whole surfaces (all the way around), and a
 # hand-drawn polygon that lies on one of their facets is moved onto the true surface: each corner by where it sits
 # on its facet (between the facet's corner angles), and the polygon cut where it crosses the lines the primitive's
 # own rounding cuts at, so it follows the curve as closely as the primitive does and meets it point for point.
@@ -750,9 +750,9 @@ CYLINDER = re.compile(r"\d+-\d+cyli\.dat")
 
 
 class Surface:
-    """A cylinder (``cyli``) or torus primitive as the part places it, extended all the way round. A point on it
-    is given by two numbers: (angle round the axis, height in the primitive's frame) on a cylinder, (angle round the
-    axis, angle round the tube) on a torus."""
+    """A cylinder (``cyli``) or torus primitive as the part places it, extended all the way around. A point on it
+    is given by two numbers: (angle around the axis, height in the primitive's frame) on a cylinder, (angle around the
+    axis, angle around the tube) on a torus."""
 
     def __init__(self, xf: np.ndarray, sides: int, tube: float = 0.0):
         self.lin, self.off = xf[:3, :3].copy(), xf[:3, 3].copy()
@@ -761,12 +761,12 @@ class Surface:
         cols = np.linalg.norm(self.lin, axis=0)
         self.scale = round(float(max(cols[0], cols[2])), 4)
         self.sides = sides
-        # where the primitive's own rounding cuts (``_Split``, ``_torus``): its segments round the axis, each cut
-        # into as many pieces as the radius of the ring it is on needs, and (a torus) round the tube
+        # where the primitive's own rounding cuts (``_Split``, ``_torus``): its segments around the axis, each cut
+        # into as many pieces as the radius of the ring it is on needs, and (a torus) around the tube
         self.seg = 2 * math.pi / sides
         self.rows = (self.seg / splits(tube * round(float(max(cols[0], cols[1], cols[2])), 4), sides) if tube
                      else 0.0)
-        # a ball round it, to find the points that may be on it
+        # a ball around it, to find the points that may be on it
         far = 1 + tube
         box = np.array([[x, y, z] for x in (-far, far) for y in ((-tube, tube) if tube else (0, 1)) for z in (-far, far)])
         world = box @ self.lin.T + self.off
@@ -806,7 +806,7 @@ class Surface:
         hit, prm, corner = np.zeros(n, bool), np.zeros((n, 2)), np.zeros(n, bool)
         # only a point between the coarsest facets' middles and the true surface can be on a facet
         slack, flat = 2 * WRAP_LDU / self.least, math.cos(math.pi / min(WRAP_LAYOUTS))
-        if self.tube:       # a facet is short of the tube by its own sag round the tube and round the axis
+        if self.tube:       # a facet is short of the tube by its own sag around the tube and around the axis
             dist = np.hypot(np.hypot(loc[:, 0], loc[:, 2]) - 1, loc[:, 1])
             least = self.tube * flat - (1 + self.tube) * (1 - flat)
             near_any = (dist >= least - slack) & (dist <= self.tube + slack)
@@ -845,7 +845,7 @@ class Surface:
         return hit, prm, corner
 
     def pieces(self, phi: float) -> int:
-        """Into how many pieces the primitive cuts a segment of the ring at angle ``phi`` round the tube."""
+        """Into how many pieces the primitive cuts a segment of the ring at angle ``phi`` around the tube."""
         return splits((1 + self.tube * math.cos(phi)) * self.scale if self.tube else self.scale, self.sides)
 
     def cells(self, lo: np.ndarray, hi: np.ndarray) -> list[list[tuple]]:

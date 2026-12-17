@@ -4,7 +4,7 @@ A part's size comes from the set's newest build that has it, as that build stood
 scale; or, for a part never built, from LDraw's own box of it (curves as LDraw draws them: within a tenth of an LDU
 of the rounded part), any way up. LDraw's boxes are kept in the cache, so a set is looked at in a moment.
 
-A part fits when it fits the bed straight (any way round), or across at an angle under the bed's height, as the
+A part fits when it fits the bed straight (any way around), or across at an angle under the bed's height, as the
 build places it; else the build cuts it into pieces that fit (``split_big``), or gives it a file of its own.
 The model's size is that of every piece where the model file puts it (a set from a model file only). As it grows
 with the scale, ``scale_for`` turns a size you want (a helmet as big as a real one) into the scales nearest it.
@@ -67,7 +67,7 @@ class ScaleFor(BaseModel):
 
 def scale_for(model_mm_1x: list[float], axis: str, want_mm: float) -> ScaleFor:
     """The scales nearest to making the model ``want_mm`` along ``axis``, from its size at 1x: the one just under and
-    the one just over (one alone when a scale is spot on, or the size is past the ends), the closer first."""
+    the one just over (one alone when a scale is exactly right, or the size is past the ends), the closer first."""
     if axis not in AXES:
         raise ValueError(f"the size is a width, depth or height, not {axis!r}")
     if not want_mm > 0:

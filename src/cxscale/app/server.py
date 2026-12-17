@@ -333,7 +333,7 @@ def create_app(apart: bool = False) -> FastAPI:
 
     @app.delete("/api/sets/{set_id}/builds/{folder}")
     def delete_build(set_id: str, folder: str) -> dict[str, Any]:
-        """Delete one of the set's builds to free its space (the progress tracker keeps what was ticked)."""
+        """Delete one of the set's builds to free its space (the progress tracker keeps what was checked)."""
         if building_now(set_id):
             raise HTTPException(409, "a build of this set is running: wait for it to finish")
         try:
@@ -677,7 +677,7 @@ def create_app(apart: bool = False) -> FastAPI:
     @app.get("/api/solids/old")
     def old_solids_view() -> dict[str, Any]:
         """The big parts' solids made before Blender's step was last improved: whether they have been looked for,
-        how many there are, and how far making them again has got (``library/oldsolids.py``)."""
+        how many there are, and how far making them again has gotten (``library/oldsolids.py``)."""
         return old_solids.view()
 
     @app.post("/api/solids/old")

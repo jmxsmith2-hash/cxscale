@@ -19,7 +19,7 @@ const FLOW = [
   ["library", "Each part's shape", "From LDraw's free library, repaired once in Blender and kept for every later build.", "library"],
   ["ruler", "Your size and fit", "Every part made at your scale, with clearance where parts meet so they still snap together.", "scale"],
   ["plates", "Plates", "The pieces packed onto your printer's bed, a color to a plate, as 3MF files for your slicer.", "plates"],
-  ["track", "Print and build", "Print plate by plate, tick each off, and build it from the instructions.", "track"],
+  ["track", "Print and build", "Print plate by plate, check each off, and build it from the instructions.", "track"],
 ];
 
 const GLOSSARY = [
@@ -29,7 +29,7 @@ const GLOSSARY = [
   ["Axle", "The cross-shaped rod in Technic sets. Axle holes get their own clearance, so wheels turn and gears mesh."],
   ["Bed", "The flat area your printer prints on. CXscale packs plates to fit it, and warns about parts too big for it."],
   ["Blender", "Free 3D software. CXscale runs it in the background to repair each part's shape once, before scaling it."],
-  ["Brim", "A thin flat ring a slicer adds round a part's foot so it sticks to the bed. Space between parts leaves room for one."],
+  ["Brim", "A thin flat ring a slicer adds around a part's foot so it sticks to the bed. Space between parts leaves room for one."],
   ["Clearance", "The small gap CXscale adds where two parts meet, per wall, so they push together without forcing. 0.2 mm (Normal) suits most printers."],
   ["Draft", "A quicker, smaller build for a test print: curves a little less round, the same clearance."],
   ["Filament", "The plastic your printer melts, sold on spools. PLA is the usual one; TPU is a soft, bendy one CXscale uses for capes."],
@@ -100,7 +100,7 @@ function learnView(main) {
   const over = saved > 0 ? el("button", { className: "btn", type: "button", textContent: "Start over" }) : null;
   if (over) over.onclick = () => startTour(0);
 
-  // the road to a first good print, ticked off from what CXscale can see
+  // the road to a first good print, checked off from what CXscale can see
   const anyBuild = S.sets.some(s => s.builds);
   const fitDone = !!(S.printer && Object.keys(S.printer.clearance_by_scale || {}).length);
   const roads = [
@@ -111,10 +111,10 @@ function learnView(main) {
     [anyBuild, "Build a set", "Plates ready for your slicer.", "#sets"],
     [done > 0, "Take the tour", "See every part of the window.", null],
   ];
-  const ticked = roads.filter(r => r[0]).length;
+  const checked = roads.filter(r => r[0]).length;
   const road = el("section", { className: "panel card", "aria-label": "Your first print" },
-    cardTitle("check", "Your first print", ticked === roads.length ? "All done: you know your way round." : `${ticked} of ${roads.length} done`),
-    el("div", { className: "tour-bar", role: "progressbar", "aria-label": "Steps to a first print done", "aria-valuemin": "0", "aria-valuemax": String(roads.length), "aria-valuenow": String(ticked), style: `--p:${Math.round(ticked / roads.length * 100)}` }),
+    cardTitle("check", "Your first print", checked === roads.length ? "All done: you know your way around." : `${checked} of ${roads.length} done`),
+    el("div", { className: "tour-bar", role: "progressbar", "aria-label": "Steps to a first print done", "aria-valuemin": "0", "aria-valuemax": String(roads.length), "aria-valuenow": String(checked), style: `--p:${Math.round(checked / roads.length * 100)}` }),
     el("ol", { className: "road" }, ...roads.map(([ok, title, text, href]) => el("li", { className: ok ? "ok" : "" },
       el("span", { className: "road-tick", "aria-hidden": "true" }, ok ? ico("check") : null),
       el("div", {}, el("b", {}, href && !ok ? el("a", { href, textContent: title }) : title), el("span", { textContent: (ok ? " Done. " : " ") + text })),
@@ -165,7 +165,7 @@ function learnView(main) {
   const hero = el("section", { className: "welcome-hero learn-hero", "aria-label": "The tour" },
     el("div", {},
       el("span", { className: "eyebrow", textContent: "The tour" }),
-      el("h2", { textContent: "A walk round the window" }),
+      el("h2", { textContent: "A walk around the window" }),
       el("p", { textContent: tourMsg }),
       el("div", { className: "actions" }, go, over)),
     growArt("welcome-art"));
@@ -214,7 +214,7 @@ const TIPS = {
     more: "With steps, plates can follow the order you build in, and a build draws a picture of each step. Review the pieces shows each step's parts beside the instruction page, to check what was read." },
   gap: { title: "Space between parts", show: "plates",
     text: "The room left between pieces on a plate. 6 mm suits most prints. Less fits more pieces on each plate; more leaves room for brims and supports.",
-    more: "Brims (a thin ring round a part's foot, to stop it lifting) need about 5 mm round each part. Tall thin parts printed with supports want 8 mm or more." },
+    more: "Brims (a thin ring around a part's foot, to stop it lifting) need about 5 mm around each part. Tall thin parts printed with supports want 8 mm or more." },
   ams: { title: "Fit prints to the AMS", show: "plates",
     text: "A printed pattern (a face, a sticker) can have more colors than your printer holds at once. This merges its closest colors until it fits your AMS, so a plate never asks for a spool swap.",
     more: "Set how many colors your printer holds on the Printer page (an AMS holds 4). Off keeps every color: Bambu Studio then asks for a spool swap part way through." },

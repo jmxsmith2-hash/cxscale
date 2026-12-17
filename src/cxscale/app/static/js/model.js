@@ -158,8 +158,8 @@ function modelPage(main) {
       el("span", {}, el("i", { style: "border:1.5px dashed var(--muted)" }), `Not printed yet: ${total - d.printed}`),
       el("span", { className: "num", textContent: `Floor grid: ${sq >= 10 ? sq / 10 + " cm" : sq + " mm"} squares` }),
       d.missing.length ? el("span", { className: "tag warn", textContent: `${d.missing.length} part${d.missing.length === 1 ? "" : "s"} not in LDraw (not drawn)` }) : null].filter(Boolean));
-    source.textContent = !d.build ? `There's no build at ${d.scale_label} yet, so nothing shows as printed. Build it, then tick plates off in Track printing.`
-      : !d.tracked ? `From the build ${d.build}: nothing is ticked off in Track printing yet.`
+    source.textContent = !d.build ? `There's no build at ${d.scale_label} yet, so nothing shows as printed. Build it, then check plates off in Track printing.`
+      : !d.tracked ? `From the build ${d.build}: nothing is checked off in Track printing yet.`
       : `What's printed comes from Track printing for the build ${d.build}.`;
     const loose = d.loose ? ` ${d.loose} piece${d.loose === 1 ? "" : "s"} it doesn't place ${d.loose === 1 ? "is" : "are"} beside it.` : "";
     const how = "Find its model looks it up in the LDraw library's official models; or Use its model file (.ldr, .mpd or Studio .io, from BrickLink Studio, say; or drop it here) to see it put together.";

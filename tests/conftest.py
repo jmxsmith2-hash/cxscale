@@ -8,7 +8,7 @@ _Usage = namedtuple("_Usage", "total used free")
 SMOKE_SCALE = 4.0       # the scale a smoke case is built at, where the test has scales
 
 # The test files that take longest, the longest first (the real ones for ``-m real``, where a set's minifigure
-# takes minutes): they start first, so with ``-n auto`` the quick tests fill in round them and no worker is left
+# takes minutes): they start first, so with ``-n auto`` the quick tests fill in around them and no worker is left
 # with a slow one at the end (the whole run then takes about as long as the slowest file, not that plus everything
 # queued behind it).
 SLOW_FIRST = ("test_real", "test_real_fits", "test_window_pages", "test_split", "test_fit_test", "test_prebuild",

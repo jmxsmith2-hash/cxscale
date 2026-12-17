@@ -45,7 +45,7 @@ Rect = tuple[float, float, float, float]       # x, y, width, depth
 class Spot:
     """Where one copy goes: the plate (0 is the first), its low corner on the plate, and whether it is turned.
 
-    A copy across the plate has its ``angle`` instead (degrees about z, anticlockwise), and the low corner is
+    A copy across the plate has its ``angle`` instead (degrees about z, counterclockwise), and the low corner is
     that of its turned outline's box."""
     plate: int
     x: float
@@ -105,7 +105,7 @@ class _Plate:
         return found[0], found[1], where, found[4]
 
     def place(self, r: Rect) -> None:
-        """Take ``r`` out of the free space: every free rectangle it touches is cut into what is left round it."""
+        """Take ``r`` out of the free space: every free rectangle it touches is cut into what is left around it."""
         rx, ry, rw, rd = r
         kept: list[Rect] = []
         added: list[Rect] = []
@@ -236,21 +236,21 @@ def center(spot: Spot, size: tuple[float, float], bed: tuple[float, float]) -> S
 # -- across the plate ---------------------------------------------------------------------------------------
 
 def outline(points: np.ndarray | Sequence[Sequence[float]]) -> np.ndarray:
-    """The convex hull of the points' x and y, anticlockwise (its box's corners if it has no area)."""
+    """The convex hull of the points' x and y, counterclockwise (its box's corners if it has no area)."""
     xy = np.asarray(points, dtype=float)
     if not xy.size:
         return np.zeros((0, 2))
     xy = xy.reshape(len(xy), -1)[:, :2]
     try:
-        return np.asarray(xy[ConvexHull(xy).vertices], dtype=float)       # qhull gives a 2D hull anticlockwise
+        return np.asarray(xy[ConvexHull(xy).vertices], dtype=float)       # qhull gives a 2D hull counterclockwise
     except (QhullError, ValueError):
         lo, hi = xy.min(axis=0), xy.max(axis=0)
         return np.array([[lo[0], lo[1]], [hi[0], lo[1]], [hi[0], hi[1]], [lo[0], hi[1]]])
 
 
 def grown(points: np.ndarray, pad: float) -> np.ndarray:
-    """A convex outline grown by ``pad`` all round: an octagon about each corner that holds the round growth,
-    so what it keeps clear is never less than ``pad`` (a brim round the part)."""
+    """A convex outline grown by ``pad`` all around: an octagon about each corner that holds the round growth,
+    so what it keeps clear is never less than ``pad`` (a brim around the part)."""
     pts = np.asarray(points, dtype=float)
     if not pad or not len(pts):
         return pts
@@ -260,7 +260,7 @@ def grown(points: np.ndarray, pad: float) -> np.ndarray:
 
 
 def turn(points: np.ndarray, angle: float) -> np.ndarray:
-    """``points`` (x, y rows) turned ``angle`` degrees anticlockwise about the origin."""
+    """``points`` (x, y rows) turned ``angle`` degrees counterclockwise about the origin."""
     c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     return np.asarray(points, dtype=float) @ np.array([[c, s], [-s, c]])
 
@@ -274,7 +274,7 @@ def _extents(points: np.ndarray, angles: np.ndarray) -> np.ndarray:
 
 
 def angle_to_fit(points: np.ndarray, bed: tuple[float, float], margin: float = MARGIN_MM) -> float | None:
-    """The angle (degrees, anticlockwise) at which an outline too big for a plate straight or turned a quarter
+    """The angle (degrees, counterclockwise) at which an outline too big for a plate straight or turned a quarter
     fits inside its margins: of every ``ANGLE_STEP``, the one that leaves the most room on its tighter side, 45
     on a tie. None when it fits straight, or at no angle."""
     pts = np.asarray(points, dtype=float)
@@ -310,7 +310,7 @@ def _box(x: float, y: float, w: float, d: float) -> np.ndarray:
 
 
 def distance(points: np.ndarray, poly: np.ndarray) -> np.ndarray:
-    """How far each point is from the convex polygon ``poly`` (anticlockwise): 0 inside it."""
+    """How far each point is from the convex polygon ``poly`` (counterclockwise): 0 inside it."""
     a = np.asarray(poly, dtype=float)
     points = np.asarray(points, dtype=float).reshape(-1, 2)
     ab = np.roll(a, -1, axis=0) - a                                      # (k, 2)
@@ -326,7 +326,7 @@ def distance(points: np.ndarray, poly: np.ndarray) -> np.ndarray:
 
 def beyond_sides(points: np.ndarray, poly: np.ndarray) -> np.ndarray:
     """How far each point is outside the furthest of the lines along the sides of the convex polygon ``poly``
-    (anticlockwise): never more than its ``distance`` from the polygon, so a point this far from it at least is far
+    (counterclockwise): never more than its ``distance`` from the polygon, so a point this far from it at least is far
     enough, and only the others need measuring. One product of the points and the sides, where ``distance`` works
     out the nearest point of every side (on a plate with a big part across it, most of the time of packing it)."""
     a = np.asarray(poly, dtype=float)
@@ -416,7 +416,7 @@ def _across(across: dict[int, tuple[np.ndarray, float]], order: Sequence[int], s
             continue
         pts, angle = across[i]
         tries = []
-        for a in dict.fromkeys((angle, -angle % 180.0)):        # and the other diagonal, round the prime tower
+        for a in dict.fromkeys((angle, -angle % 180.0)):        # and the other diagonal, around the prime tower
             rotated = turn(pts, a)
             shape = rotated - rotated.min(axis=0)
             if fits_inside(shape, bed, margin):

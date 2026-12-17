@@ -63,12 +63,12 @@ def test_the_tracker_says_what_is_left_costs(built):
 
 
 def test_every_plate_left_goes_to_one_printer_and_sharing_is_sooner(built):
-    progress.tick("demo", 1, N, built.plates[0].number)
+    progress.check_off("demo", 1, N, built.plates[0].number)
     alone = progress.share("demo", 1, N, count=1)
     assert len(alone.printers) == 1 and alone.hours == pytest.approx(alone.hours_alone, abs=0.1)
     two = progress.share("demo", 1, N, count=2)
     dealt = sorted(p.number for pr in two.printers for p in pr.plates)
-    assert dealt == sorted(p.number for p in built.plates[1:])           # each plate left, once; the ticked one not
+    assert dealt == sorted(p.number for p in built.plates[1:])           # each plate left, once; the checked one not
     assert len(two.printers) == 2 and two.hours <= alone.hours + 1e-9
     assert two.hours == max(pr.hours for pr in two.printers)
     for pr in two.printers:                                               # each printer's plates, a color at a time

@@ -181,7 +181,7 @@ def find(number: str) -> Found | None:
     if not page(1):
         raise OmrError("library.ldraw.org's list of sets has changed: it can't be read")
     lo, hi, at = 1, last, 1
-    while lo <= hi:                          # the page whose numbers go round it
+    while lo <= hi:                          # the page whose numbers go around it
         at = (lo + hi) // 2
         rows = page(at)
         if not rows or _order(want) < _order(rows[0][0]):

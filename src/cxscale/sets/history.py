@@ -187,7 +187,7 @@ def built_sets() -> list[str]:
 
 
 def remove_build(set_id: str, folder: str) -> int:
-    """Delete one of the set's build folders; the bytes it freed. What was ticked on the progress tracker is kept
+    """Delete one of the set's build folders; the bytes it freed. What was checked on the progress tracker is kept
     elsewhere and comes back when the build is made again. Raises ``FolderBusy`` when a file in it is open."""
     import shutil
 

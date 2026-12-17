@@ -3,7 +3,7 @@
 Every joint that decides whether a set goes together is printed once per clearance, with its number (1, 2, 3
 ...) cut into its front side: a block with a pin hole, a block with an axle hole, a 2x2 plate of studs with a
 2x2 brick top that has a tube (the two halves share the clearance, so try plate 3 on cap 3), a C-clip, a ball
-socket and a minifigure's joints (sockets cut round its arm pin, its hip bar and its neck post, the way a set's minifigure
+socket and a minifigure's joints (sockets cut around its arm pin, its hip bar and its neck post, the way a set's minifigure
 joints are cut). The pin and axle holes lie on their side in a slice of a beam, as a brick's do when it prints, and are
 cut as a set's are; the pin is a real Technic pin end shaped as a set's are. A pin hold row has pins whose lips stand
 proud of their hole by more and more: pick the one that holds best (``Settings.pin_grip_by_scale``). The pin, the axle, the bar, the ball, the minifigure pin, the hip bar and the neck post are printed
@@ -39,7 +39,7 @@ from cxscale.outputs.threemf import Filament, Plate, mesh_block
 FOLDER = "fit-test"
 PLATES_FILE = "fit_test.3mf"
 GUIDE_FILE = "fit_test.txt"
-# five steps round the usual choice: snug 0.05 to loose 0.3 mm a wall
+# five steps around the usual choice: snug 0.05 to loose 0.3 mm a wall
 LADDER: tuple[Tolerance, ...] = (Tolerance.SNUG, Tolerance.TIGHT, Tolerance.EASY, Tolerance.NORMAL, Tolerance.LOOSE)
 COLOR = ("light-gray", "#9BA19D")
 

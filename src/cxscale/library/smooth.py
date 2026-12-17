@@ -168,7 +168,7 @@ def _upper_arm() -> np.ndarray:
            np.column_stack([-1.666 - 3.334 * s, -4 * s, 6.5 * c]),
            np.array([[0.0, 2.45, 6.5]])]
     t = np.linspace(0, 2 * math.pi, 64)
-    out.append(np.column_stack([-5 + 5.03 * np.cos(t), 8.05 + 0 * t, 6.5 * np.sin(t)]))      # round the elbow
+    out.append(np.column_stack([-5 + 5.03 * np.cos(t), 8.05 + 0 * t, 6.5 * np.sin(t)]))      # around the elbow
     on, normal = _miter()
     ring = FOREARM + FOREARM_R * (np.cos(t)[:, None] * [1.0, 0.0, 0.0] + np.sin(t)[:, None] * ACROSS)
     out.append(ring + DOWN * (((on - ring) @ normal) / (DOWN @ normal))[:, None])               # and the miter

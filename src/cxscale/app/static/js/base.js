@@ -254,7 +254,7 @@ function setBadge(s) {
   return lastPlates[s.id] || s.builds ? el("span", { className: "set-badge", textContent: "built" }) : null;
 }
 
-// The tracker ticked or unticked a plate: the list of sets shows the print as it now stands
+// The tracker checked or unchecked a plate: the list of sets shows the print as it now stands
 function notePrinting(setId, view) {
   const s = S && S.sets.find(x => x.id === setId);
   if (!s || !view || !view.plates) return;
@@ -362,7 +362,7 @@ document.addEventListener("keydown", e => {
 // "?": the window's keys, in a table like the others
 const KEYS = [["/", "Find a set (on Sets)"], ["Enter", "In the search: open the first set found. In a field: what its button does"],
   ["↑ ↓", "Go through the list of sets"], ["Esc", "Clear the search, or put away the message at the foot of the window"],
-  ["Shift-click", "Track printing: tick every plate since the one ticked before"],
+  ["Shift-click", "Track printing: check every plate since the one checked before"],
   ["Arrows", "3D view: turn it (with Shift, move it)"], ["+ −", "3D view: zoom"], ["Home", "3D view: put it back"],
   ["Ctrl+K", "Go to a set, a page or a thing to do, by typing (⌘K on a Mac)"],
   ["→ ← Esc", "The tour: next step, the step before, leave it (it keeps your place)"], ["?", "This list"]];

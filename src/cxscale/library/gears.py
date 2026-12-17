@@ -16,7 +16,7 @@ tooth is followed.
 
 A rack and a worm are the same move in other directions. A rack's teeth repeat along a line, so its flanks
 move along that line (``ease_rack``); a round rack (the steering rack) has rings for teeth, measured outwards from
-its axis. A worm's thread is one tooth wound round the axle, so at any angle its
+its axis. A worm's thread is one tooth wound around the axle, so at any angle its
 flanks are a fixed distance apart along the axle, and they move along the axle (``ease_worm``).
 """
 
@@ -38,7 +38,7 @@ MAX_SPLITS = 5
 MAX_GROWTH = 12          # stop splitting when the mesh has this many times the faces it came with
 RIGID = 0.5              # a flank's surroundings move whole from this share of the half-width to this share of the gap
 RACK_TIP_SHARE = 1 / 3   # a rack tooth is a third as wide at its tip as at its root
-WORM_ANGLES = 24         # angles round a worm that its thread is looked at
+WORM_ANGLES = 24         # angles around a worm that its thread is looked at
 WORM_AGREE = 0.5         # how well the thread's place must agree from angle to angle (1: perfectly), and twice
                          # as well as for a thread wound the other way
 WORM_NEAR_TIP = 0.92     # where up the thread its place is read: near the tip, where the two flanks are close together
@@ -197,7 +197,7 @@ def ease_rack(mesh: trimesh.Trimesh, teeth: list[dict], flank_mm: float) -> tupl
     is then measured outwards from the axis, and what lies beyond the end teeth (the end of the rack) is left alone.
 
     Teeth that stand in one line facing one way are a row, and each row is eased by itself: a rack with teeth
-    on two sides has two, and a tooth on its own (round the end of a rack) has no neighbors to space it by and
+    on two sides has two, and a tooth on its own (around the end of a rack) has no neighbors to space it by and
     is left as it is.
     """
     if flank_mm == 0 or not mesh.is_watertight:

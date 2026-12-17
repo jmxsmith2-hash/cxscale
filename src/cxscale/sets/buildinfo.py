@@ -28,7 +28,7 @@ class PlatePart(BaseModel):
     name: str
     copies: int
     supports: bool = False          # its own Bambu Studio settings turn supports on for it
-    brim: bool = False              # ... and a brim round it
+    brim: bool = False              # ... and a brim around it
     across_deg: float | None = None     # lies across the plate at this angle (it fits no other way)
     piece: str = ""                 # one piece of a part too big for the bed ("piece 2 of 3", "pin"), else ""
     color: str = ""                 # its color when the plate has several (plates by step), else "": the plate's
@@ -286,7 +286,7 @@ def flat_cloth(s: SetDef, library: Library | None) -> tuple[SetDef, dict[str, st
     """``s`` with each cloth part (a cape, a skirt, a sail: ``Library.flat_cloth``) as its flat sheet, and each
     cloth part's id in ``s`` -> the id it is built as (itself when it is flat already).
 
-    Cloth prints flat in TPU: soft, it drapes like the real one, where the formed cape LDraw draws round a figure
+    Cloth prints flat in TPU: soft, it drapes like the real one, where the formed cape LDraw draws around a figure
     would print as a stiff shell (and 522, the old cape, is one)."""
     if library is None:
         return s, {}

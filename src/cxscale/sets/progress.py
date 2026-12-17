@@ -1,8 +1,8 @@
 """Printing a big set: which plates are off the printer, what is left, and the pieces that failed.
 
 What counts is how many pieces of each part (in each color) have come off the printer good, so a rebuild that
-packs the plates differently keeps what you have printed. Which plates you ticked is kept too, with the layout
-they were ticked on; after a rebuild the plates are ticked again from the pieces, first plate first.
+packs the plates differently keeps what you have printed. Which plates you checked is kept too, with the layout
+they were checked on; after a rebuild the plates are checked again from the pieces, first plate first.
 
 ``share`` deals the plates still to print between several printers, so a big set finishes sooner.
 
@@ -46,7 +46,7 @@ class NotBuilt(LookupError):
 class Tracked(BaseModel):
     printed: dict[str, int] = {}        # "part|color" -> good pieces off the printer
     failed: dict[str, int] = {}         # "part|color" -> pieces to print again
-    plates_done: list[int] = []         # plate numbers ticked ...
+    plates_done: list[int] = []         # plate numbers checked ...
     layout: str = ""                    # ... on this layout of the plates
 
     @field_validator("printed", "failed")
@@ -203,7 +203,7 @@ def _load(set_id: str, scale: float, tol: Tolerance) -> tuple[SetBuild, Tracked]
 
 
 def _done_plates(b: SetBuild, t: Tracked) -> set[int]:
-    """The ticked plates; on a new layout, the plates the pieces off the printer cover, first plate first."""
+    """The checked plates; on a new layout, the plates the pieces off the printer cover, first plate first."""
     numbers = {p.number for p in b.plates}
     if t.layout == _layout(b):
         return set(t.plates_done) & numbers
@@ -218,8 +218,8 @@ def _done_plates(b: SetBuild, t: Tracked) -> set[int]:
 
 
 def printing(set_id: str) -> dict | None:
-    """The set's print under way, for the list of sets: the tracker touched last that has plates ticked, as
-    ``{"scale", "scale_label", "clearance", "done", "total"}`` (plates); None when nothing is ticked."""
+    """The set's print under way, for the list of sets: the tracker touched last that has plates checked, as
+    ``{"scale", "scale_label", "clearance", "done", "total"}`` (plates); None when nothing is checked."""
     folder = home() / "progress" / set_id
     try:
         kept = sorted(folder.glob("*.json"), key=lambda f: f.stat().st_mtime, reverse=True)
@@ -240,7 +240,7 @@ def printing(set_id: str) -> dict | None:
 
 def printed_copies(set_id: str, scale: float, tol: Tolerance) -> tuple[dict[tuple[str, str], int], bool]:
     """(part, color) -> whole copies come off the printer good (a part cut to fit the bed: the copies of which
-    every piece has come off), and whether anything is ticked at all. Raises ``NotBuilt``."""
+    every piece has come off), and whether anything is checked at all. Raises ``NotBuilt``."""
     b, t = _load(set_id, scale, tol)
     on = _on_each(b)
     out: dict[tuple[str, str], int] = {}
@@ -304,15 +304,15 @@ def view(set_id: str, scale: float, tol: Tolerance) -> ProgressView:
                  for p in b.parts if p.too_big])
 
 
-def tick(set_id: str, scale: float, tol: Tolerance, number: int, done: bool = True) -> ProgressView:
+def check_off(set_id: str, scale: float, tol: Tolerance, number: int, done: bool = True) -> ProgressView:
     """Plate ``number`` came off the printer (or, with ``done`` False, didn't after all)."""
     b, t = _load(set_id, scale, tol)
     needs = _needs(b)
     if number not in needs:
         raise ValueError(f"there is no plate {number}: the build has {len(needs)}")
-    ticked = _done_plates(b, t)
+    checked = _done_plates(b, t)
     on = _on_each(b)
-    if (number in ticked) != done:
+    if (number in checked) != done:
         for k, n in needs[number].items():
             if done:
                 t.printed[k] = min(on[k] - t.failed.get(k, 0), t.printed.get(k, 0) + n)
@@ -321,8 +321,8 @@ def tick(set_id: str, scale: float, tol: Tolerance, number: int, done: bool = Tr
                 t.printed[k] = t.printed.get(k, 0) - good
                 t.failed[k] = t.failed.get(k, 0) - min(t.failed.get(k, 0), n - good)
         t.failed = {k: n for k, n in t.failed.items() if n > 0}
-        ticked = ticked | {number} if done else ticked - {number}
-    t.plates_done, t.layout = sorted(ticked), _layout(b)
+        checked = checked | {number} if done else checked - {number}
+    t.plates_done, t.layout = sorted(checked), _layout(b)
     _write(set_id, scale, tol, t)
     return view(set_id, scale, tol)
 
@@ -339,8 +339,8 @@ def fail(set_id: str, scale: float, tol: Tolerance, part_id: str, color: str, co
         raise ValueError(f"the set has no {part_id}{' ' + piece if piece else ''} in {color}")
     if t.printed.get(k, 0) < count:
         have = t.printed.get(k, 0)
-        raise ValueError(f"only {have} of {part_id} in {color} have been printed (ticked off), so {count} can't have "
-                         "failed" if have else f"no {part_id} in {color} is ticked off yet: tick its plate first")
+        raise ValueError(f"only {have} of {part_id} in {color} have been printed (checked off), so {count} can't have "
+                         "failed" if have else f"no {part_id} in {color} is checked off yet: check its plate first")
     t.printed[k] -= count
     t.failed[k] = t.failed.get(k, 0) + count
     t.layout = t.layout or _layout(b)

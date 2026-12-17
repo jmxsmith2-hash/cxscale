@@ -152,7 +152,7 @@ def test_the_tracker_counts_a_cut_parts_pieces(tmp_path):
     v = progress.view("cut", 2, Tolerance.NORMAL)
     assert v.pieces_on_plates == sum(pl.pieces for pl in r.plates)
     plate = next(pl for pl in r.plates if any(x.piece == f"piece 1 of {huge.pieces}" for x in pl.parts))
-    progress.tick("cut", 2, Tolerance.NORMAL, plate.number)
+    progress.check_off("cut", 2, Tolerance.NORMAL, plate.number)
     v = progress.fail("cut", 2, Tolerance.NORMAL, "huge", "red", 1, f"piece 1 of {huge.pieces}")
     assert v.failed[0]["piece"] == f"piece 1 of {huge.pieces}"
     path, own = progress.reprint("cut", 2, Tolerance.NORMAL)

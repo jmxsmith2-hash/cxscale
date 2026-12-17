@@ -21,7 +21,7 @@ from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage
 
 Point = tuple[float, float]
-MARGIN_PX = 4              # kept round the clicked corners when the photo is cropped to them
+MARGIN_PX = 4              # kept around the clicked corners when the photo is cropped to them
 OUTSIDE = -1               # a point outside the clicked area or the photo
 MIN_SHARE = 0.005          # a color covering less of a print than this is left out of the suggestions
 
@@ -77,7 +77,7 @@ def apply(h: np.ndarray, pts: np.ndarray) -> np.ndarray:
 
 
 def inside_quad(quad: np.ndarray, pts: np.ndarray) -> np.ndarray:
-    """Is each point inside the convex quad (corners in order, either way round)?"""
+    """Is each point inside the convex quad (corners in order, either way around)?"""
     q = np.asarray(quad, dtype=np.float64)
     signs = []
     for i in range(4):
@@ -108,7 +108,7 @@ def px_per_ldu(corners_px: Sequence[Point] | np.ndarray, quad: Sequence[Point] |
 
 
 def majority(labels: np.ndarray, size: int, keep: np.ndarray | None = None) -> np.ndarray:
-    """Each pixel takes the label most of a ``size`` x ``size`` square round it has: lines and dots much thinner
+    """Each pixel takes the label most of a ``size`` x ``size`` square around it has: lines and dots much thinner
     than the square go. Pixels where ``keep`` is False don't vote."""
     if size <= 1:
         return labels

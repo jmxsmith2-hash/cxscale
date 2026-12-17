@@ -42,7 +42,7 @@ def test_the_slivers_on_a_flat_face_are_triangulated_away_and_the_shape_kept():
     assert refilled.volume == pytest.approx(mesh.volume, rel=1e-12)
     assert len(refilled.vertices) == len(mesh.vertices)          # the patch's own corners, no new ones
     top = refilled.triangles_center[:, 2] > 1 - 1e-9
-    assert (refilled.face_normals[top][:, 2] > 0).all()           # facing out like the faces round it
+    assert (refilled.face_normals[top][:, 2] > 0).all()           # facing out like the faces around it
 
 
 def test_a_sliver_off_the_flat_face_beside_it_is_left():

@@ -1,4 +1,4 @@
-"""Tracking a big set's printing: plates ticked off, what is left, and reprinting just the pieces that failed."""
+"""Tracking a big set's printing: plates checked off, what is left, and reprinting just the pieces that failed."""
 
 import zipfile
 
@@ -63,21 +63,21 @@ def test_pieces_too_big_for_the_bed_are_listed_with_their_own_file(tmp_path):
 
 def test_ticking_a_plate_counts_its_pieces_and_unticking_takes_them_back(built):
     first = built.plates[0]
-    v = progress.tick("demo", 1, N, first.number)
+    v = progress.check_off("demo", 1, N, first.number)
     assert v.plates[0].done and v.plates_left == len(built.plates) - 1
     assert v.pieces_printed == first.pieces and v.pieces_left == v.pieces_on_plates - first.pieces
-    assert progress.tick("demo", 1, N, first.number).pieces_printed == first.pieces     # twice is once
-    v = progress.tick("demo", 1, N, first.number, done=False)
+    assert progress.check_off("demo", 1, N, first.number).pieces_printed == first.pieces     # twice is once
+    v = progress.check_off("demo", 1, N, first.number, done=False)
     assert v.pieces_printed == 0 and not v.plates[0].done
     with pytest.raises(ValueError):
-        progress.tick("demo", 1, N, 99)
+        progress.check_off("demo", 1, N, 99)
 
 
 def test_a_failed_piece_goes_on_the_reprint_list_and_its_file(built):
     plate = next(p for p in built.plates if any(x.id == "cube" for x in p.parts))
     with pytest.raises(ValueError):                           # not off the printer yet
         progress.fail("demo", 1, N, "cube", plate.color)
-    progress.tick("demo", 1, N, plate.number)
+    progress.check_off("demo", 1, N, plate.number)
     v = progress.fail("demo", 1, N, "cube", plate.color, 2)
     assert v.failed == [{"id": "cube", "color": plate.color, "piece": "", "name": v.failed[0]["name"],
                          "count": 2}]
@@ -96,14 +96,14 @@ def test_a_failed_piece_goes_on_the_reprint_list_and_its_file(built):
 
 def test_a_rebuild_with_other_plates_keeps_the_pieces_printed(built, tmp_path):
     for p in built.plates:
-        progress.tick("demo", 1, N, p.number)
+        progress.check_off("demo", 1, N, p.number)
     again = build_set(small_set(), 1, N, builder=builder(tmp_path / "again"), gap_mm=20)    # wider gaps: a new layout
     v = progress.view("demo", 1, N)
     assert v.plates_left == 0 and len(v.plates) == len(again.plates)
 
 
 def test_reset_forgets_it(built):
-    progress.tick("demo", 1, N, built.plates[0].number)
+    progress.check_off("demo", 1, N, built.plates[0].number)
     progress.reset("demo", 1, N)
     assert progress.view("demo", 1, N).pieces_printed == 0
 
@@ -137,15 +137,15 @@ def test_the_window_and_the_command_line_track_a_build(built, capsys):
 
 def test_unticking_a_plate_with_a_failed_piece_puts_everything_back(built):
     plate = next(p for p in built.plates if any(x.id == "cube" for x in p.parts))
-    progress.tick("demo", 1, N, plate.number)
+    progress.check_off("demo", 1, N, plate.number)
     progress.fail("demo", 1, N, "cube", plate.color)
-    v = progress.tick("demo", 1, N, plate.number, done=False)
+    v = progress.check_off("demo", 1, N, plate.number, done=False)
     assert v.pieces_printed == 0 and v.failed == [] and v.pieces_left == v.pieces_on_plates
 
 
 def test_left_never_counts_more_than_the_plates_hold_after_a_rebuild(built, tmp_path):
     plate = next(p for p in built.plates if any(x.id == "cube" for x in p.parts))
-    progress.tick("demo", 1, N, plate.number)
+    progress.check_off("demo", 1, N, plate.number)
     progress.fail("demo", 1, N, "cube", plate.color)
     build_set(small_set(), 1, N, builder=builder(tmp_path / "again"), gap_mm=20)
     v = progress.view("demo", 1, N)
@@ -154,7 +154,7 @@ def test_left_never_counts_more_than_the_plates_hold_after_a_rebuild(built, tmp_
 
 def test_a_part_the_set_no_longer_has_drops_off_the_lists(built, tmp_path):
     plate = next(p for p in built.plates if any(x.id == "bar" for x in p.parts))
-    progress.tick("demo", 1, N, plate.number)
+    progress.check_off("demo", 1, N, plate.number)
     progress.fail("demo", 1, N, "bar", plate.color)
     s = small_set()
     s.parts = [p for p in s.parts if p.id != "bar"]
@@ -173,7 +173,7 @@ def test_the_filament_left_is_broken_down_by_color(built):
     assert sum(c["pieces"] for c in v.colors_left) == v.pieces_left
     assert all(c["hex"].startswith("#") and c["plates"] >= 1 for c in v.colors_left)
     first = v.plates[0]
-    after = progress.tick("demo", 1, N, first.number)
+    after = progress.check_off("demo", 1, N, first.number)
     left = {c["color"]: c for c in after.colors_left}
     before = {c["color"]: c for c in v.colors_left}
     assert after.pieces_left == v.pieces_left - first.pieces
@@ -194,13 +194,13 @@ def test_the_list_of_sets_says_how_far_the_print_is(built):
     from cxscale.app.server import create_app
 
     assert progress.printing("demo") is None and progress.printing("nosuch") is None
-    progress.view("demo", 1, N)                                   # looked at, nothing ticked: still nothing
+    progress.view("demo", 1, N)                                   # looked at, nothing checked: still nothing
     assert progress.printing("demo") is None
-    progress.tick("demo", 1, N, built.plates[0].number)
+    progress.check_off("demo", 1, N, built.plates[0].number)
     total = len(built.plates)
     assert progress.printing("demo") == {"scale": 1.0, "scale_label": "1x", "clearance": "normal", "done": 1,
                                          "total": total}
     state = TestClient(create_app()).get("/api/state", headers={"X-CXscale": "1"}).json()
     assert next(s for s in state["sets"] if s["id"] == "demo")["printing"]["done"] == 1
-    progress.tick("demo", 1, N, built.plates[0].number, done=False)
+    progress.check_off("demo", 1, N, built.plates[0].number, done=False)
     assert progress.printing("demo") is None

@@ -32,7 +32,7 @@ def _edge_points(tris: np.ndarray) -> np.ndarray:
 
 def _write_head(root: Path) -> None:
     """A can like a printed minifigure head: the back half a 2-4cyli, the front half drawn by hand on the 16-gon's
-    facets, with a print on the middle six (four triangles round an odd point, in color 4) and the two next to
+    facets, with a print on the middle six (four triangles around an odd point, in color 4) and the two next to
     the cylinder fanned to meet its full-height side; discs on top and bottom."""
     (root / "p").mkdir(parents=True)
     (root / "parts").mkdir()
@@ -132,7 +132,7 @@ def test_a_print_on_a_torus_facet_goes_onto_the_torus():
     loc = (tris.reshape(-1, 3) - xf[:3, 3]) / np.array([8.0, -6.4, 8.0])
     tube_r = np.hypot(np.hypot(loc[:, 0], loc[:, 2]) - 1, loc[:, 1])
     assert tube_r == pytest.approx(tube, abs=1e-3)          # LDraw's corners are four decimals off
-    # a patch: open only round its rim, the facet's four sides
+    # a patch: open only around its rim, the facet's four sides
     v, f = weld(tris)
     edges, counts = np.unique(trimesh.Trimesh(v, f, process=False).edges_sorted, axis=0, return_counts=True)
     ends = (v[edges[counts == 1]].reshape(-1, 3) - xf[:3, 3]) / np.array([8.0, -6.4, 8.0])
@@ -159,7 +159,7 @@ def test_a_printed_minifigure_head_is_as_round_as_the_plain_one(monkeypatch):
         r = np.hypot(pts[:, 0], pts[:, 2])
         wall = (np.abs(r - 13) < 0.6) & (pts[:, 1] > 4.05) & (pts[:, 1] < 16.95)
         assert (13 - r[wall]).max() < 0.02
-        # the tube round the top (radius 5 across, 4 along Y, round a circle of radius 8 at y = 4)
+        # the tube around the top (radius 5 across, 4 along Y, around a circle of radius 8 at y = 4)
         top = (r > 8.05) & (pts[:, 1] < 3.95) & (np.hypot((r - 8) / 5, (pts[:, 1] - 4) / 4) > 0.8)
         assert (1 - np.hypot((r[top] - 8) / 5, (pts[top, 1] - 4) / 4)).max() < 0.01
     # and no more open than it was with its print as drawn

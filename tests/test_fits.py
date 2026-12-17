@@ -105,7 +105,7 @@ def test_a_tube_the_solid_lost_is_put_back_up_to_the_ceiling():
     out, n = fits.restore_tubes(cup, [TUBE], 1.0)
     assert n == 1 and out.is_watertight and len(out.split()) == 1
     assert out.contains([[7, 0, 0], [0, 7, -9], [-7, 0, 7.5]]).all()       # its wall, bottom to ceiling
-    assert not out.contains([[0, 0, 0], [0, 0, -9], [9.5, 0, 0]]).any()   # its bore, and the air round it
+    assert not out.contains([[0, 0, 0], [0, 0, -9], [9.5, 0, 0]]).any()   # its bore, and the air around it
     assert out.bounds.tolist() == cup.bounds.tolist()                     # nothing outside the part
     assert fits.restore_tubes(out, [TUBE], 1.0)[1] == 0                   # there now: left alone
 

@@ -183,7 +183,7 @@ them. The build's report has `instructions`, the page's path from the build's fo
 
 ## Tracking a print
 
-`cxscale progress SET` (or **Track printing** in the window) ticks plates off as they come off the printer
+`cxscale progress SET` (or **Track printing** in the window) checks plates off as they come off the printer
 (`--done N`, `--undo N`), puts a failed piece on a reprint list (`--failed ID --color C`) and shows what is left:
 pieces, grams and hours, and `colors_left`, the filament still to print by color (grams, pieces and plates
 each), so you know what to load in the AMS for the remaining plates. The same list is in the JSON.
@@ -194,12 +194,12 @@ costs as well as its grams (on the command line, `fit-test --plan` and `display`
 only grams are shown. Each printer keeps its own price, as it keeps its own filament.
 
 **Sharing between printers.** `cxscale share SET --printers P2S H2D` (or **Share between printers** under
-Track printing) deals the plates not yet ticked between those printers, so the set finishes sooner: which plates
+Track printing) deals the plates not yet checked between those printers, so the set finishes sooner: which plates
 each prints (file and plate number), its hours and grams, and the spools it needs. `--count 3` shares them between
 three printers like the one in use. Each printer's time is worked out at its own speed (`flow_mm3_per_s`), and a
 printer whose bed is smaller than the one the plates were packed for is left out, with the reason. Each color is
 kept on one printer where that keeps them even (each extra spool counts as 10 minutes), and plates of a color are
-split only to bring the end sooner. Nothing is saved: share again after ticking plates and it deals what is left.
+split only to bring the end sooner. Nothing is saved: share again after checking plates and it deals what is left.
 
 ## Clearance
 

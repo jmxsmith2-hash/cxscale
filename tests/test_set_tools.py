@@ -272,7 +272,7 @@ def test_cli_clean_orphans_takes_the_builds_of_deleted_sets(capsys, built):
 def test_progress_is_kept_when_a_build_is_cleaned_and_made_again(built):
     from cxscale.sets import progress
 
-    progress.tick("demo", 2, Tolerance.NORMAL, 1)
+    progress.check_off("demo", 2, Tolerance.NORMAL, 1)
     history.remove_build("demo", "2x-normal")
     with pytest.raises(progress.NotBuilt):
         progress.view("demo", 2, Tolerance.NORMAL)

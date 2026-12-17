@@ -471,7 +471,7 @@ class _Entry:
     oids: list[int]                     # the object each copy is: one id for all copies, or one per copy
     outline: np.ndarray | None = None   # seen from above, for one that only fits across a plate
     settings: dict[str, str] | None = None     # Bambu Studio settings of its own (supports, a brim)
-    pad: float = 0.0                    # room kept round it on the plate beyond the gap (its brim)
+    pad: float = 0.0                    # room kept around it on the plate beyond the gap (its brim)
     cluster: Hashable | None = None     # copies kept beside those of the other entries of this cluster ...
     each: int = 1                       # ... this many of them with each
 
@@ -537,7 +537,7 @@ class Plate:
         """Add a part on filament ``slot`` (1 is the first), ``copies`` times; returns its number (0 for the
         first part added). Parts of another ``group`` go on plates of their own, so a file can keep parts that
         change filament apart from those that don't. ``settings`` are Bambu Studio settings for this part alone
-        (see ``bambu.model_settings``); a brim among them gets its width of room kept round it on the plate.
+        (see ``bambu.model_settings``); a brim among them gets its width of room kept around it on the plate.
         Parts of one ``cluster`` are kept together (``packing``): the first copy of each with the first of the
         others, and so on, ``each`` copies of this one at a time (a cut part's pieces, and its pins)."""
         for s in {slot, *block.painted}:

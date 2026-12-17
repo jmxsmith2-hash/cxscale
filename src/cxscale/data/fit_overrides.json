@@ -167,7 +167,7 @@
    "root": 4.0,
    "height": 6.0,
    "root_half": 3.0,
-   "why": "Steering rack: its teeth are rings round its length (root radius 4, tip 10, with the rack tooth's slope: 3 and 1 half-wide), pitch 8, eight of them with the two end rings capping the rack; `first` is on the axis"
+   "why": "Steering rack: its teeth are rings around its length (root radius 4, tip 10, with the rack tooth's slope: 3 and 1 half-wide), pitch 8, eight of them with the two end rings capping the rack; `first` is on the axis"
   }
  },
  "ball_seats": {

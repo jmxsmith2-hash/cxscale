@@ -282,7 +282,7 @@ def parts_csv(s: SetDef) -> str:
 
 def where(pid: str) -> list[dict]:
     """The sets that use part ``pid``, with how many of it each needs in each color. A printed or versioned part
-    counts for its plain one and the other way round (3626bpb0001 and 3626b), as the build matches them."""
+    counts for its plain one and the other way around (3626bpb0001 and 3626b), as the build matches them."""
     from cxscale.library.ldraw import part_candidates
 
     want = set(part_candidates(pid.strip().lower()))

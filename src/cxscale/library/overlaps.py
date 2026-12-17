@@ -9,7 +9,7 @@ Their edges then have three or more faces, and ``solids.closed_solid`` turns the
 of the walls standing on it), and keeps each cell once or not at all, so that every edge ends up between exactly
 two faces (or none). LDraw's faces are not all wound alike here, so a face's direction can't tell an inside wall
 from a face drawn twice; the count can: a face drawn twice has one wall at its rim, so it is kept once; an inside
-wall has walls on both sides, so it goes; a face under a stud goes while the face round the stud stays, as the
+wall has walls on both sides, so it goes; a face under a stud goes while the face around the stud stays, as the
 part's outer edges need it. That is one equation per edge, mod 2, solved for all cells at once. When the
 equations have no solution, or more than one, the mesh is left as it was (and goes to the remesh).
 """
@@ -125,7 +125,7 @@ def _real(faces: np.ndarray) -> np.ndarray:
 
 
 def _planes(verts: np.ndarray, faces: np.ndarray, normals: np.ndarray, real: np.ndarray, reach: float) -> np.ndarray:
-    """A plane id for each face (-1 for a face of no area): faces whose normals (either way round) and offsets
+    """A plane id for each face (-1 for a face of no area): faces whose normals (either way around) and offsets
     agree to within about ``NORMAL_EPS`` and ``reach`` share one."""
     n = normals.copy()
     big = np.argmax(np.abs(n), axis=1)
@@ -160,7 +160,7 @@ def _plane_cells(verts: np.ndarray, faces: np.ndarray, q: np.ndarray, normals: n
                  corner_faces: tuple[np.ndarray, np.ndarray], tree: cKDTree, on: np.ndarray, reach: float,
                  first_new: int, first_cell: int
                  ) -> tuple[np.ndarray, list[np.ndarray], list[np.ndarray], np.ndarray, np.ndarray] | None:
-    """The cells of one plane (its faces ``q``) round its faces with too many neighbors: (new corners, each cell's
+    """The cells of one plane (its faces ``q``) around its faces with too many neighbors: (new corners, each cell's
     triangles, each cell's id per triangle, the faces they replace, the corners on the plane). An empty tuple's
     first item when there is nothing to do; None when a cell can't be triangulated."""
     # ... the one of its largest face, which the others must lie in to within the reach
@@ -255,7 +255,7 @@ def _split(verts: np.ndarray, faces: np.ndarray, tags: np.ndarray, corners: np.n
            ) -> tuple[np.ndarray, np.ndarray] | None:
     """Every edge between two of ``corners`` split at the ``corners`` lying on it (within ``reach``, and further
     than ``reach`` from its ends) where the faces on its other side meet (a T-junction: an edge runs from one of its
-    ends to that corner), so that the cells and the faces round them share their corners. A face keeps its tag in
+    ends to that corner), so that the cells and the faces around them share their corners. A face keeps its tag in
     its pieces. None when that grows the faces past ``MAX_SPLIT_GROWTH`` times."""
     if not len(corners):
         return faces, tags
@@ -272,7 +272,7 @@ def _split(verts: np.ndarray, faces: np.ndarray, tags: np.ndarray, corners: np.n
         if not len(look):
             break
         a, b = verts[half[look, 0]], verts[half[look, 1]]
-        # a long edge is looked along in pieces, so a ball round it doesn't take in a whole plane's corners
+        # a long edge is looked along in pieces, so a ball around it doesn't take in a whole plane's corners
         span = np.linalg.norm(b - a, axis=1)
         # (any corner within half a piece of a piece's middle: the exact test is below)
         pieces = np.maximum(1, np.ceil(span / SPLIT_PIECE_MM)).astype(np.int64)

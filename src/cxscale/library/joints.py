@@ -84,7 +84,7 @@ SNUG_SLACK_MM = 0.02      # a stated seat whose nearest walls are further than t
 
 
 def seat_reach(mesh: trimesh.Trimesh, center: np.ndarray, radius: float) -> float | None:
-    """How far the nearest of a stated seat's walls are from its center (mm), among the walls met round it about
+    """How far the nearest of a stated seat's walls are from its center (mm), among the walls met around it about
     ``radius`` away (what a ball rests on), or None when too few are met to tell."""
     dirs = _directions(RAYS)
     hits, _, _ = mesh.ray.intersects_location(np.tile(center, (RAYS, 1)), dirs, multiple_hits=False)

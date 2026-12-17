@@ -10,7 +10,7 @@ function paletteItems() {
   if (s) {
     const on = (text, icon, words, fn) => items.push({ icon, text, meta: s.name, words, run: () => onSetPage(fn) });
     on("Build this set", "bolt", "make start", () => document.getElementById("build-btn").click());
-    on("Track printing", "track", "plates progress tick", () => { const b = document.getElementById("track-btn"); if (b) b.click(); });
+    on("Track printing", "track", "plates progress check", () => { const b = document.getElementById("track-btn"); if (b) b.click(); });
     items.push({ icon: "cube", text: "See it in 3D", meta: s.name, words: "model view", run: () => { location.hash = "model"; } });
     on("Compare every scale", "ruler", "which size shelf cost hours", () => {
       const d = document.querySelector("details.compare");
@@ -27,7 +27,7 @@ function paletteItems() {
     { icon: "minifigure", text: "Mini figures", meta: "Page", words: "figure", run: () => { if (mayLeave()) location.href = "/minifigure"; } },
     page("start", "Get started", "start", "setup help"),
     page("learn", "Learn", "learn", "help lessons glossary words questions faq how"),
-    { icon: "play", text: tourSaved() > 0 ? "Pick up the tour" : "Take the tour", meta: "A walk round the window", words: "tour tutorial help show new guide", run: () => startTour(tourSaved() > 0 ? tourSaved() : 0) },
+    { icon: "play", text: tourSaved() > 0 ? "Pick up the tour" : "Take the tour", meta: "A walk around the window", words: "tour tutorial help show new guide", run: () => startTour(tourSaved() > 0 ? tourSaved() : 0) },
     ...Object.entries(THEMES).filter(([t]) => t !== themeNow()).map(([t, [icon, name]]) => ({ icon, text: `Theme: ${name.toLowerCase()}`, meta: "How the window looks", words: "theme dark light mode colors night day system appearance", run: () => setTheme(t) })),
     // Learn's lessons and words: found when typed for (never in the list offered before anything is typed)
     ...LESSONS.map(([id, icon, name]) => ({ icon, text: `Lesson: ${name}`, meta: "Learn", words: `learn lesson how ${id}`, typed: true,
