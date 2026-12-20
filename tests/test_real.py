@@ -192,3 +192,35 @@ def test_the_open_ball_sockets_are_made_by_winding_number_and_eased(builder, pid
     r = builder.build([pid], 2, Tolerance.NORMAL)[0]
     assert r.status == "ok" and r.watertight and r.solid == "winding"
     assert r.sockets_eased == sockets
+
+
+def test_a_hand_clicks_into_a_printed_arm_and_turns_there(builder):
+    """The hand's post gets a barb (``minifigure.wrist``) and the arm's bore a groove for it: seated, the hand
+    touches nothing and turns; pulled out, the barb has to squeeze past the bore's mouth. As LDraw draws it, it
+    slides out."""
+    import numpy as np
+    import trimesh
+
+    from cxscale.core.scale import mm_per_ldu
+    from cxscale.library.geometry import load_mesh, manifold
+    from cxscale.minifigure import body
+    from cxscale.sets import minifigures
+
+    scale, tol = 3.24, Tolerance.NORMAL
+    res = {r.pid: r for r in builder.build(["3818", "3820"], scale, tol)}
+    out, cut_for, warnings = minifigures.cut_joints(res, builder, scale, tol)
+    assert not warnings and cut_for["3818"] == ["3820"] and out["3820"].file != res["3820"].file
+    mm, place = mm_per_ldu(scale), body.placements()
+
+    def placed(r, slot):
+        p = place[slot].copy()
+        p[:3, 3] *= mm
+        return manifold(load_mesh(r.file).copy().apply_transform(
+            p @ trimesh.transformations.translation_matrix(r.corner_mm)))
+
+    arm = placed(out["3818"], "arm_right")
+    out_along = place["hand_right"][:3, :3] @ np.array([0.0, 0.0, -1.0]) * mm    # the post's way out of the arm
+    for hand, holds in ((placed(out["3820"], "hand_right"), True), (placed(res["3820"], "hand_right"), False)):
+        assert (arm ^ hand).volume() < 0.03          # (at most a film where the cuff lies on the arm's end)
+        caught = max((arm ^ hand.translate(tuple(out_along * d))).volume() for d in np.arange(0.5, 8, 0.5))
+        assert (caught > 1.0) if holds else (caught < 0.05), caught

@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -30,7 +31,7 @@ from cxscale.library.geometry import load_mesh, save_exact
 Plug = tuple[str, str, np.ndarray, float]    # a part that goes into a socket: its id, file, place there, and clearance
 
 MIN_JOINT_MM = Tolerance.NORMAL.mm     # 0.2 mm: at 4x the minifigure builder measured 0.18 mm of gap and no overlap
-JOINTS_VERSION = 4                     # bump when the cut changes: it is in the cached file's name (4: arm pins that snap in; 3: cut with fewer faces; 2: faces that only touch are left alone)
+JOINTS_VERSION = 5                     # bump when the cut changes: it is in the cached file's name (5: hands that click into the arms; 4: arm pins that snap in; 3: cut with fewer faces; 2: faces that only touch are left alone)
 
 # LDraw and Rebrickable name these parts with their own word for a mini figure, short or long, sometimes with a comma
 # after it; ``slots_of`` reads either as "minifigure"
@@ -121,6 +122,9 @@ def cut_joints(results: dict[str, PartResult], builder: PartBuilder, scale: floa
             for pid in by_slot.get(slot, []):
                 results[pid] = _snap_pin(results[pid], slot == "arm_left", folder, builder, scale,
                                          joint_mm(tol, joints))
+    if by_slot.get("arm_left") or by_slot.get("arm_right"):    # and the hands: the arms' bores get a groove for them
+        for pid in dict.fromkeys(by_slot.get("hand_left", []) + by_slot.get("hand_right", [])):
+            results[pid] = _snap_post(results[pid], folder, builder, scale, joint_mm(tol, joints))
     heads = by_slot.get("head", [])
     place_for = {h: body.placements(head_shape(lib, results[h].ldraw_id or h)[0]) for h in heads}
     plain = body.placements()
@@ -164,13 +168,30 @@ def _snap_pin(r: PartResult, left: bool, folder: Path, builder: PartBuilder, sca
     from cxscale.minifigure import knob
 
     key = f"v{JOINTS_VERSION}-knob-{gap:g}-{'left' if left else 'right'}"
+    return _snapped(r, key, folder, builder, scale, ["torso"],
+                    lambda mesh, corner: knob.printable(mesh, corner, mm_per_ldu(scale), gap, left))
+
+
+def _snap_post(r: PartResult, folder: Path, builder: PartBuilder, scale: float, gap: float) -> PartResult:
+    """A hand with the post that clicks into a printed arm (``minifigure.wrist``), kept in the cache; another kind of
+    hand, or one too small for it, as it is."""
+    from cxscale.minifigure import wrist
+
+    key = f"v{JOINTS_VERSION}-wrist-{gap:g}"
+    return _snapped(r, key, folder, builder, scale, ["arm"],
+                    lambda mesh, corner: wrist.printable(mesh, corner, mm_per_ldu(scale), gap))
+
+
+def _snapped(r: PartResult, key: str, folder: Path, builder: PartBuilder, scale: float, done: list[str],
+             make: Callable[[trimesh.Trimesh, np.ndarray], trimesh.Trimesh | None]) -> PartResult:
+    """``r`` as ``make`` remakes it (None: as it is), kept in the cache under ``key``."""
     dst = folder / f"{r.pid}-{hashlib.sha256(key.encode()).hexdigest()[:10]}.stl"
     corner = np.asarray(r.corner_mm or [0, 0, 0], float)
     if not dst.with_suffix(".json").is_file() or not dst.is_file():
-        made = knob.printable(load_mesh(str(r.file)), corner, mm_per_ldu(scale), gap, left)
+        made = make(load_mesh(str(r.file)), corner)
         if made is None:
             return r
-        _keep(made, dst, r.ldraw_id or r.pid, corner, scale, builder, ["torso"])
+        _keep(made, dst, r.ldraw_id or r.pid, corner, scale, builder, done)
     mesh = load_mesh(dst)
     return r.model_copy(update={"file": str(dst), "volume_mm3": round(float(mesh.volume), 1),
                                 "area_mm2": round(float(mesh.area), 1), "tris": int(len(mesh.faces))})
