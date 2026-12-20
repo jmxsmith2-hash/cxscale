@@ -328,11 +328,12 @@ of those joints is then cut with its own clearance (the stud plate and tube cap'
 the tubes). Everything else gets the number for every joint (`joint_clearance_by_scale` in `settings.json`, in mm).
 Picking one number for every joint again forgets the tested joints' own.
 
-The parts with a number of their own have rows too, made only when asked for (`--joints tubes,walls,teeth,barhole,grip`,
-or their boxes in the window): numbered tube caps on a stud plate, numbered 1 x 1 wall cups (a brick's underside with
+The parts with a number of their own have rows too, made only when asked for
+(`--joints tubes,tubehole,walls,teeth,barhole,grip`, or their boxes in the window): numbered tube caps on a stud
+plate, numbered tubes on a thin square (only the hole inside cut) for a 1 x 1 stud, numbered 1 x 1 wall cups (a brick's underside with
 only its walls cut) on a 1 x 1 stud, two numbered 8 tooth gears (the number on a knob on top) on a board with two
 posts one stud apart, numbered bar holes (a hollow stud's bore) for a blade and numbered hand grips for a hilt. What
-is tried in them is cut with the number builds use now for its other side: the stud plate and the 1 x 1 stud with
+is tried in them is cut with the number builds use now for its other side: the stud plate and the 1 x 1 studs with
 your studs number, the blade and the hilt with your bar number, the board's posts your pin number thinner than a
 gear's hole so the gears turn. So pick the studs (and set the bar, if you thin it) first; then `--pick N --joint walls`
 keeps the number for the walls alone.
@@ -344,16 +345,16 @@ Loose Technic holes.
 
 **A clearance for each part of a brick.** Any of these can have its own number, in mm a wall from -0.3 to 0.3 in
 steps of 0.01, on the printer at a scale or in a set (the set's comes first, its number for one scale before its
-number for every scale): the `studs`, the `tubes` and posts under bricks (and the hole a stud goes into under a round 1 x 1: the bore of its tube, or
-its antistud), the brick's inside `walls` the studs press
-against, `pin` and `axle` holes, gear `teeth` (and racks and worms), `clip` bores, `ball` sockets, thin `bar`s (a
+number for every scale): the `studs`, the `tubes` and posts under bricks, the hole inside each tube (`tubehole`: a stud goes into it under a
+round 1 x 1 or a jumper's middle, or when a brick sits half a stud off; and a round 1 x 1's antistud), the brick's
+inside `walls` the studs press against, `pin` and `axle` holes, gear `teeth` (and racks and worms), `clip` bores, `ball` sockets, thin `bar`s (a
 lightsaber, an antenna), the `barhole`s they go in (a blade into its hilt), a hand's `grip` (a hilt in the hand), and a
-mini figure's shoulders and wrists (`minifigure`), `hips` and `neck`. Studs, tubes and walls each take half their
-number off their side, so a stud has the average of its number and the tube's or wall's as its gap; teeth take half
+mini figure's shoulders and wrists (`minifigure`), `hips` and `neck`. Studs, tubes, tube holes and walls each take
+half their number off their side, so a stud has the average of its number and the tube's or wall's as its gap; teeth take half
 off each flank; holes widen by the whole number and a bar thins by it. A bar is thinned only along the stretch
 it stands free (not where a part holds it), a hollow stud's bore as far into the part as it runs, and the walls
-only round the places under a part a stud goes, with the tubes left to their own number. The walls take the tubes'
-number until given one of their own (so a square 1 x 1, which has no tube, fits like the rest), and the bars are as
+only round the places under a part a stud goes, with the tubes left to their own number. The tube holes and walls take the
+tubes' number until given one of their own (so a square 1 x 1, which has no tube, fits like the rest), and the bars are as
 LDraw draws them; the rest follow the clearance for everything. In the window it is **More fit settings** on
 the **Size and fit** card; on the command line `cxscale clearance SET 0.12 --part tubes [--scale 3.24]` for a set
 (`clear` forgets it) and `cxscale printer clearance 0.12 --scale 3.24 --joint tubes` for the printer.

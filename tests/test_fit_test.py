@@ -256,7 +256,8 @@ def test_the_mix_names_the_parts_folder_and_describes_the_build():
     # the tubes, so only a number apart from theirs is
     assert tolerance.mix_tag(Tolerance.NORMAL, {"walls": 0.2, "bar": 0.0}) == ""
     assert tolerance.mix_tag(Tolerance.NORMAL, {"bar": 0.2, "walls": 0.0}) == "-walls0-bar0.2"
-    assert tolerance.mix_tag(Tolerance.NORMAL, {"tubes": 0.1, "walls": 0.1}) == "-tubes0.1"
+    assert tolerance.mix_tag(Tolerance.NORMAL, {"tubes": 0.1, "walls": 0.1, "tubehole": 0.1}) == "-tubes0.1"
+    assert tolerance.mix_tag(Tolerance.NORMAL, {"tubes": 0.1, "tubehole": 0.2}) == "-tubes0.1-tubehole0.2"
     # a figure's joints get at least 0.2 mm: at zero, 0.2 is no number of their own, and 0 is
     assert tolerance.mix_tag(Tolerance.ZERO, {"minifigure": 0.2}) == ""
     assert tolerance.mix_tag(Tolerance.ZERO, {"minifigure": 0.0}) == "-minifigure0"
@@ -370,7 +371,7 @@ def test_a_set_with_its_own_clearance_still_gets_the_printers_technic_clearance(
     assert r.clearance == "firm" and r.joint_clearances == {"pin": 0.15, "axle": 0.15}
 
 
-NEW_ROWS = ["tubes", "walls", "teeth", "barhole", "grip"]
+NEW_ROWS = ["tubes", "tubehole", "walls", "teeth", "barhole", "grip"]
 
 
 def test_the_parts_with_their_own_number_have_rows_too_tried_on_the_numbers_in_use_now():
@@ -380,10 +381,10 @@ def test_the_parts_with_their_own_number_have_rows_too_tried_on_the_numbers_in_u
     r = fittest.make(1, [Tolerance.TIGHT, Tolerance.NORMAL], chosen=NEW_ROWS)
     assert r.joints == NEW_ROWS and r.partner_mm == {"studs": 0.1, "bar": 0.05, "pin": 0.2}
     numbered = sorted(p.joint for p in r.pieces if p.number == 1)
-    assert numbered == ["bar hole", "gear", "gear", "hand grip", "tube cap", "wall cup"]
+    assert numbered == ["bar hole", "gear", "gear", "hand grip", "tube cap", "tube hole", "wall cup"]
     assert all(p.labeled for p in r.pieces if p.number)
     assert sorted(p.joint for p in r.pieces if p.number is None) == [
-        "1 x 1 stud", "blade", "gear board", "hilt", "stud plate for the tube caps"]
+        "1 x 1 stud", "1 x 1 stud for the tube holes", "blade", "gear board", "hilt", "stud plate for the tube caps"]
     guide = (fittest.out_folder(1) / fittest.GUIDE_FILE).read_text()
     assert "Cut with your studs number now (0.1 mm)" in guide and "wall cup N" in guide
     fittest.pick(1, 2, "walls")
@@ -397,7 +398,7 @@ def test_the_new_rows_pieces_are_cut_by_their_number():
     from cxscale.library import fits
 
     mm = mm_per_ldu(2)
-    for piece in (fittest._wall_cup, fittest._gear, fittest._bar_hole, fittest._grip):
+    for piece in (fittest._tube_hole, fittest._wall_cup, fittest._gear, fittest._bar_hole, fittest._grip):
         vols = [piece(mm, t, 0.05).volume for t in (-0.1, 0.0, 0.2)]
         assert vols == sorted(vols, reverse=True) and vols[0] > vols[1] > vols[2], piece.__name__
     root = fittest.GEAR_PITCH_R - fittest.GEAR_DED
@@ -406,4 +407,16 @@ def test_the_new_rows_pieces_are_cut_by_their_number():
     assert fits.cut_clearance(plain, "g", teeth, mm, 0.1, {"extra_holes": {}, "abs_holes": {}})[1]["teeth"] == 8
     numbered, ok = fittest._number(fittest._on_bed(fittest._gear(mm, 0.2, 0.05)), "gear", 3)
     assert ok and numbered.is_watertight and len(numbered.split()) == 1
-    assert fittest.plan(1, None, NEW_ROWS)["pieces"] == 6 * 5 + 5
+    assert fittest.plan(1, None, NEW_ROWS)["pieces"] == 7 * 5 + 6            # (two gears a number; a partner a row)
+
+
+def test_a_tube_hole_piece_has_only_the_hole_inside_its_tube_cut():
+    mm = mm_per_ldu(1)
+    drawn, wide, narrow = (fittest._tube_hole(mm, t, 0.0) for t in (0.0, 0.2, -0.2))
+    assert drawn.is_watertight and wide.is_watertight and narrow.is_watertight
+    up = (fittest.THIN + 4.0) * mm                    # in the hole, up from its open end (the piece lies open side up)
+    for piece, r in ((drawn, 6 * mm), (wide, 6 * mm + 0.1), (narrow, 6 * mm - 0.1)):
+        hits = piece.ray.intersects_location([[0, 0, up]], [[1, 0, 0]])[0]
+        assert np.linalg.norm(hits - [0, 0, up], axis=1).min() == pytest.approx(r, abs=0.01)
+        out = piece.ray.intersects_location([[20 * mm, 0, up]], [[-1, 0, 0]])[0]
+        assert 20 * mm - np.linalg.norm(out - [20 * mm, 0, up], axis=1).min() == pytest.approx(8 * mm, abs=0.01)

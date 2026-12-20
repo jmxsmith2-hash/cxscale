@@ -83,7 +83,8 @@ def test_a_stud_gets_fatter_by_half_the_clearance(tol):
 
 def test_a_tube_gets_fatter_too():
     part = tube_roof()
-    cut, done = fits.cut_clearance(part, "x", [tube_spec()], MM, -0.1, OVERRIDES, edge_mm=EDGE)
+    cut, done = fits.cut_clearance(part, "x", [tube_spec()], MM, -0.1, OVERRIDES, edge_mm=EDGE,
+                                   joint_mm={"tubehole": 0.0})          # (its hole has a number of its own)
     assert done["tubes"] == 1 and cut.is_watertight
     assert cut.volume - part.volume == pytest.approx(np.pi * ((8.05) ** 2 - 64) * (20 - EDGE), rel=0.1)
 

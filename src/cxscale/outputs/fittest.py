@@ -4,8 +4,8 @@ Every joint that decides whether a set goes together is printed once per clearan
 ...) cut into its front side: a block with a pin hole, a block with an axle hole, a 2x2 plate of studs with a
 2x2 brick top that has a tube (the two halves share the clearance, so try plate 3 on cap 3), a C-clip, a ball
 socket and a minifigure's joints (sockets cut around its arm pin, its hip bar and its neck post, the way a set's minifigure
-joints are cut). Asked for, the parts with a number of their own too: tube caps, a brick's inside walls (a 1 x 1 wall
-cup), two gears on a board, a hollow stud's bar hole and a hand's grip, each tried on what is cut with the number
+joints are cut). Asked for, the parts with a number of their own too: tube caps, a tube's hole, a brick's inside
+walls (a 1 x 1 wall cup), two gears on a board, a hollow stud's bar hole and a hand's grip, each tried on what is cut with the number
 in use now for its other side (``PARTNERS_TAKE``). The pin and axle holes lie on their side in a slice of a beam, as a brick's do when it prints, and are
 cut as a set's are; the pin is a real Technic pin end shaped as a set's are. A pin hold row has pins whose lips stand
 proud of their hole by more and more: pick the one that holds best (``Settings.pin_grip_by_scale``). The pin, the axle, the bar, the ball, the minifigure pin, the hip bar and the neck post are printed
@@ -241,6 +241,17 @@ def _wall_cup(mm: float, tol: float, edge: float) -> trimesh.Trimesh:
     return cup
 
 
+def _tube_hole(mm: float, tol: float, edge: float) -> trimesh.Trimesh:
+    """A brick's tube on a thin square, open side up, only the hole inside it cut (``tubehole``): a 1 x 1 stud goes
+    into it, as one does under a round 1 x 1 or half a stud off."""
+    top = THIN + 6.0
+    tube = trimesh.boolean.difference([coupon._cyl(8, THIN - 1, top, mm), coupon._cyl(6, THIN, top + 1, mm)],
+                                      engine="manifold")
+    specs = [coupon._spec("tube", 0.0, 0.0, THIN, True, 8.0, top - THIN)]
+    return fits.cut_clearance(coupon._union(coupon._box(20, 20, 0, THIN, mm), tube), "fit-test-tubehole", specs, mm,
+                              0.0, coupon.NO_OVERRIDES, edge_mm=edge, joint_mm={"tubes": 0.0, "tubehole": tol})[0]
+
+
 def _one_stud(mm: float, tol: float, edge: float) -> trimesh.Trimesh:
     """A 1 x 1 plate's stud on a thin square, the stud cut with ``tol``."""
     plate = coupon._union(coupon._box(20, 20, -THIN, 0, mm), coupon._cyl(6, -1, 4, mm))
@@ -338,6 +349,8 @@ KINDS: dict[str, tuple[tuple[tuple[str, Socket], ...], tuple[str, Partner] | Non
                ("tube cap", lambda mm, t, e, svg, d: _tube_cap(mm, t, e))), None),
     "tubes": ((("tube cap", lambda mm, t, e, svg, d: _tube_cap(mm, t, e)),),
               ("stud plate for the tube caps", lambda mm, e, f: _stud_plate(mm, f["studs"], e, "", 0.0))),
+    "tubehole": ((("tube hole", lambda mm, t, e, svg, d: _tube_hole(mm, t, e)),),
+                 ("1 x 1 stud for the tube holes", lambda mm, e, f: _one_stud(mm, f["studs"], e))),
     "walls": ((("wall cup", lambda mm, t, e, svg, d: _wall_cup(mm, t, e)),),
               ("1 x 1 stud", lambda mm, e, f: _one_stud(mm, f["studs"], e))),
     "pin": ((("pin hole", lambda mm, t, e, svg, d: _beam_hole("round", mm, t, e)),),
@@ -369,7 +382,7 @@ HOLD = "hold"
 HOLD_LADDER = (0.05, 0.08, 0.12, 0.16, 0.2)      # mm
 ROWS = (*KINDS, HOLD)
 DEFAULT_ROWS = ("studs", "pin", "axle", "clip", "ball", "minifigure", "hips", "neck", HOLD)   # the rest when asked for
-PARTNERS_TAKE = {"tubes": "studs", "walls": "studs", "barhole": "bar", "grip": "bar", "teeth": "pin"}
+PARTNERS_TAKE = {"tubes": "studs", "tubehole": "studs", "walls": "studs", "barhole": "bar", "grip": "bar", "teeth": "pin"}
 """The rows whose partner is cut with the number in use now for another part (``_in_use``), and which."""
 
 
@@ -434,7 +447,7 @@ def plan(scale: float, clearances: list[Tolerance] | None = None, chosen: list[s
 
 
 BOTTOM_UP = trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0])   # the bed side to the front (-y)
-UNDERSIDE = ("stud plate", "tube cap", "wall cup")      # too thin at the front for a number: it goes on the bed side
+UNDERSIDE = ("stud plate", "tube cap", "tube hole", "wall cup")      # too thin at the front for a number: it goes on the bed side
 KNOB = ("gear",)            # round: the number goes on the front of the knob on its top
 BACK_FRONT = trimesh.transformations.rotation_matrix(-np.pi / 2, [0, 0, 1])     # the +x end to the front (-y)
 END = ("pin hold",)         # a pin standing out of a block along x: the number goes on the block's end
@@ -527,6 +540,7 @@ def make(scale: float, clearances: list[Tolerance] | None = None, settings: Sett
 
 CHECKS = {"studs": "stud plate N clicks into tube cap N and holds",
           "tubes": "tube cap N clicks onto the stud plate for the tube caps and holds",
+          "tubehole": "the 1 x 1 stud for the tube holes goes into tube hole N and holds",
           "walls": "the 1 x 1 stud clicks into wall cup N and holds",
           "teeth": "the two gear Ns on the gear board turn each other without catching, with little play",
           "barhole": "the blade goes into bar hole N by hand and holds",
@@ -550,7 +564,7 @@ def guide(r: FitTest) -> str:
     if partners:
         lines.append(f"The {', '.join(partners)} {'is' if len(partners) == 1 else 'are'} printed once: "
                      "try it in every number.")
-    took = {"studs": "the stud plate for the tube caps and the 1 x 1 stud", "bar": "the blade and the hilt",
+    took = {"studs": "the stud plate for the tube caps and the 1 x 1 studs", "bar": "the blade and the hilt",
             "pin": "the gear board's posts (that much thinner than a gear's hole, to turn on)"}
     for part, mm in r.partner_mm.items():
         lines.append(f"Cut with your {part} number now ({mm:g} mm): {took[part]}. Pick that first: what is tried here "

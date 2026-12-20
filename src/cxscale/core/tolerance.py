@@ -92,13 +92,14 @@ def grip_tag(grip: float) -> str:
 
 # -- a clearance for each part of a brick ------------------------------------------------------------------------
 
-JOINTS = ("studs", "tubes", "walls", "pin", "axle", "teeth", "clip", "ball", "bar", "barhole", "grip", "minifigure",
-          "hips", "neck")
+JOINTS = ("studs", "tubes", "tubehole", "walls", "pin", "axle", "teeth", "clip", "ball", "bar", "barhole", "grip",
+          "minifigure", "hips", "neck")
 """The parts of a brick that can each have a clearance of their own, in mm a wall (``FIT_RANGE``):
 
-* ``studs``, ``tubes`` and ``walls``: the studs on top; the tubes and posts under a brick; and the brick's inside
-  walls, which a stud also presses against. Each takes half of its number off its side, so a stud in a tube, or
-  against a wall, has the gap of their two numbers' average.
+* ``studs``, ``tubes``, ``tubehole`` and ``walls``: the studs on top; the tubes and posts under a brick; the hole
+  inside a tube (and an antistud), which a stud goes into when a brick sits half a stud off, under a round 1 x 1 or a
+  jumper; and the brick's inside walls, which a stud also presses against. Each takes half of its number off its
+  side, so a stud in a tube, or against a wall, has the gap of their two numbers' average.
 * ``pin``, ``axle``, ``clip``, ``ball``, ``barhole`` and ``grip``: holes that widen by the whole number: Technic pin
   and axle holes, the bores of clips, ball sockets, the holes thin bars go into (a lightsaber's blade into its hilt)
   and a mini figure hand's grip (a hilt in the hand).
@@ -106,19 +107,19 @@ JOINTS = ("studs", "tubes", "walls", "pin", "axle", "teeth", "clip", "ball", "ba
 * ``bar``: thin bars (a lightsaber, an antenna), made thinner by the whole number on each side.
 * ``minifigure``, ``hips``, ``neck``: a mini figure's shoulders and wrists, its hip bar and the hips' posts, its neck.
 
-Most follow the clearance for the rest (``default_mm``); ``walls`` and ``bar`` are as LDraw draws them, and a mini
-figure's joints get at least ``MIN_FIGURE_MM``."""
-TESTED_JOINTS = ("studs", "tubes", "walls", "pin", "axle", "teeth", "clip", "ball", "barhole", "grip", "minifigure",
+Most follow the clearance for the rest (``default_mm``); ``tubehole`` and ``walls`` follow the tubes, ``bar`` is as
+LDraw draws it, and a mini figure's joints get at least ``MIN_FIGURE_MM``."""
+TESTED_JOINTS = ("studs", "tubes", "tubehole", "walls", "pin", "axle", "teeth", "clip", "ball", "barhole", "grip", "minifigure",
                  "hips", "neck")
 """The joints the fit test makes (``outputs.fittest.KINDS``). Its ``studs`` row's stud plate and tube cap share one
-number, which picking it gives both ``studs`` and ``tubes``; the ``tubes`` and ``walls`` rows then try the tubes and
-the inside walls alone, on a stud cut with the studs' number. Thin bars have no row: the holes they go in do."""
-JOINT_NAMES = {"studs": "Studs", "tubes": "Tubes under bricks", "walls": "Inside walls", "pin": "Pin holes",
+number, which picking it gives both ``studs`` and ``tubes``; the ``tubes``, ``tubehole`` and ``walls`` rows then try
+the tubes, a tube's hole and the inside walls alone, on a stud cut with the studs' number. Thin bars have no row: the holes they go in do."""
+JOINT_NAMES = {"studs": "Studs", "tubes": "Tubes under bricks", "tubehole": "Tube holes", "walls": "Inside walls", "pin": "Pin holes",
                "axle": "Axle holes", "teeth": "Gear teeth", "clip": "Clips", "ball": "Ball sockets",
                "bar": "Thin bars", "barhole": "Bar holes", "grip": "Hand grips", "minifigure": "Shoulders and wrists",
                "hips": "Hips", "neck": "Neck"}
 OFF_BY_DEFAULT = ("bar",)                 # as LDraw draws it until given a number
-FOLLOWS = {"walls": "tubes", "hips": "minifigure", "neck": "minifigure"}   # without a number, a part takes this one's
+FOLLOWS = {"tubehole": "tubes", "walls": "tubes", "hips": "minifigure", "neck": "minifigure"}   # without a number, a part takes this one's
 MIN_FIGURE_MM = 0.2      # a mini figure's joints, at least: at 4x the figure builder measured 0.18 mm of gap and no overlap
 FIT_RANGE = (-0.3, 0.3)  # mm a wall a part can be given ...
 FIT_STEP = 0.01          # ... in steps of this

@@ -87,6 +87,7 @@ class BuiltPart(BaseModel):
     sockets_eased: int = 0
     clips_eased: int = 0
     walls_eased: int = 0
+    tubeholes_eased: int = 0
     bars_eased: int = 0
     barholes_eased: int = 0
     grips_eased: int = 0

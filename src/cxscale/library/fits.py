@@ -239,22 +239,6 @@ BORE_STEP_LDU = 0.5        # ... looked at in steps of this from the tube's open
 BORE_LEAST_LDU = 2.0       # a bore with less room for a stud than this is not where a stud goes
 BORE_FREE_AT = 0.9         # nothing may stand within this share of the bore's radius ...
 BORE_WALL_AT = 0.5         # ... and the tube's wall must stand this far (LDU) outside it, all round
-PITCH_LDU = 20.0
-
-
-def _under_a_stud(spec: dict, stored: list[dict], low: np.ndarray) -> bool:
-    """Is this tube where a stud of the brick below goes, into its bore (a round 1 x 1 plate's, a jumper's middle)?
-    It is when it stands right under one of the part's own studs, or, on a part with none (a round tile), on the
-    stud grid from the part's edges. A 2 x 2 brick's tube stands between its studs: they go round it."""
-    c, a = np.asarray(spec["c"], float), np.asarray(spec["a"], float)
-    studs = [np.asarray(s["c"], float) for s in stored
-             if s["kind"] == "stud" and abs(abs(float(np.asarray(s["a"], float) @ a)) - 1) < 1e-3]
-    if studs:
-        return any(float(np.linalg.norm((s - c) - a * float((s - c) @ a))) < 0.5 for s in studs)
-    across = [i for i in range(3) if abs(a[i]) < 0.5]
-    if len(across) != 2:
-        return False
-    return all(abs((c[i] - low[i]) % PITCH_LDU - PITCH_LDU / 2) < 0.5 for i in across)
 
 
 def _bore_radius(spec: dict, mm: float) -> float:
@@ -282,18 +266,16 @@ def _stud_room(mesh: trimesh.Trimesh, spec: dict, mm: float) -> float:
     return room if mesh.contains(q + ring * (rb + BORE_WALL_AT * mm)).mean() >= ENCLOSED_SHARE else 0.0
 
 
-def ease_stud_bores(mesh: trimesh.Trimesh, tubes: list[dict], stored: list[dict], mm: float, t: float
-                    ) -> tuple[trimesh.Trimesh, int]:
-    """Widen the bore of each tube a stud of the brick below goes into, and each antistud, by ``t`` mm (narrow it
-    below zero), from its open end as far as a stud reaches: the tube's own share of that fit, as it takes ``t`` off
-    its outside where studs go round it. Returns (mesh, antistuds eased); a tube is counted as a tube already."""
+def ease_stud_bores(mesh: trimesh.Trimesh, tubes: list[dict], mm: float, t: float) -> tuple[trimesh.Trimesh, int]:
+    """Widen the bore of each tube and each antistud by ``t`` mm (narrow it below zero), from its open end as far as a
+    stud reaches: a stud goes into it under a round 1 x 1 plate or a jumper's middle, or when a brick sits half a stud
+    off (the tube's hole's share of that fit: the stud takes the other half). A bore a stud has no room in (an axle
+    hole through it, a tube too short) is left alone. Returns (mesh, bores eased)."""
     if t == 0 or not mesh.is_watertight:
         return mesh, 0
-    low = mesh.bounds[0] / mm
     tools = []
-    antistuds = 0
     for s in tubes:
-        if s["kind"] != ANTISTUD and (s["kind"] not in STUD_BORES or not _under_a_stud(s, stored, low)):
+        if s["kind"] != ANTISTUD and s["kind"] not in STUD_BORES:
             continue
         room = _stud_room(mesh, s, mm)
         if not room:
@@ -313,11 +295,10 @@ def ease_stud_bores(mesh: trimesh.Trimesh, tubes: list[dict], stored: list[dict]
         m[:3, 3] = end + d * below - d * height / 2
         tool.apply_transform(m)
         tools.append(tool)
-        antistuds += s["kind"] == ANTISTUD
     if not tools:
         return mesh, 0
     out, ok = subtract(mesh, tools) if t > 0 else interference.union(mesh, tools)
-    return (out, antistuds) if ok and out.is_watertight else (mesh, 0)
+    return (out, len(tools)) if ok and out.is_watertight else (mesh, 0)
 
 
 def restore_tubes(mesh: trimesh.Trimesh, specs: list[dict], mm: float) -> tuple[trimesh.Trimesh, int]:
@@ -607,9 +588,9 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
     whatever is still on the wrong side of ``nominal +/- tol`` is built up to it.
 
     ``joint_mm`` gives some parts a clearance of their own, in mm (``{"pin": 0.15}``; the names are
-    core.tolerance.JOINTS): studs, the tubes and posts, pin holes, axle holes, gear teeth, clip bores, ball sockets.
-    The rest get ``tol``, but for those that are as LDraw draws them without a number (``OFF_BY_DEFAULT``) and the
-    inside walls, which take the tubes' number (``FOLLOWS``).
+    core.tolerance.JOINTS): studs, the tubes and posts, the holes inside tubes, pin holes, axle holes, gear teeth,
+    clip bores, ball sockets. The rest get ``tol``, but for those that are as LDraw draws them without a number
+    (``OFF_BY_DEFAULT``) and the holes inside tubes and the inside walls, which take the tubes' number (``FOLLOWS``).
 
     Then each hole's mouths are beveled, a round hole printed on its side (``up``: the way up the part prints, in
     its own frame; None: not known, no pointed tops) gets a pointed top, and an axle hole notched corners
@@ -624,7 +605,7 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
         return 0.0 if joint in OFF_BY_DEFAULT else at(FOLLOWS[joint]) if joint in FOLLOWS else tol
 
     done = {"holes": 0, "studs": 0, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0, "pins": 0, "mouths": 0,
-            "roofs": 0, "reliefs": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0}
+            "roofs": 0, "reliefs": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0, "tubeholes": 0}
     if not mesh.is_watertight:
         return mesh, done
     overrides = overrides or load_overrides()
@@ -664,11 +645,10 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
         if ok:
             for s in surfaces:
                 done[SURFACE_KINDS[s["kind"]]] += 1
-    # inside a tube a stud of the brick below goes into (a round 1 x 1 plate's) and an antistud (a round 1 x 1 brick's)
+    # inside each tube, where a stud of the brick below can go (a round 1 x 1 plate's, half a stud off), and an antistud
     stud_holes = [s for s in surfaces if s["kind"] in STUD_BORES] + [s for s in stored if s["kind"] == ANTISTUD]
     if stud_holes and mesh.is_watertight:
-        mesh, antistuds = ease_stud_bores(mesh, stud_holes, stored, mm, at("tubes") * SURFACE_SHARE)
-        done["tubes"] += antistuds
+        mesh, done["tubeholes"] = ease_stud_bores(mesh, stud_holes, mm, at("tubehole") * SURFACE_SHARE)
     teeth = [np.asarray(s["c"], float) * mm for s in stored if s["kind"] == "tooth"]
     teeth += [c * mm for c in _stated_gear(overrides.get("gears", {}).get(pid))]
     tooth_tol = at("teeth")

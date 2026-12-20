@@ -332,7 +332,8 @@ def cmd_part(args: argparse.Namespace) -> int:
          + (f", {' x '.join(str(d) for d in res.dims_mm or [])} mm, {res.holes_cleared} holes widened, "
             f"{res.studs_eased} studs, {res.tubes_eased} tubes, {res.teeth_eased} gear teeth, "
             f"{res.sockets_eased} ball sockets and {res.clips_eased} clips eased"
-            + "".join(f", {n} {what}" for n, what in ((res.walls_eased, "places on the inside walls"),
+            + "".join(f", {n} {what}" for n, what in ((res.tubeholes_eased, "tube holes"),
+                                                      (res.walls_eased, "places on the inside walls"),
                                                       (res.bars_eased, "bars"), (res.barholes_eased, "bar holes"),
                                                       (res.grips_eased, "hand grips")) if n)
             + (f", emblem on {res.studs_engraved} studs" if res.studs_engraved else "") + f"\n{res.file}"
