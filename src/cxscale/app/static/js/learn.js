@@ -202,9 +202,9 @@ function learnView(main) {
 const TIPS = {
   scale: { from: "scale" },
   clearance: { from: "clearance" },
-  technic: { title: "Technic pins and axles", show: "clearance",
-    text: "Pin and axle holes can have a clearance of their own, looser or tighter than the studs. Pins that are hard to push in want a step looser; wheels that wobble want a step tighter.",
-    more: "It is kept for the printer in use, at this scale (or every scale, as chosen above). A fit test has rows for the pin, the axle and the pin hold, so you can try them side by side." },
+  morefit: { title: "More fit settings", show: "clearance",
+    text: "Each part of a brick can have a clearance of its own, in mm: the studs, the tubes under bricks, the inside walls, pin and axle holes, gear teeth, clips, thin bars and the holes they go in, a hand's grip, and a mini figure's joints. Pins that are hard to push in want more; wheels that wobble want less.",
+    more: "Keep a number in this set, or on the printer for every set; this set's comes first. A fit test has rows for most of them, so you can try them side by side and keep the one that fits." },
   pinhold: { title: "Pin hold", show: "fit",
     text: "How far a Technic pin's snap lip stands past the hole it goes through. More holds tighter but is harder to push in; less pushes in easily but comes out easily too.",
     more: "It is the same at every scale, since it is about your printer, not the part's size. 0.12 mm suits most printers. The fit test's pin hold row has five pins from 0.05 to 0.2 mm to try in one hole." },

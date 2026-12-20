@@ -11,7 +11,7 @@ from pydantic import BaseModel, field_validator
 from cxscale.core import settings as settings_mod
 from cxscale.core.paths import builds_dir
 from cxscale.core.scale import label
-from cxscale.core.tolerance import Tolerance
+from cxscale.core.tolerance import Tolerance, check_fit
 from cxscale.library.build import PartResult
 from cxscale.library.ldraw import MAIN_COLOR, Library
 from cxscale.outputs import bambu
@@ -123,7 +123,7 @@ class SetBuild(BaseModel):
     scale_label: str
     clearance: str
     clearance_mm: float
-    joint_clearances: dict[str, str] = {}   # the joints cut with a clearance of their own (a fit test's)
+    joint_clearances: dict[str, float] = {}  # the parts cut with a clearance of their own, mm a wall (core.tolerance.JOINTS)
     mm_per_ldu: float
     out_dir: str
     draft: bool = False                     # draft parts (``Settings.draft``): less exact curves, quicker
@@ -145,6 +145,12 @@ class SetBuild(BaseModel):
     fingerprint_of: dict[str, str] = {}   # ... piece by piece (``_fingerprint_of``), to say what changed next time
     unchanged: bool = False           # nothing changed since the last build, so its files were kept as they were
     built_again_for: list[str] = []   # what changed since the last build of the same set, scale and clearance (``_why``)
+
+    @field_validator("joint_clearances", mode="before")
+    @classmethod
+    def _joints(cls, v: dict) -> dict[str, float]:
+        """A build made before kept each joint's preset name (``"easy"``)."""
+        return {j: check_fit(c) for j, c in v.items()}
 
 
 def out_folder(set_id: str, scale: float, tol: Tolerance, draft: bool | None = None) -> Path:

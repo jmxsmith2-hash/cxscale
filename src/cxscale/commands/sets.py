@@ -13,6 +13,7 @@ from typing import Any, TypeVar
 from cxscale.commands.common import _n, _out
 from cxscale.core import settings as settings_mod
 from cxscale.core.scale import label
+from cxscale.core.tolerance import JOINT_NAMES, check_fit, parse
 from cxscale.sets import colors, store
 from cxscale.sets.model import SET_ID
 
@@ -332,14 +333,25 @@ def cmd_copy(args: argparse.Namespace) -> int:
 
 
 def cmd_clearance(args: argparse.Namespace) -> int:
+    where = f"at {label(args.scale)}" if args.scale else "for every scale without its own"
     try:
-        s = store.set_tolerance(args.set, args.to, args.scale)
+        if args.part:
+            mm = None if args.to == "clear" else check_fit(args.to)
+            s = store.set_fit(args.set, args.part, mm, args.scale)
+            _out(args, {"set": s.id, "part": args.part, "mm": mm, "scale": args.scale},
+                 f"{s.id}: {JOINT_NAMES[args.part].lower()} "
+                 + ("take the printer's clearance again" if mm is None else f"get {mm:g} mm a wall") + f" {where}")
+            return 0
+        tol = parse(args.to)
+        s = store.set_tolerance(args.set, tol, args.scale)
     except store.UnknownSet:
         print(f"no set {args.set!r}", file=sys.stderr)
         return 2
-    where = f"at {label(args.scale)}" if args.scale else "for every scale without its own"
-    _out(args, {"set": s.id, "clearance": args.to.value, "scale": args.scale},
-         f"{s.id}: clearance {args.to.value} ({args.to.mm:g} mm) {where}")
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
+    _out(args, {"set": s.id, "clearance": tol.value, "scale": args.scale},
+         f"{s.id}: clearance {tol.value} ({tol.mm:g} mm) {where}")
     return 0
 
 

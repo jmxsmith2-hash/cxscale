@@ -114,7 +114,7 @@ function testedPanel() {
     cardTitle("test", "Fit tests kept", pr.name ? `What ${pr.name} fits best at each scale` : "What this printer fits best at each scale"),
     at.length ? el("ul", { className: "tested-list" }, ...at.map(k => el("li", {}, el("b", { className: "num", textContent: k }),
       el("span", { textContent: [pr.clearance_by_scale[k] ? `${NAMES[pr.clearance_by_scale[k]]} for every joint` : "",
-        ...Object.entries(perJoint[k] || {}).map(([j, c]) => `${(JOINT_NAMES[j] || j).toLowerCase()} ${NAMES[c]}`)].filter(Boolean).join("; ") }))))
+        ...Object.entries(perJoint[k] || {}).map(([j, c]) => `${(((S.parts || []).find(p => p.name === j) || {}).label || j).toLowerCase()} ${c} mm`)].filter(Boolean).join("; ") }))))
       : el("p", { className: "lead", textContent: "None yet. Open a set, pick a scale and press Make a fit test: print it, try the joints, and press the number that fits best. Every build at that scale then uses it on this printer." }));
 }
 

@@ -23,6 +23,7 @@ import numpy as np
 import trimesh
 
 from cxscale.core.paths import DATA, home
+from cxscale.core.tolerance import OFF_BY_DEFAULT
 from cxscale.library import gears, interference, joints, measure, pins
 from cxscale.library.geometry import (  # noqa: F401 - re-exported
     SAG_MM,
@@ -516,9 +517,9 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
     A hole's and a stud's size is then made exact: the remesh leaves holes a little wide and studs a little thin, and
     whatever is still on the wrong side of ``nominal +/- tol`` is built up to it.
 
-    ``joint_mm`` gives some joints a clearance of their own, in mm (``{"pin": 0.15}``; the names are
-    core.tolerance.JOINTS): studs with the tubes and posts, pin holes, axle holes, clip bores, ball sockets. The
-    rest, gear teeth among them, get ``tol``.
+    ``joint_mm`` gives some parts a clearance of their own, in mm (``{"pin": 0.15}``; the names are
+    core.tolerance.JOINTS): studs, the tubes and posts, pin holes, axle holes, gear teeth, clip bores, ball sockets.
+    The rest get ``tol``, but for those that are as LDraw draws them without a number (``OFF_BY_DEFAULT``).
 
     Then each hole's mouths are beveled, a round hole printed on its side (``up``: the way up the part prints, in
     its own frame; None: not known, no pointed tops) gets a pointed top, and an axle hole notched corners
@@ -528,7 +529,7 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
     own = joint_mm or {}
 
     def at(joint: str) -> float:
-        return own.get(joint, tol)
+        return own.get(joint, 0.0 if joint in OFF_BY_DEFAULT else tol)
 
     done = {"holes": 0, "studs": 0, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0, "pins": 0, "mouths": 0,
             "roofs": 0, "reliefs": 0}
@@ -558,11 +559,12 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
     surfaces = validated_surfaces([s for s in stored if s["kind"] in SURFACE_KINDS], mesh, mm) if mesh.is_watertight else []
     if surfaces:
         ok = True
-        stud_tol = at("studs")
-        if stud_tol > 0:
-            mesh, ok = subtract(mesh, [surface_cutter(s, mm, stud_tol * SURFACE_SHARE, edge_mm) for s in surfaces])
+        share = [at(SURFACE_KINDS[s["kind"]]) * SURFACE_SHARE for s in surfaces]     # a stud's, or a tube's
+        cut = [surface_cutter(s, mm, t, edge_mm) for s, t in zip(surfaces, share, strict=True) if t > 0]
+        if cut:
+            mesh, ok = subtract(mesh, cut)
         if mesh.is_watertight:
-            rings = [interference.fatten_surface(s, mm, -stud_tol * SURFACE_SHARE, edge_mm, _frame) for s in surfaces]
+            rings = [interference.fatten_surface(s, mm, -t, edge_mm, _frame) for s, t in zip(surfaces, share, strict=True)]
             mesh, built = interference.union(mesh, rings)
             ok = ok and built
         if ok:
@@ -570,17 +572,18 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
                 done[SURFACE_KINDS[s["kind"]]] += 1
     teeth = [np.asarray(s["c"], float) * mm for s in stored if s["kind"] == "tooth"]
     teeth += [c * mm for c in _stated_gear(overrides.get("gears", {}).get(pid))]
-    if teeth and mesh.is_watertight and tol != 0:
-        mesh, done["teeth"] = gears.ease_teeth(mesh, [t.tolist() for t in teeth], tol * SURFACE_SHARE)
+    tooth_tol = at("teeth")
+    if teeth and mesh.is_watertight and tooth_tol != 0:
+        mesh, done["teeth"] = gears.ease_teeth(mesh, [t.tolist() for t in teeth], tooth_tol * SURFACE_SHARE)
     rack = [dict(s, c=np.asarray(s["c"], float) * mm, **{k: float(s[k]) * mm for k in ("len", "r", "root") if k in s})
             for s in stored + _stated_rack(overrides.get("racks", {}).get(pid)) if s["kind"] == "rack"]
-    if rack and mesh.is_watertight and tol != 0:
-        mesh, eased = gears.ease_rack(mesh, rack, tol * SURFACE_SHARE)
+    if rack and mesh.is_watertight and tooth_tol != 0:
+        mesh, eased = gears.ease_rack(mesh, rack, tooth_tol * SURFACE_SHARE)
         done["teeth"] += eased
     worm = overrides.get("worms", {}).get(pid)
-    if worm and mesh.is_watertight and tol != 0:
+    if worm and mesh.is_watertight and tooth_tol != 0:
         mesh, eased = gears.ease_worm(mesh, np.asarray(_center(worm), float) * mm, np.asarray(worm["axle"], float),
-                                      float(worm["lead"]) * mm, float(worm["root"]) * mm, tol * SURFACE_SHARE)
+                                      float(worm["lead"]) * mm, float(worm["root"]) * mm, tooth_tol * SURFACE_SHARE)
         done["teeth"] += eased
     seats = [{"kind": "socket", "c": list(map(float, _center(e))), "seat": float(e["radius"])}
              for e in overrides.get("ball_seats", {}).get(pid, [])]

@@ -52,7 +52,8 @@ def _summary(s: SetDef, printer: dict[str, Tolerance] | None = None) -> dict[str
             "clearance": s.tolerance.value,
             "clearance_by_scale": {k: v.value for k, v in s.tolerance_by_scale.items()},
             "grid": {label(sc): s.tolerance_for(sc, printer).value for sc in SCALES},
-            "grid_from": {label(sc): source(s.tolerance_by_scale, sc, printer) for sc in SCALES}}
+            "grid_from": {label(sc): source(s.tolerance_by_scale, sc, printer) for sc in SCALES},
+            "fits": dict(s.fits), "fits_by_scale": {k: dict(v) for k, v in s.fits_by_scale.items()}}
 
 
 def _bambu_model(name: str) -> str:
@@ -74,8 +75,7 @@ def _printer_view(st: settings_mod.Settings) -> dict[str, Any]:
             "filament_on_hand": dict(sorted(st.filament_on_hand.items())),
             "phone_alert_url": st.phone_alert_url, "phone_alert_minutes": st.phone_alert_minutes,
             "clearance_by_scale": {k: v.value for k, v in st.clearance_by_scale.items()},
-            "joint_clearance_by_scale": {k: {j: t.value for j, t in each.items()}
-                                         for k, each in st.joint_clearance_by_scale.items()},
+            "joint_clearance_by_scale": {k: dict(each) for k, each in st.joint_clearance_by_scale.items()},
             "pin_grip_by_scale": dict(st.pin_grip_by_scale), "pin_grip_mm": st.pin_grip_mm}
 
 

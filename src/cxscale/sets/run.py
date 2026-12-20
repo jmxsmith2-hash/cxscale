@@ -86,11 +86,11 @@ NOT_BUILT_FROM = frozenset({"filament_on_hand", "spool_price", "spool_g", "curre
                             "bambu_studio_path", "blender_path", "ldraw_dir", "prebuild_min_free_gb", "printer",
                             "printers", "clearance_by_scale", "joint_clearance_by_scale", "phone_alert_url",
                             "phone_alert_minutes"})
-SET_NOT_BUILT_FROM = frozenset({"placed", "placed_own", "notes", "tolerance", "tolerance_by_scale", "plain",
-                                "any_color"})
+SET_NOT_BUILT_FROM = frozenset({"placed", "placed_own", "notes", "tolerance", "tolerance_by_scale", "fits",
+                                "fits_by_scale", "plain", "any_color"})
 
 
-def _fingerprint_of(s: SetDef, scale: float, tol: Tolerance, joints: dict[str, Tolerance], gap: float, merge: bool,
+def _fingerprint_of(s: SetDef, scale: float, tol: Tolerance, joints: tolerance.Fits, gap: float, merge: bool,
                     plates: bool, settings: Settings, builder: PartBuilder, instructions: bool = True,
                     by_step: bool = False, step_files: bool = False, any_color: bool = False) -> dict[str, str]:
     """Everything a set's files are made from, each a short digest by name (``settings.<name>`` for each setting):
@@ -111,7 +111,7 @@ def _fingerprint_of(s: SetDef, scale: float, tol: Tolerance, joints: dict[str, T
             stamp.append(None)
     what: dict[str, Any] = {
         "set": s.model_dump(mode="json", exclude=set(SET_NOT_BUILT_FROM)), "scale": scale, "clearance": tol.value,
-        "joints": {j: t.value for j, t in joints.items()}, "gap": gap, "merge": merge, "plates": plates,
+        "joints": dict(joints), "gap": gap, "merge": merge, "plates": plates,
         "instructions": instructions, "by_step": by_step, "step_files": step_files, "hires": builder.hires, "closed": builder.closed,
         "overrides": builder.overrides, "ldraw": [str(root), stamp], "versions": [__version__, CUT, PIPELINE, ORIENT, CLOTH, PLATES, minifigures.JOINTS_VERSION],
         "print": QUALITY}
@@ -242,10 +242,10 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     """
     scale = check_scale(scale)
     settings = settings or settings_mod.load()
-    joints: dict[str, Tolerance] = {}
+    joints: tolerance.Fits = {}
     if tol is None:
         tol = s.tolerance_for(scale, settings.clearance_by_scale)
-        joints = tolerance.joint_mix(tol, settings.joint_clearances(scale))
+        joints = tolerance.joint_mix(tol, s.fits_for(scale, settings.joint_clearances(scale)))
     gap = settings.plate_gap_mm if gap_mm is None else float(gap_mm)
     if not MIN_GAP_MM <= gap <= MAX_GAP_MM:
         raise ValueError(f"the space between parts is {MIN_GAP_MM:g} to {MAX_GAP_MM:g} mm, not {gap:g}")
@@ -426,7 +426,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     if clock:
         clock.stage("write")
     # the parts too big for the bed are cut into pieces side by side in the cut pool, before the files need them
-    cutting = _cut_all(s, results, prepared, builder, settings, scale, room, joints.get("pin", tol).mm, gap)
+    cutting = _cut_all(s, results, prepared, builder, settings, scale, room, joints.get("pin", tol.mm), gap)
     timings["prepare"] = round(time.perf_counter() - lap, 2)       # (part of "files")
     writing: dict[str, Future] = {}   # a part's own file -> its writing, in a thread (zlib lets go of the GIL)
     writers = ThreadPoolExecutor(min(8, os.cpu_count() or 1), thread_name_prefix="part-file")
@@ -678,7 +678,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     report = SetBuild(
         draft=getattr(builder, "draft", False),
         set_id=s.id, set_name=s.name, scale=scale, scale_label=label(scale), clearance=tol.value,
-        clearance_mm=tol.mm, joint_clearances={j: t.value for j, t in joints.items()}, mm_per_ldu=mm_per_ldu(scale),
+        clearance_mm=tol.mm, joint_clearances=dict(joints), mm_per_ldu=mm_per_ldu(scale),
         out_dir=str(out), bed_mm=settings.bed_mm, flow_mm3_per_s=settings.flow_mm3_per_s, parts=built,
         missing=[m.model_dump() for m in s.missing],
         warnings=warnings, totals=totals, plate_gap_mm=gap, plates=plate_list, accounting=accounting,

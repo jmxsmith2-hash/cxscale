@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from cxscale.core.partid import valid_pid
 from cxscale.core.scale import SCALES, label
-from cxscale.core.tolerance import Tolerance, resolve
+from cxscale.core.tolerance import Fits, Tolerance, check_joint, merged, resolve, upgraded
 from cxscale.sets import colors
 
 # Also a file and folder name on every system: not ending in '.' (Windows drops it, so "abc." would share abc's
@@ -106,6 +106,10 @@ class SetDef(BaseModel):
     missing: list[MissingPart] = []
     tolerance: Tolerance = Tolerance.NORMAL                  # for every scale without its own
     tolerance_by_scale: dict[str, Tolerance] = {}            # "3.5x": "loose"
+    # parts of a brick with a clearance of their own, in mm a wall (core.tolerance.JOINTS): for every scale, and for
+    # one; either comes before the printer's number for that part
+    fits: Fits = {}                                          # {"tubes": 0.15}
+    fits_by_scale: dict[str, Fits] = {}                      # {"3.24x": {"walls": 0.1}}
     steps: list[Step] = []          # the building steps of a model file (.ldr, .mpd, .io); none for any other import
     # where each piece goes, from a model file put with a set that has no steps of its own (a parts list), or from
     # the set's own model file when it has no STEP lines: for the 3D model, and for its stickers (``stickers.stick``),
@@ -139,6 +143,19 @@ class SetDef(BaseModel):
             raise ValueError(f"not scales (1x to 10x in steps of 0.5, or 3.24x): {', '.join(bad)}")
         return v
 
+    @field_validator("fits", mode="before")
+    @classmethod
+    def _fits(cls, v: dict) -> Fits:
+        for j in v:
+            check_joint(j)
+        return upgraded(v)
+
+    @field_validator("fits_by_scale", mode="before")
+    @classmethod
+    def _fits_by_scale(cls, v: dict) -> dict[str, Fits]:
+        cls._scales(v)
+        return {k: cls._fits(each) for k, each in v.items() if each}
+
     @model_validator(mode="before")
     @classmethod
     def _old_names(cls, data: object) -> object:
@@ -166,6 +183,11 @@ class SetDef(BaseModel):
     def tolerance_for(self, scale: float, printer: dict[str, Tolerance] | None = None) -> Tolerance:
         """This set's clearance at ``scale``; ``printer`` is the printer's fit-tested choice per scale."""
         return resolve(self.tolerance, self.tolerance_by_scale, scale, printer)
+
+    def fits_for(self, scale: float, printer: Fits | None = None) -> Fits:
+        """Each part's clearance at ``scale`` that isn't what it gets by default: this set's for that scale, else its
+        own for every scale, else the printer's (``printer``)."""
+        return merged(printer, self.fits, self.fits_by_scale.get(label(scale)))
 
     def part_ids(self) -> list[str]:
         return list(dict.fromkeys(p.id for p in self.parts))

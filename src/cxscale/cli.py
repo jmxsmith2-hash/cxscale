@@ -103,7 +103,7 @@ from cxscale.core import firstrun, report
 from cxscale.core import settings as settings_mod
 from cxscale.core.paths import home
 from cxscale.core.scale import check_scale, label
-from cxscale.core.tolerance import JOINTS, Tolerance, choices, parse
+from cxscale.core.tolerance import FIT_RANGE, JOINTS, TESTED_JOINTS, Tolerance, choices, parse
 
 DEFAULT_PORT = 8765
 POLL = 1.0              # seconds between looks at a running pre-build and the stop flag
@@ -735,10 +735,13 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--list", metavar="CSV", help="load a step list instead (step,part,color,qty[,bag,book,page])")
     sp.add_argument("--export", metavar="CSV", help="write the set's steps as a step list, to fix by hand")
     sp.add_argument("--clear", action="store_true", help="take the steps off the set")
-    sp = add("clearance", cmd_clearance, "choose a set's clearance")
+    sp = add("clearance", cmd_clearance, "choose a set's clearance, or one part of a brick's")
     sp.add_argument("set")
-    sp.add_argument("to", type=_tol, help=choices())
+    sp.add_argument("to", help=f"{choices()}; with --part also any mm from {FIT_RANGE[0]:g} to {FIT_RANGE[1]:g}, or "
+                    "'clear' (the printer's again)")
     sp.add_argument("--scale", type=_scale, default=None, help="only at this scale")
+    sp.add_argument("--part", choices=JOINTS, default=None,
+                    help="for this part of a brick alone, before the printer's number for it")
     sp = add("builds", cmd_builds, "the builds a set already has, and about what another scale would take")
     sp.add_argument("set")
     sp.add_argument("--at", type=_scale, default=None, metavar="SCALE",
@@ -865,11 +868,11 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--clearances", type=lambda t: [_tol(c) for c in t.split(",")], default=None,
                     help="the clearances to try, like tight,easy,normal (default snug,tight,easy,normal,loose)")
     sp.add_argument("--joints", type=lambda t: [j.strip() for j in t.split(",")], default=None,
-                    help=f"only these: {', '.join(JOINTS)}, hold (default all; at big scales each is a lot of filament)")
+                    help=f"only these: {', '.join(TESTED_JOINTS)}, hold (default all; at big scales each is a lot of filament)")
     sp.add_argument("--plan", action="store_true", help="only say what it would take")
     sp.add_argument("--pick", type=int, default=None, metavar="N",
                     help="keep number N of the last fit test at this scale for the printer in use")
-    sp.add_argument("--joint", choices=(*JOINTS, "hold"), default=None,
+    sp.add_argument("--joint", choices=(*TESTED_JOINTS, "hold"), default=None,
                     help="with --pick: for this joint alone (it is then cut with its own clearance); hold: the pin "
                          "hold row's number")
     sp = add("printer", cmd_printer, "your printers: each has its bed, AMS and fit-tested clearances")
@@ -879,7 +882,8 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--scale", type=_scale, default=None,
                     help="with clearance: the scale; with pin-hold: only at this scale, on the printer in use")
     sp.add_argument("--joint", choices=(*JOINTS, "technic"), default=None,
-                    help="with clearance: for this joint alone (technic: pins and axles, apart from the studs)")
+                    help="with clearance: for this part of a brick alone, which then also takes any mm from "
+                         f"{FIT_RANGE[0]:g} to {FIT_RANGE[1]:g} (technic: pins and axles, apart from the studs)")
     sp.add_argument("--model", choices=(*_bambu_models(), "none"), default=None, metavar="MODEL",
                     help="the Bambu Lab printer in use, so its projects open with its own presets and bed: "
                          f"{', '.join(_bambu_models())} (none: the one the bed says, else the P2S)")

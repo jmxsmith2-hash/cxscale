@@ -264,7 +264,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         from cxscale.core import phone
 
         phone.build_ended(f"{s.name} at {r.scale_label}", True, clock.elapsed(), wait=True)
-    own = "".join(f", {j} {c}" for j, c in r.joint_clearances.items())
+    own = "".join(f", {j} {c:g} mm" for j, c in r.joint_clearances.items())
     text = ([f"{r.set_id} at {r.scale_label}, clearance {r.clearance} ({r.clearance_mm:g} mm{own}): "
             f"{len(ok)}/{len(r.parts)} parts, {int(r.totals['pieces'])} pieces, "
             f"about {r.totals['filament_g']:g} g{_money(r.totals['filament_g'])} and {r.totals['hours']:g} h",

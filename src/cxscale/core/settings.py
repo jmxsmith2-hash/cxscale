@@ -17,7 +17,17 @@ from pydantic import BaseModel, Field, field_validator
 
 from cxscale.core.paths import home
 from cxscale.core.scale import SCALES, check_scale, label
-from cxscale.core.tolerance import GRIP_MM, GRIP_RANGE, JOINTS, Tolerance, check_grip
+from cxscale.core.tolerance import (
+    GRIP_MM,
+    GRIP_RANGE,
+    TESTED_JOINTS,
+    Fits,
+    Tolerance,
+    check_fit,
+    check_grip,
+    check_joint,
+    upgraded,
+)
 
 LDRAW_GUESSES = [
     r"C:\Program Files\Studio 2.0\ldraw",
@@ -98,12 +108,13 @@ def _check_scales(v: dict) -> dict:
     return v
 
 
-def _check_joints(v: dict[str, dict[str, Tolerance]]) -> dict[str, dict[str, Tolerance]]:
+def _check_joints(v: dict) -> dict[str, Fits]:
+    """Each scale's parts with a clearance of their own, in mm; saved before as preset names, they are upgraded."""
     _check_scales(v)
-    bad = sorted({j for each in v.values() for j in each if j not in JOINTS})
-    if bad:
-        raise ValueError(f"not joints ({', '.join(JOINTS)}): {', '.join(bad)}")
-    return {k: each for k, each in v.items() if each}
+    for each in v.values():
+        for j in each:
+            check_joint(j)
+    return {k: upgraded(each) for k, each in v.items() if each}
 
 
 def _check_grips(v: dict[str, float]) -> dict[str, float]:
@@ -122,7 +133,7 @@ class Printer(BaseModel):
     spool_price: float = Field(0.0, ge=0)
     spool_g: float = Field(1000.0, gt=0)
     clearance_by_scale: dict[str, Tolerance] = {}
-    joint_clearance_by_scale: dict[str, dict[str, Tolerance]] = {}
+    joint_clearance_by_scale: dict[str, Fits] = {}
     pin_grip_by_scale: dict[str, float] = {}     # how hard a pin's lip grips at each scale, from a fit test (mm)
 
     @field_validator("pin_grip_by_scale")
@@ -135,9 +146,9 @@ class Printer(BaseModel):
     def _scales(cls, v: dict[str, Tolerance]) -> dict[str, Tolerance]:
         return _check_scales(v)
 
-    @field_validator("joint_clearance_by_scale")
+    @field_validator("joint_clearance_by_scale", mode="before")
     @classmethod
-    def _joints(cls, v: dict[str, dict[str, Tolerance]]) -> dict[str, dict[str, Tolerance]]:
+    def _joints(cls, v: dict) -> dict[str, Fits]:
         return _check_joints(v)
 
     @field_validator("nozzle_mm")
@@ -187,9 +198,9 @@ class Settings(BaseModel):
     # the clearance this printer and filament fit best at each scale ("3.24x": "tight"), from a fit test; a set's
     # own choice for a scale comes first, then this, then the set's clearance for every scale
     clearance_by_scale: dict[str, Tolerance] = {}
-    # ... and the joints the fit test found fit best at another number ("3.24x": {"pin": "easy"}): each of those
-    # joints is cut with its own clearance, and the rest (gear teeth too) with the one above
-    joint_clearance_by_scale: dict[str, dict[str, Tolerance]] = {}
+    # ... and the parts of a brick with a clearance of their own there, in mm a wall ("3.24x": {"pin": 0.15}), from a
+    # fit test or set by hand (core.tolerance.JOINTS); a set's own number for a part comes first
+    joint_clearance_by_scale: dict[str, Fits] = {}
     # ... and how far a Technic pin's lip stands proud of its hole at each scale ("3.24x": 0.12), from a fit test;
     # a scale with none takes ``pin_grip_mm`` (library/pins.py)
     pin_grip_by_scale: dict[str, float] = {}
@@ -212,9 +223,9 @@ class Settings(BaseModel):
     def _scales(cls, v: dict[str, Tolerance]) -> dict[str, Tolerance]:
         return _check_scales(v)
 
-    @field_validator("joint_clearance_by_scale")
+    @field_validator("joint_clearance_by_scale", mode="before")
     @classmethod
-    def _joints(cls, v: dict[str, dict[str, Tolerance]]) -> dict[str, dict[str, Tolerance]]:
+    def _joints(cls, v: dict) -> dict[str, Fits]:
         return _check_joints(v)
 
     @field_validator("nozzle_mm")
@@ -231,8 +242,8 @@ class Settings(BaseModel):
         """How far a Technic pin's lip stands proud of its hole at ``scale`` (mm): the fit test's, else ``pin_grip_mm``."""
         return self.pin_grip_by_scale.get(label(scale), self.pin_grip_mm)
 
-    def joint_clearances(self, scale: float) -> dict[str, Tolerance]:
-        """The joints the printer's fit test gave a clearance of their own at ``scale``."""
+    def joint_clearances(self, scale: float) -> Fits:
+        """The parts the printer in use has a clearance of their own for at ``scale``, in mm."""
         return dict(self.joint_clearance_by_scale.get(label(scale), {}))
 
     def current_printer(self) -> Printer:
@@ -381,25 +392,24 @@ def bambu_studio(settings: Settings | None = None) -> Path | None:
 
 def set_clearance(scale: float, tol: Tolerance | None, joint: str | None = None) -> Settings:
     """The printer in use fits ``tol`` best at ``scale`` (from a fit test); None forgets it. That is for every
-    joint, and forgets what each joint was given on its own; with ``joint`` it is for that joint alone."""
+    joint, and forgets what each joint the fit test tries was given on its own; with ``joint`` it is for that joint alone (the fit
+    test's ``studs`` for the tubes too: its stud plate and tube cap share the number)."""
+    if joint is not None:
+        check_joint(joint)
+        mm = None if tol is None else tol.mm
+        s = set_fit([scale], joint, mm)
+        return set_fit([scale], "tubes", mm) if joint == "studs" else s
     s = load()
     key = label(check_scale(scale))
-    if joint is not None:
-        if joint not in JOINTS:
-            raise ValueError(f"a joint is one of {', '.join(JOINTS)}, not {joint!r}")
-        each = s.joint_clearance_by_scale.setdefault(key, {})
-        if tol is None:
-            each.pop(joint, None)
-        else:
-            each[joint] = tol
-        if not each:
-            del s.joint_clearance_by_scale[key]
+    each = {j: v for j, v in s.joint_clearance_by_scale.get(key, {}).items() if j not in (*TESTED_JOINTS, "tubes")}
+    if each:            # a part given a number by hand, which no fit test tries, keeps it
+        s.joint_clearance_by_scale[key] = each
     else:
         s.joint_clearance_by_scale.pop(key, None)
-        if tol is None:
-            s.clearance_by_scale.pop(key, None)
-        else:
-            s.clearance_by_scale[key] = tol
+    if tol is None:
+        s.clearance_by_scale.pop(key, None)
+    else:
+        s.clearance_by_scale[key] = tol
     save(s)
     return s
 
@@ -407,21 +417,30 @@ def set_clearance(scale: float, tol: Tolerance | None, joint: str | None = None)
 TECHNIC = ("pin", "axle")   # the joints set_technic gives a clearance apart from the studs
 
 
-def set_technic(scales: list[float], tol: Tolerance | None) -> Settings:
-    """Technic pins and axles get ``tol`` at each of ``scales`` on the printer in use, whatever the studs have;
-    None: they take the studs' clearance again there."""
+def set_fit(scales: list[float], joint: str, mm: float | str | None) -> Settings:
+    """Part ``joint`` of a brick gets ``mm`` a wall at each of ``scales`` on the printer in use (a number, or a
+    preset's name); None: it takes what it gets without a number again there (``tolerance.default_mm``)."""
+    check_joint(joint)
+    value = None if mm is None else check_fit(mm)
     s = load()
     for scale in scales:
         key = label(check_scale(scale))
         each = s.joint_clearance_by_scale.setdefault(key, {})
-        for j in TECHNIC:
-            if tol is None:
-                each.pop(j, None)
-            else:
-                each[j] = tol
+        if value is None:
+            each.pop(joint, None)
+        else:
+            each[joint] = value
         if not each:
             del s.joint_clearance_by_scale[key]
     save(s)
+    return s
+
+
+def set_technic(scales: list[float], tol: Tolerance | None) -> Settings:
+    """Technic pins and axles get ``tol`` at each of ``scales`` on the printer in use, whatever the studs have;
+    None: they take the studs' clearance again there."""
+    for j in TECHNIC:
+        s = set_fit(scales, j, None if tol is None else tol.mm)
     return s
 
 
