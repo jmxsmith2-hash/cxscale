@@ -210,9 +210,10 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
               clock: BuildClock | None = None, stop: Callable[[], bool] | None = None,
               any_color: bool | None = None) -> SetBuild:
     """Build ``s`` at ``scale``. The clearance is ``tol``, else the set's choice for that scale, else the
-    printer's (from a fit test), else the set's clearance for every scale. Unless ``tol`` is given, the joints the
-    printer gave a number of their own at that scale (a fit test's, or Technic pins and axles chosen apart from
-    the studs) get that, whichever of those the rest has.
+    printer's (from a fit test), else the set's clearance for every scale. A part the set gives a number of its own
+    (``SetDef.fits_for``) gets that, ``tol`` or not; unless ``tol`` is given, so does one the printer gave a number
+    of its own at that scale (a fit test's, or Technic pins and axles chosen apart from the studs), whichever of
+    those the rest has.
 
     ``plates`` also writes the ``plates`` folder: every piece of the set, in its real quantity, on plates of one
     color each (a file for each color, and one with them all), and ``plates.txt`` saying what is on which. Mini
@@ -242,10 +243,11 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
     """
     scale = check_scale(scale)
     settings = settings or settings_mod.load()
-    joints: tolerance.Fits = {}
     if tol is None:
         tol = s.tolerance_for(scale, settings.clearance_by_scale)
         joints = tolerance.joint_mix(tol, s.fits_for(scale, settings.joint_clearances(scale)))
+    else:       # a clearance given for this build stands in for the printer's, but the set's own part numbers stay
+        joints = tolerance.joint_mix(tol, s.fits_for(scale))
     gap = settings.plate_gap_mm if gap_mm is None else float(gap_mm)
     if not MIN_GAP_MM <= gap <= MAX_GAP_MM:
         raise ValueError(f"the space between parts is {MIN_GAP_MM:g} to {MAX_GAP_MM:g} mm, not {gap:g}")

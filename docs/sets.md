@@ -336,8 +336,10 @@ posts one stud apart, numbered bar holes (a hollow stud's bore) for a blade and 
 is tried in them is cut with the number builds use now for its other side: the stud plate and the 1 x 1 stud with
 your studs number, the blade and the hilt with your bar number, the board's posts your pin number thinner than a
 gear's hole so the gears turn. So pick the studs (and set the bar, if you thin it) first; then `--pick N --joint walls`
-keeps the number for the walls alone. A build with a clearance given
-(`--clearance`) uses that one clearance for everything. A set with its own choice at that scale uses it for everything
+keeps the number for the walls alone.
+
+A build with a clearance given (`--clearance`) uses that one clearance for everything but the parts the set gives a number of its own (the printer's
+are left out). A set with its own choice at that scale uses it for everything
 but the parts that have a number of their own: so a set at Firm, on a printer with Loose pins, gets Firm studs and
 Loose Technic holes.
 
