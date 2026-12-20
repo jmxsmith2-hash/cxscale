@@ -395,7 +395,7 @@ def set_clearance(scale: float, tol: Tolerance | None, joint: str | None = None)
     """The printer in use fits ``tol`` best at ``scale`` (from a fit test); None forgets it.
 
     Without ``joint`` it is for every joint, and the numbers that the fit test's joints were given on their own are
-    forgotten, but not those of the parts the number for all doesn't touch (the walls, a bar). With ``joint`` it is for
+    forgotten, but not that of a part the number for all doesn't touch (a bar). With ``joint`` it is for
     that joint alone; the fit test's ``studs`` goes to the tubes too, since its stud plate and tube cap share it.
     """
     if joint is not None:
@@ -407,7 +407,7 @@ def set_clearance(scale: float, tol: Tolerance | None, joint: str | None = None)
     key = label(check_scale(scale))
     each = {j: v for j, v in s.joint_clearance_by_scale.get(key, {}).items()
             if j not in TESTED_JOINTS or j in OFF_BY_DEFAULT}
-    if each:            # a part the number for all doesn't touch (the walls, a bar), given one of its own, keeps it
+    if each:            # a part the number for all doesn't touch (a bar), given one of its own, keeps it
         s.joint_clearance_by_scale[key] = each
     else:
         s.joint_clearance_by_scale.pop(key, None)

@@ -83,12 +83,25 @@ def test_the_tube_keeps_its_own_clearance_and_only_the_walls_move():
         assert reach(part, [10, 21, 10], [-1, 0, -1]) == pytest.approx(np.hypot(10, 10) - 8, abs=0.02)
 
 
-def test_the_walls_are_left_as_drawn_unless_given_a_number():
+def test_an_upright_pin_hole_keeps_its_own_number_and_is_no_spot_of_the_walls():
+    hole = {"kind": "round", "c": [0.0, 24.0, 0.0], "a": [0.0, -1.0, 0.0], "x": [1.0, 0, 0], "z": [0, 0, 1.0]}
+    assert len(walls.stud_spots(brick_1x1(), [stud()], MM)) == 1
+    assert walls.stud_spots(brick_1x1(), [stud(), hole], MM) == []
+    across = dict(hole, a=[1.0, 0.0, 0.0])                   # a hole on its side is no place a stud goes in
+    assert len(walls.stud_spots(brick_1x1(), [stud(), across], MM)) == 1
+
+
+def test_the_walls_take_the_tubes_number_unless_given_their_own():
+    """A square 1 x 1 has no tube: its walls alone hold the stud, so they fit like the tubes of the rest."""
     part = brick_1x1()
-    same, done = fits.cut_clearance(part.copy(), "x", [], MM, 0.2, OVERRIDES)
-    assert done["walls"] == 0 and same.volume == pytest.approx(part.volume)
-    eased, done = fits.cut_clearance(part.copy(), "x", [], MM, 0.2, OVERRIDES, joint_mm={"walls": 0.2})
-    assert eased.volume < part.volume
+    vol = {}
+    for name, own in (("tol", None), ("tubes", {"tubes": 0.3}), ("walls", {"tubes": 0.3, "walls": 0.2}),
+                      ("drawn", {"walls": 0.0})):
+        cut, done = fits.cut_clearance(part.copy(), "x", [], MM, 0.2, OVERRIDES, joint_mm=own)
+        assert done["walls"] == (0 if name == "drawn" else 1) and cut.is_watertight
+        vol[name] = cut.volume
+    assert vol["drawn"] == pytest.approx(part.volume)
+    assert vol["tubes"] < vol["tol"] < part.volume and vol["walls"] == pytest.approx(vol["tol"])
 
 
 def blade_in_block() -> tuple[trimesh.Trimesh, dict]:

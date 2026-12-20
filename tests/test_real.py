@@ -82,11 +82,12 @@ def test_clip_parts_get_their_bar_bore_widened(builder, pid):
 
 
 @pytest.mark.parametrize("pid,places", [("3001", 8), ("3004", 2), ("3005", 1), ("3024", 1), ("3039", 4), ("3069b", 2)])
-def test_the_inside_walls_move_back_where_a_stud_goes_only_when_given_a_number(builder, pid, places):
-    drawn = builder.build([pid], 2, Tolerance.NORMAL)[0]
-    eased = builder.build([pid], 2, Tolerance.NORMAL, joints={"walls": 0.2})[0]
+def test_the_inside_walls_move_back_where_a_stud_goes_by_the_tubes_number(builder, pid, places):
+    drawn = builder.build([pid], 2, Tolerance.NORMAL, joints={"walls": 0.0})[0]
+    eased = builder.build([pid], 2, Tolerance.NORMAL)[0]
+    looser = builder.build([pid], 2, Tolerance.NORMAL, joints={"tubes": 0.3})[0]
     assert drawn.walls_eased == 0 and (eased.walls_eased, eased.status) == (places, "ok") and eased.watertight
-    assert eased.volume_mm3 < drawn.volume_mm3
+    assert looser.volume_mm3 < eased.volume_mm3 < drawn.volume_mm3 and looser.walls_eased == places
     assert (eased.studs_eased, eased.tubes_eased) == (drawn.studs_eased, drawn.tubes_eased)
 
 

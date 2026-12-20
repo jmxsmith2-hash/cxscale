@@ -94,7 +94,7 @@ function render() {
   const FIT_HINTS = {
     studs: "The studs on top. A stud takes off half its number, so it meets a tube or wall with the average of the two as its gap.",
     tubes: "The tubes and posts under a brick that the studs push between, and the hole a stud goes into under a round 1 x 1.",
-    walls: "A brick's inside walls, which the studs press against too. As drawn unless you give a number.",
+    walls: "A brick's inside walls, which the studs press against too. They take the tubes number unless you give one.",
     pin: "Technic pin holes. Pins hard to push in want more; loose ones less.",
     axle: "Technic axle holes. Wheels that wobble want less.",
     teeth: "Gear teeth, racks and worms: two gears get this much play.",
