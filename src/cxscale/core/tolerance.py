@@ -108,9 +108,11 @@ JOINTS = ("studs", "tubes", "walls", "pin", "axle", "teeth", "clip", "ball", "ba
 
 Most follow the clearance for the rest (``default_mm``); ``walls`` and ``bar`` are as LDraw draws them, and a mini
 figure's joints get at least ``MIN_FIGURE_MM``."""
-TESTED_JOINTS = ("studs", "pin", "axle", "clip", "ball", "minifigure", "hips", "neck")
-"""The joints the fit test makes (``outputs.fittest.KINDS``). Its stud plate and tube cap share one number, which
-picking it gives both ``studs`` and ``tubes``."""
+TESTED_JOINTS = ("studs", "tubes", "walls", "pin", "axle", "teeth", "clip", "ball", "barhole", "grip", "minifigure",
+                 "hips", "neck")
+"""The joints the fit test makes (``outputs.fittest.KINDS``). Its ``studs`` row's stud plate and tube cap share one
+number, which picking it gives both ``studs`` and ``tubes``; the ``tubes`` and ``walls`` rows then try the tubes and
+the inside walls alone, on a stud cut with the studs' number. Thin bars have no row: the holes they go in do."""
 JOINT_NAMES = {"studs": "Studs", "tubes": "Tubes under bricks", "walls": "Inside walls", "pin": "Pin holes",
                "axle": "Axle holes", "teeth": "Gear teeth", "clip": "Clips", "ball": "Ball sockets",
                "bar": "Thin bars", "barhole": "Bar holes", "grip": "Hand grips", "minifigure": "Shoulders and wrists",

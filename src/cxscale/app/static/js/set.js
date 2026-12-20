@@ -729,13 +729,13 @@ function jumpBar(targets) {
   return nav;
 }
 
-const JOINT_NAMES = { studs: "Studs and tube", pin: "Pin", axle: "Axle", clip: "Clip and bar", ball: "Ball and socket", minifigure: "Mini figure arms and hands", hips: "Mini figure hips", neck: "Mini figure neck", hold: "Pin hold" };
+const JOINT_NAMES = { studs: "Studs and tube", tubes: "Tubes, on your studs", walls: "Inside walls, on your studs", teeth: "Gear teeth", barhole: "Bar holes (lightsaber blade)", grip: "Hand grips (lightsaber hilt)", pin: "Pin", axle: "Axle", clip: "Clip and bar", ball: "Ball and socket", minifigure: "Mini figure arms and hands", hips: "Mini figure hips", neck: "Mini figure neck", hold: "Pin hold" };
 const FIT_STEPS = { 5: ["snug", "tight", "easy", "normal", "loose"], 3: ["tight", "easy", "normal"] };
 async function fitTestPanel(out) {
   let info;
   try { info = await api(`/api/fit-test?scale=${scale}`); }
   catch (e) { out.replaceChildren(alertBox("bad", "Couldn't plan a fit test", e.message)); return; }
-  const chosen = new Set(scale >= 5 ? ["studs", "pin", "hold"] : info.joints);
+  const chosen = new Set(scale >= 5 ? ["studs", "pin", "hold"] : (info.default_joints || info.joints));
   let steps = scale >= 5 ? 3 : 5;
   const cost = el("p", { className: "muted", "aria-live": "polite" });
   const go = el("button", { className: "btn primary", type: "button", textContent: "Make it" });

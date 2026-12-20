@@ -4,7 +4,10 @@ import json
 import re
 import zipfile
 
+import numpy as np
 import pytest
+import shapely
+import trimesh
 from fastapi.testclient import TestClient
 
 from cxscale import cli
@@ -86,7 +89,7 @@ def _objects(path) -> list[str]:
 
 def test_a_fit_test_has_each_joint_once_per_number_and_its_partners_once():
     r = fittest.make(1, [Tolerance.TIGHT, Tolerance.NORMAL, Tolerance.LOOSE])
-    assert r.clearances == ["tight", "normal", "loose"] and r.joints == list(fittest.ROWS)
+    assert r.clearances == ["tight", "normal", "loose"] and r.joints == list(fittest.DEFAULT_ROWS)
     numbered = [p for p in r.pieces if p.number]
     hold = len(fittest.HOLD_LADDER)         # the pin hold row is numbered by its own ladder
     assert len(numbered) == 3 * 9 + hold and all(p.labeled for p in numbered)
@@ -362,3 +365,42 @@ def test_a_set_with_its_own_clearance_still_gets_the_printers_technic_clearance(
     s = small_set().model_copy(update={"tolerance_by_scale": {"1x": Tolerance.FIRM}})
     r = build_set(s, 1, builder=builder(tmp_path))
     assert r.clearance == "firm" and r.joint_clearances == {"pin": 0.15, "axle": 0.15}
+
+
+NEW_ROWS = ["tubes", "walls", "teeth", "barhole", "grip"]
+
+
+def test_the_parts_with_their_own_number_have_rows_too_tried_on_the_numbers_in_use_now():
+    st.use_printer("P2S PLA")
+    st.set_clearance(1, Tolerance.TIGHT, "studs")            # the studs and tubes fit at 0.1 mm
+    st.set_fit([1], "bar", 0.05)
+    r = fittest.make(1, [Tolerance.TIGHT, Tolerance.NORMAL], chosen=NEW_ROWS)
+    assert r.joints == NEW_ROWS and r.partner_mm == {"studs": 0.1, "bar": 0.05, "pin": 0.2}
+    numbered = sorted(p.joint for p in r.pieces if p.number == 1)
+    assert numbered == ["bar hole", "gear", "gear", "hand grip", "tube cap", "wall cup"]
+    assert all(p.labeled for p in r.pieces if p.number)
+    assert sorted(p.joint for p in r.pieces if p.number is None) == [
+        "1 x 1 stud", "blade", "gear board", "hilt", "stud plate for the tube caps"]
+    guide = (fittest.out_folder(1) / fittest.GUIDE_FILE).read_text()
+    assert "Cut with your studs number now (0.1 mm)" in guide and "wall cup N" in guide
+    fittest.pick(1, 2, "walls")
+    fittest.pick(1, 1, "teeth")
+    assert st.load().joint_clearances(1) == {"studs": 0.1, "tubes": 0.1, "bar": 0.05, "walls": 0.2, "teeth": 0.1}
+    fittest.pick(1, 2)                                       # one number for all: the walls and the bar keep theirs
+    assert st.load().joint_clearances(1) == {"bar": 0.05, "walls": 0.2}
+
+
+def test_the_new_rows_pieces_are_cut_by_their_number():
+    from cxscale.library import fits
+
+    mm = mm_per_ldu(2)
+    for piece in (fittest._wall_cup, fittest._gear, fittest._bar_hole, fittest._grip):
+        vols = [piece(mm, t, 0.05).volume for t in (-0.1, 0.0, 0.2)]
+        assert vols == sorted(vols, reverse=True) and vols[0] > vols[1] > vols[2], piece.__name__
+    root = fittest.GEAR_PITCH_R - fittest.GEAR_DED
+    plain = trimesh.creation.extrude_polygon(shapely.affinity.scale(fittest._gear_outline(), mm, mm, origin=(0, 0)), 3.2)
+    teeth = [{"kind": "tooth", "c": [root * np.cos(a), root * np.sin(a), 0.0]} for a in np.arange(8) * np.pi / 4]
+    assert fits.cut_clearance(plain, "g", teeth, mm, 0.1, {"extra_holes": {}, "abs_holes": {}})[1]["teeth"] == 8
+    numbered, ok = fittest._number(fittest._on_bed(fittest._gear(mm, 0.2, 0.05)), "gear", 3)
+    assert ok and numbered.is_watertight and len(numbered.split()) == 1
+    assert fittest.plan(1, None, NEW_ROWS)["pieces"] == 6 * 5 + 5

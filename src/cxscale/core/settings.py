@@ -20,6 +20,7 @@ from cxscale.core.scale import SCALES, check_scale, label
 from cxscale.core.tolerance import (
     GRIP_MM,
     GRIP_RANGE,
+    OFF_BY_DEFAULT,
     TESTED_JOINTS,
     Fits,
     Tolerance,
@@ -392,7 +393,7 @@ def bambu_studio(settings: Settings | None = None) -> Path | None:
 
 def set_clearance(scale: float, tol: Tolerance | None, joint: str | None = None) -> Settings:
     """The printer in use fits ``tol`` best at ``scale`` (from a fit test); None forgets it. That is for every
-    joint, and forgets what each joint the fit test tries was given on its own; with ``joint`` it is for that joint alone (the fit
+    joint, and forgets what each joint the fit test tries that follows it was given on its own (not the walls); with ``joint`` it is for that joint alone (the fit
     test's ``studs`` for the tubes too: its stud plate and tube cap share the number)."""
     if joint is not None:
         check_joint(joint)
@@ -401,8 +402,9 @@ def set_clearance(scale: float, tol: Tolerance | None, joint: str | None = None)
         return set_fit([scale], "tubes", mm) if joint == "studs" else s
     s = load()
     key = label(check_scale(scale))
-    each = {j: v for j, v in s.joint_clearance_by_scale.get(key, {}).items() if j not in (*TESTED_JOINTS, "tubes")}
-    if each:            # a part given a number by hand, which no fit test tries, keeps it
+    each = {j: v for j, v in s.joint_clearance_by_scale.get(key, {}).items()
+            if j not in TESTED_JOINTS or j in OFF_BY_DEFAULT}
+    if each:            # a part the number for all doesn't touch (the walls, a bar), given one of its own, keeps it
         s.joint_clearance_by_scale[key] = each
     else:
         s.joint_clearance_by_scale.pop(key, None)
