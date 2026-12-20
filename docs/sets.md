@@ -326,8 +326,7 @@ Joints often fit best at different numbers: studs at 2 and pins at 3, say. Then 
 (`cxscale fit-test --scale 3.24 --pick 3 --joint pin`, or **Or a number for each joint** in the window). Each
 of those joints is then cut with its own clearance (the stud plate and tube cap's number goes to both the studs and
 the tubes). Everything else gets the number for every joint (`joint_clearance_by_scale` in `settings.json`, in mm).
-Picking one number for every joint again forgets the tested joints' own (not the inside walls', which the number
-for every joint doesn't touch).
+Picking one number for every joint again forgets the tested joints' own.
 
 The parts with a number of their own have rows too, made only when asked for (`--joints tubes,walls,teeth,barhole,grip`,
 or their boxes in the window): numbered tube caps on a stud plate, numbered 1 x 1 wall cups (a brick's underside with
@@ -353,8 +352,9 @@ mini figure's shoulders and wrists (`minifigure`), `hips` and `neck`. Studs, tub
 number off their side, so a stud has the average of its number and the tube's or wall's as its gap; teeth take half
 off each flank; holes widen by the whole number and a bar thins by it. A bar is thinned only along the stretch
 it stands free (not where a part holds it), a hollow stud's bore as far into the part as it runs, and the walls
-only round the places under a part a stud goes, with the tubes left to their own number. The walls and bars are as
-LDraw draws them until given a number; the rest follow the clearance for everything. In the window it is **More fit settings** on
+only round the places under a part a stud goes, with the tubes left to their own number. The walls take the tubes'
+number until given one of their own (so a square 1 x 1, which has no tube, fits like the rest), and the bars are as
+LDraw draws them; the rest follow the clearance for everything. In the window it is **More fit settings** on
 the **Size and fit** card; on the command line `cxscale clearance SET 0.12 --part tubes [--scale 3.24]` for a set
 (`clear` forgets it) and `cxscale printer clearance 0.12 --scale 3.24 --joint tubes` for the printer.
 

@@ -52,7 +52,8 @@ def test_a_pin_hole_narrows_by_the_clearance_on_each_wall(tol):
 
 def test_only_the_walls_are_thickened_not_the_air_between_them():
     part = two_walls()
-    cut, done = fits.cut_clearance(part, "x", [dict(SPEC, trusted=True)], MM, -0.1, OVERRIDES, edge_mm=EDGE, ease=False)
+    cut, done = fits.cut_clearance(part, "x", [dict(SPEC, trusted=True)], MM, -0.1, OVERRIDES, edge_mm=EDGE, ease=False,
+                                   joint_mm={"walls": 0.0})       # (a stud would fit in the slot between them)
     assert done["holes"] == 1 and cut.is_watertight
     added = cut.volume - part.volume
     assert added == pytest.approx(np.pi * (R0**2 - (R0 - 0.1) ** 2) * 8, rel=0.1)       # two walls of 4 mm, not 20

@@ -117,7 +117,8 @@ JOINT_NAMES = {"studs": "Studs", "tubes": "Tubes under bricks", "walls": "Inside
                "axle": "Axle holes", "teeth": "Gear teeth", "clip": "Clips", "ball": "Ball sockets",
                "bar": "Thin bars", "barhole": "Bar holes", "grip": "Hand grips", "minifigure": "Shoulders and wrists",
                "hips": "Hips", "neck": "Neck"}
-OFF_BY_DEFAULT = ("walls", "bar")         # as LDraw draws them until given a number
+OFF_BY_DEFAULT = ("bar",)                 # as LDraw draws it until given a number
+FOLLOWS = {"walls": "tubes", "hips": "minifigure", "neck": "minifigure"}   # without a number, a part takes this one's
 MIN_FIGURE_MM = 0.2      # a mini figure's joints, at least: at 4x the figure builder measured 0.18 mm of gap and no overlap
 FIT_RANGE = (-0.3, 0.3)  # mm a wall a part can be given ...
 FIT_STEP = 0.01          # ... in steps of this
@@ -160,12 +161,14 @@ def upgraded(each: dict) -> Fits:
 
 
 def default_mm(joint: str, tol: Tolerance, joints: Fits | None = None) -> float:
-    """What ``joint`` gets when it has no number of its own: as drawn (0) for ``OFF_BY_DEFAULT``; the shoulders' and
-    wrists' number for the hips and neck; ``tol`` but at least ``MIN_FIGURE_MM`` for those; else ``tol``."""
+    """What ``joint`` gets when it has no number of its own: as drawn (0) for ``OFF_BY_DEFAULT``; the number of the
+    part it ``FOLLOWS`` (the tubes' for the inside walls, the shoulders' and wrists' for the hips and neck); ``tol`` but
+    at least ``MIN_FIGURE_MM`` for those; else ``tol``."""
     if joint in OFF_BY_DEFAULT:
         return 0.0
-    if joint in ("hips", "neck"):
-        return (joints or {}).get("minifigure", default_mm("minifigure", tol))
+    if joint in FOLLOWS:
+        lead = FOLLOWS[joint]
+        return (joints or {}).get(lead, default_mm(lead, tol))
     if joint == "minifigure":
         return max(tol.mm, MIN_FIGURE_MM)
     return tol.mm

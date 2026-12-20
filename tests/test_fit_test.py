@@ -252,8 +252,11 @@ def test_the_mix_names_the_parts_folder_and_describes_the_build():
     assert tolerance.mix_tag(Tolerance.NORMAL, {"pin": 0.2}) == ""
     assert tolerance.mix_tag(Tolerance.NORMAL, {"neck": 0.3, "hips": 0.15}) == "-hips0.15-neck0.3"
     assert tolerance.describe(Tolerance.TIGHT, mix) == "tight (studs 0.2 mm, pin 0.15 mm, ball 0.2 mm)"
-    # walls and bars are as drawn without a number, so the clearance for the rest is a number of their own
-    assert tolerance.mix_tag(Tolerance.NORMAL, {"walls": 0.2, "bar": 0.0}) == "-walls0.2"
+    # bars are as drawn without a number, so the clearance for the rest is a number of their own; the walls follow
+    # the tubes, so only a number apart from theirs is
+    assert tolerance.mix_tag(Tolerance.NORMAL, {"walls": 0.2, "bar": 0.0}) == ""
+    assert tolerance.mix_tag(Tolerance.NORMAL, {"bar": 0.2, "walls": 0.0}) == "-walls0-bar0.2"
+    assert tolerance.mix_tag(Tolerance.NORMAL, {"tubes": 0.1, "walls": 0.1}) == "-tubes0.1"
     # a figure's joints get at least 0.2 mm: at zero, 0.2 is no number of their own, and 0 is
     assert tolerance.mix_tag(Tolerance.ZERO, {"minifigure": 0.2}) == ""
     assert tolerance.mix_tag(Tolerance.ZERO, {"minifigure": 0.0}) == "-minifigure0"
@@ -386,8 +389,8 @@ def test_the_parts_with_their_own_number_have_rows_too_tried_on_the_numbers_in_u
     fittest.pick(1, 2, "walls")
     fittest.pick(1, 1, "teeth")
     assert st.load().joint_clearances(1) == {"studs": 0.1, "tubes": 0.1, "bar": 0.05, "walls": 0.2, "teeth": 0.1}
-    fittest.pick(1, 2)                                       # one number for all: the walls and the bar keep theirs
-    assert st.load().joint_clearances(1) == {"bar": 0.05, "walls": 0.2}
+    fittest.pick(1, 2)                                       # one number for all: the bar keeps its own
+    assert st.load().joint_clearances(1) == {"bar": 0.05}
 
 
 def test_the_new_rows_pieces_are_cut_by_their_number():

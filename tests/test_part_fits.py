@@ -62,9 +62,10 @@ def test_the_printer_keeps_a_number_for_each_part_and_one_for_all_forgets_only_t
     st.set_fit([2, 3], "walls", 0.12)
     st.set_fit([2], "pin", "easy")
     assert st.load().joint_clearances(2) == {"walls": 0.12, "pin": 0.15}
+    st.set_fit([2], "bar", 0.05)
     st.set_clearance(2, Tolerance.TIGHT)                     # a fit test's one number for every joint
-    assert st.load().joint_clearances(2) == {"walls": 0.12}  # (no fit test tries the walls)
-    assert st.set_fit([2], "walls", None).joint_clearances(2) == {} and "2x" not in st.load().joint_clearance_by_scale
+    assert st.load().joint_clearances(2) == {"bar": 0.05}    # (it doesn't touch a bar)
+    assert st.set_fit([2], "bar", None).joint_clearances(2) == {} and "2x" not in st.load().joint_clearance_by_scale
     assert st.load().joint_clearances(3) == {"walls": 0.12}
 
 
@@ -175,7 +176,9 @@ def test_gear_teeth_take_their_own_number():
 def test_every_part_has_a_name_and_a_default():
     assert set(tolerance.JOINT_NAMES) == set(tolerance.JOINTS)
     assert set(tolerance.TESTED_JOINTS) <= set(tolerance.JOINTS)
-    assert tolerance.default_mm("walls", Tolerance.LOOSE) == 0 == tolerance.default_mm("bar", Tolerance.LOOSE)
+    assert tolerance.default_mm("bar", Tolerance.LOOSE) == 0
+    assert tolerance.default_mm("walls", Tolerance.LOOSE) == 0.3                  # the walls follow the tubes
+    assert tolerance.default_mm("walls", Tolerance.LOOSE, {"tubes": 0.12}) == 0.12
     assert tolerance.default_mm("barhole", Tolerance.LOOSE) == 0.3
     assert tolerance.default_mm("neck", Tolerance.ZERO, {"minifigure": 0.1}) == 0.1
     assert tolerance.default_mm("neck", Tolerance.ZERO) == tolerance.MIN_FIGURE_MM

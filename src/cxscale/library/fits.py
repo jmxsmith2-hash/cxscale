@@ -23,7 +23,7 @@ import numpy as np
 import trimesh
 
 from cxscale.core.paths import DATA, home
-from cxscale.core.tolerance import OFF_BY_DEFAULT
+from cxscale.core.tolerance import FOLLOWS, OFF_BY_DEFAULT
 from cxscale.library import gears, interference, joints, measure, pins, walls
 from cxscale.library.geometry import (  # noqa: F401 - re-exported
     SAG_MM,
@@ -608,7 +608,8 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
 
     ``joint_mm`` gives some parts a clearance of their own, in mm (``{"pin": 0.15}``; the names are
     core.tolerance.JOINTS): studs, the tubes and posts, pin holes, axle holes, gear teeth, clip bores, ball sockets.
-    The rest get ``tol``, but for those that are as LDraw draws them without a number (``OFF_BY_DEFAULT``).
+    The rest get ``tol``, but for those that are as LDraw draws them without a number (``OFF_BY_DEFAULT``) and the
+    inside walls, which take the tubes' number (``FOLLOWS``).
 
     Then each hole's mouths are beveled, a round hole printed on its side (``up``: the way up the part prints, in
     its own frame; None: not known, no pointed tops) gets a pointed top, and an axle hole notched corners
@@ -618,7 +619,9 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
     own = joint_mm or {}
 
     def at(joint: str) -> float:
-        return own.get(joint, 0.0 if joint in OFF_BY_DEFAULT else tol)
+        if joint in own:
+            return own[joint]
+        return 0.0 if joint in OFF_BY_DEFAULT else at(FOLLOWS[joint]) if joint in FOLLOWS else tol
 
     done = {"holes": 0, "studs": 0, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0, "pins": 0, "mouths": 0,
             "roofs": 0, "reliefs": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0}

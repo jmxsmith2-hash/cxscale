@@ -6,7 +6,8 @@ under the part a stud goes, the walls round it are moved back by half the cleara
 or, below zero, brought in by half of it, only where a wall stands. The tubes and posts are left out of it.
 
 Where the studs go is found on the stud grid (20 LDU, lined up with the part's studs, its tubes, or else its edges),
-on the part's underside (its lowest plane, and each tube's end), and kept where a stud fits there and touches a wall.
+on the part's underside (its lowest plane, and each tube's end), and kept where a stud fits there and touches a wall,
+but not on an upright pin or axle hole, which keeps its own number.
 """
 
 from __future__ import annotations
@@ -32,6 +33,8 @@ INSIDE_LDU = 0.5          # how far into a wall a narrowing reaches (it is joine
 BELOW_LDU = 1.0           # how far below the underside the cutter starts (air only)
 TUBE_ROOM_LDU = 0.5       # a sample this near a tube or post is the tube's, not a wall's
 TUBE_KINDS = ("tube", "post", "ftube", "stube", "stube2", "dtube", "htube", "antistud")   # (an antistud: the tubes' number)
+HOLE_KINDS = ("round", "axle")    # a pin or axle hole a stud could go into has its own number: no spot of the walls'
+ON_AXIS_LDU = 1.0         # a spot this near an upright hole's axis is the hole's
 RING = 24                 # samples round a spot
 WEDGE_STEP = 360 / 72     # degrees: the narrowing is made of wedges this wide where a wall stands
 
@@ -83,6 +86,8 @@ def stud_spots(mesh: trimesh.Trimesh, stored: list[dict], mm: float) -> list[dic
     xs = ox + PITCH_LDU * np.arange(np.ceil((low[0] - ox) / PITCH_LDU - 1e-6), np.floor((high[0] - ox) / PITCH_LDU + 1e-6) + 1)
     zs = oz + PITCH_LDU * np.arange(np.ceil((low[2] - oz) / PITCH_LDU - 1e-6), np.floor((high[2] - oz) / PITCH_LDU + 1e-6) + 1)
     tubes = _tubes(stored)
+    holes = [(float(s["c"][0]), float(s["c"][2])) for s in stored
+             if s["kind"] in HOLE_KINDS and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999]
     ring = _ring()
     heights = np.arange(STEP_LDU, STUD_IN_LDU + 1e-6, STEP_LDU)
     spots: list[dict] = []
@@ -90,7 +95,8 @@ def stud_spots(mesh: trimesh.Trimesh, stored: list[dict], mm: float) -> list[dic
         cands = [np.array([x, y, z]) for x in xs for z in zs
                  if low[0] + STUD_R_LDU - 1e-6 <= x <= high[0] - STUD_R_LDU + 1e-6
                  and low[2] + STUD_R_LDU - 1e-6 <= z <= high[2] - STUD_R_LDU + 1e-6]
-        cands = [c for c in cands if not any(np.allclose(c, s["c"], atol=0.5) for s in spots)]
+        cands = [c for c in cands if not any(np.allclose(c, s["c"], atol=0.5) for s in spots)
+                 and not any(np.hypot(c[0] - hx, c[2] - hz) < ON_AXIS_LDU for hx, hz in holes)]
         if not cands:
             continue
         # the room a stud has at each spot, from the underside up: nothing on its axis or within its radius
