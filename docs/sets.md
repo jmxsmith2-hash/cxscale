@@ -338,8 +338,10 @@ against, `pin` and `axle` holes, gear `teeth` (and racks and worms), `clip` bore
 lightsaber, an antenna), the `barhole`s they go in (a blade into its hilt), a hand's `grip` (a hilt in the hand), and a
 mini figure's shoulders and wrists (`minifigure`), `hips` and `neck`. Studs, tubes and walls each take half their
 number off their side, so a stud has the average of its number and the tube's or wall's as its gap; teeth take half
-off each flank; holes widen by the whole number and a bar thins by it. The walls and bars are as LDraw draws them
-until given a number; the rest follow the clearance for everything. In the window it is **More fit settings** on
+off each flank; holes widen by the whole number and a bar thins by it. A bar is thinned only along the stretch
+it stands free (not where a part holds it), a hollow stud's bore as far into the part as it runs, and the walls
+only round the places under a part a stud goes, with the tubes left to their own number. The walls and bars are as
+LDraw draws them until given a number; the rest follow the clearance for everything. In the window it is **More fit settings** on
 the **Size and fit** card; on the command line `cxscale clearance SET 0.12 --part tubes [--scale 3.24]` for a set
 (`clear` forgets it) and `cxscale printer clearance 0.12 --scale 3.24 --joint tubes` for the printer.
 

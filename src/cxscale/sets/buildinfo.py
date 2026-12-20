@@ -86,6 +86,10 @@ class BuiltPart(BaseModel):
     teeth_eased: int = 0
     sockets_eased: int = 0
     clips_eased: int = 0
+    walls_eased: int = 0
+    bars_eased: int = 0
+    barholes_eased: int = 0
+    grips_eased: int = 0
     joints_cut: list[str] = []      # a minifigure part: the parts room was cut for (sets/minifigures.py)
     watertight: bool = False
     cached: bool = False

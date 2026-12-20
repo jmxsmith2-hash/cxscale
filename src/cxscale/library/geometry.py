@@ -203,6 +203,9 @@ SURFACE_LENGTH_LDU = 4.0
 RACK_TOOTH_LDU = (5.0, 3.0, 1.0)      # a rack tooth primitive: height, half-width at the root, half-width at the tip
 
 
+BORES = ("clip", "barhole", "bar")      # fits stored as a placed cylinder: a clip's bore, a hollow stud's, a thin bar
+
+
 def hole_axes(holes: list[tuple[str, np.ndarray]]) -> list[dict]:
     """Collapse fit primitives to distinct (kind, center, axis, frame). LDraw holes run along local Y.
 
@@ -220,7 +223,7 @@ def hole_axes(holes: list[tuple[str, np.ndarray]]) -> list[dict]:
         x = m[:3, 0]
         x = x / max(float(np.linalg.norm(x)), 1e-9)
         z = np.cross(a, x)
-        if kind == "clip":     # the placed bore cylinder runs from its origin along column 1: use its middle
+        if kind in BORES:      # the placed bore (or bar) cylinder runs from its origin along column 1: use its middle
             c = c + m[:3, 1] / 2
         arc = ([x, m[:3, 2] / max(float(np.linalg.norm(m[:3, 2])), 1e-9)] if kind == "htube" else [x, x])
         if kind == "pin":       # a pin end: which way it points matters (a loose pin has two ends at one place)
@@ -236,7 +239,7 @@ def hole_axes(holes: list[tuple[str, np.ndarray]]) -> list[dict]:
                   for o in out)
         if not dup:
             spec = {"kind": kind, "c": c, "a": a, "x": x, "z": z}
-            if kind == "clip":
+            if kind in BORES:
                 spec["r"] = float(np.linalg.norm(m[:3, 0]))
                 spec["len"] = float(n)
             if kind == "rack":     # the tooth stands on its origin along +a: its height, and half its width at the root
