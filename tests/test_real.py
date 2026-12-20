@@ -81,6 +81,24 @@ def test_clip_parts_get_their_bar_bore_widened(builder, pid):
     assert loose.volume_mm3 < tight.volume_mm3
 
 
+@pytest.mark.parametrize("pid,places", [("3001", 8), ("3004", 2), ("3005", 1), ("3024", 1), ("3039", 4), ("3069b", 2)])
+def test_the_inside_walls_move_back_where_a_stud_goes_only_when_given_a_number(builder, pid, places):
+    drawn = builder.build([pid], 2, Tolerance.NORMAL)[0]
+    eased = builder.build([pid], 2, Tolerance.NORMAL, joints={"walls": 0.2})[0]
+    assert drawn.walls_eased == 0 and (eased.walls_eased, eased.status) == (places, "ok") and eased.watertight
+    assert eased.volume_mm3 < drawn.volume_mm3
+    assert (eased.studs_eased, eased.tubes_eased) == (drawn.studs_eased, drawn.tubes_eased)
+
+
+def test_a_lightsaber_hilt_takes_a_blade_in_each_end_and_a_hand_holds_it(builder):
+    hilt, blade, hand = builder.build(["64567a", "30374", "3820"], 3, Tolerance.NORMAL, joints={"bar": 0.1})
+    assert (hilt.barholes_eased, hilt.bars_eased) == (2, 1)      # a hollow stud each end, and the grip between
+    assert blade.bars_eased == 1 and hand.grips_eased == 1
+    assert hilt.watertight and blade.watertight and hand.watertight
+    drawn = builder.build(["30374"], 3, Tolerance.NORMAL)[0]
+    assert drawn.bars_eased == 0 and blade.volume_mm3 < drawn.volume_mm3
+
+
 @pytest.mark.parametrize("pid", ["14419", "14704", "63082", "98263"])
 def test_ball_socket_parts_get_their_cavity_widened(builder, pid):
     tight = builder.build([pid], 2, Tolerance.TIGHT)[0]

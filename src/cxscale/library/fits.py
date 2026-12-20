@@ -24,7 +24,7 @@ import trimesh
 
 from cxscale.core.paths import DATA, home
 from cxscale.core.tolerance import OFF_BY_DEFAULT
-from cxscale.library import gears, interference, joints, measure, pins
+from cxscale.library import gears, interference, joints, measure, pins, walls
 from cxscale.library.geometry import (  # noqa: F401 - re-exported
     SAG_MM,
     SECTIONS,
@@ -51,7 +51,7 @@ WALL_AT = {"dtube": 0.9375}   # (a large tube's wall is 14 to 16 thick: halfway 
 def load_overrides() -> dict[str, Any]:
     """Built-in overrides with your own (``~/.cxscale/fit_overrides.json``) merged over them, part by part."""
     merged: dict[str, Any] = {"extra_holes": {}, "abs_holes": {}, "gears": {}, "worms": {}, "racks": {},
-                              "ball_seats": {}, "pin_ends": {}}
+                              "ball_seats": {}, "pin_ends": {}, "grips": {}}
     for path in (DATA / "fit_overrides.json", home() / "fit_overrides.json"):
         try:
             data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -532,7 +532,7 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
         return own.get(joint, 0.0 if joint in OFF_BY_DEFAULT else tol)
 
     done = {"holes": 0, "studs": 0, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0, "pins": 0, "mouths": 0,
-            "roofs": 0, "reliefs": 0}
+            "roofs": 0, "reliefs": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0}
     if not mesh.is_watertight:
         return mesh, done
     overrides = overrides or load_overrides()
@@ -556,6 +556,8 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
     pin_stored = stored + stated_pin_ends(overrides.get("pin_ends", {}).get(pid, []))
     if mesh.is_watertight and pins.ends(pin_stored):
         mesh, done["pins"] = pins.shape(mesh, pin_stored, mm, at("pin"), grip)
+    if mesh.is_watertight and at("walls") != 0:      # the inside walls a stud of the brick below presses on (tubes apart)
+        mesh, done["walls"] = walls.ease_walls(mesh, stored, mm, at("walls"))
     surfaces = validated_surfaces([s for s in stored if s["kind"] in SURFACE_KINDS], mesh, mm) if mesh.is_watertight else []
     if surfaces:
         ok = True
@@ -597,4 +599,25 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
         done["sockets"] = joined["sockets"]
         mesh, joined = joints.ease_joints(mesh, clips, mm, at("clip"), edge_mm)
         done["clips"] = joined["clips"]
+    # the holes bars go into (a hollow stud's, followed as far as the bore runs) and a hand's grip, cut as clips are
+    followed = [joints.followed_bore(mesh, s, mm) for s in stored if s["kind"] == "barhole"] if mesh.is_watertight else []
+    bar_holes: list[dict] = [s for s in followed if s is not None]
+    grips = [_grip_spec(e) for e in overrides.get("grips", {}).get(pid, [])]
+    for key, specs, joint in (("barholes", bar_holes, "barhole"), ("grips", grips, "grip")):
+        if specs and mesh.is_watertight:
+            mesh, joined = joints.ease_joints(mesh, specs, mm, at(joint), edge_mm)
+            done[key] = joined["clips"]
+    bars = [s for s in stored if s["kind"] == "bar"]
+    if bars and mesh.is_watertight:
+        mesh, done["bars"] = joints.ease_bars(mesh, bars, mm, at("bar"))
     return mesh, done
+
+
+def _grip_spec(entry: dict) -> dict:
+    """A hand's grip from the overrides (``grips``: its middle ``c`` and axis ``a`` in LDU, its bar's radius ``r`` and
+    the length ``len`` to widen along it) as a clip's bore."""
+    a = np.asarray(entry["a"], float)
+    a /= np.linalg.norm(a)
+    x, _ = _frame(a)
+    return {"kind": "clip", "c": list(map(float, _center(entry))), "a": a.tolist(), "x": x.tolist(),
+            "r": float(entry.get("r", 4.0)), "len": float(entry["len"])}

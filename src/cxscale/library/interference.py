@@ -25,15 +25,20 @@ from cxscale.library.geometry import SLOPED_TUBES, boolean, tube, volume
 Tool = Callable[[float], trimesh.Trimesh]       # a hole's tool at nominal size plus the given amount (mm)
 
 
+UNION_NOISE = 1e-6   # a union that adds nothing can come back this much smaller (a share) from rounding alone
+
+
 def union(mesh: trimesh.Trimesh, parts: list[trimesh.Trimesh]) -> tuple[trimesh.Trimesh, bool]:
-    """``mesh`` plus the parts. Returns (result, True), or (mesh, False) when the boolean fails or shrinks it."""
+    """``mesh`` plus the parts. Returns (result, True), or (mesh, False) when the boolean fails or shrinks it (by more
+    than rounding: a 2 x 4 brick at 3x, whose rings all lie inside its walls, came back 0.0006 mm3 smaller, and its
+    studs and tubes, cut, were counted as not)."""
     if not parts:
         return mesh, False
     try:
         out = boolean("union", [mesh, *parts])
     except Exception:  # noqa: BLE001 - the boolean engine raises plain exceptions; keep the part as it was
         return mesh, False
-    if out.is_watertight and volume(out) >= volume(mesh) * (1 - 1e-9):
+    if out.is_watertight and volume(out) >= volume(mesh) * (1 - UNION_NOISE):
         return out, True
     return mesh, False
 

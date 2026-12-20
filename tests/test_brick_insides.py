@@ -1,0 +1,146 @@
+"""The parts of a brick that have a clearance of their own since the studs and tubes: the inside walls a stud of the
+brick below presses on, thin bars (a lightsaber blade, a hilt's grip), the holes bars go in (a hollow stud's, as far
+as it runs) and a hand's grip. Stand-in shapes in LDraw's frame (y down), 1 mm to the LDU."""
+
+import numpy as np
+import pytest
+import trimesh
+
+from cxscale.library import fits, joints, walls
+from cxscale.library.geometry import boolean
+
+MM = 1.0
+OVERRIDES: dict = {"extra_holes": {}, "abs_holes": {}}
+
+
+def box(x0, x1, y0, y1, z0, z1) -> trimesh.Trimesh:
+    b = trimesh.creation.box(extents=[x1 - x0, y1 - y0, z1 - z0])
+    b.apply_translation([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2])
+    return b
+
+
+def upright(r, y0, y1, x=0.0, z=0.0) -> trimesh.Trimesh:
+    """A round cylinder from y0 to y1 (LDraw's y, down)."""
+    c = trimesh.creation.cylinder(radius=r, height=y1 - y0, sections=128)
+    c.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    c.apply_translation([x, (y0 + y1) / 2, z])
+    return c
+
+
+def stud(x=0.0, z=0.0) -> dict:
+    return {"kind": "stud", "c": [x, 0.0, z], "a": [0.0, 1.0, 0.0], "x": [1.0, 0, 0], "z": [0, 0, 1.0], "r": 6.0, "len": 4.0}
+
+
+def brick_1x1() -> trimesh.Trimesh:
+    """A 1 x 1 brick's body: 20 across, 24 tall, walls 4 thick, so a stud (radius 6) touches them all round."""
+    return boolean("difference", [box(-10, 10, 0, 24, -10, 10), box(-6, 6, 4, 25, -6, 6)])
+
+
+def brick_2x2() -> trimesh.Trimesh:
+    """A 2 x 2 brick's body, walls 4 thick, with its tube (radius 8, bore 6) in the middle."""
+    shell = boolean("difference", [box(-20, 20, 0, 24, -20, 20), box(-16, 16, 4, 25, -16, 16)])
+    tube = boolean("difference", [upright(8.0, 3, 24), upright(6.0, 3.5, 25)])
+    return boolean("union", [shell, tube])
+
+
+def reach(mesh, at, toward) -> float:
+    """How far from ``at`` the first surface lies, ``toward`` there."""
+    d = np.asarray(toward, float) / np.linalg.norm(toward)
+    hits = mesh.ray.intersects_location([at], [d])[0]
+    return float(np.linalg.norm(hits - np.asarray(at), axis=1).min())
+
+
+def test_a_stud_goes_under_a_1x1_brick_and_under_each_corner_of_a_2x2_beside_its_tube():
+    one = walls.stud_spots(brick_1x1(), [stud()], MM)
+    assert [s["c"].tolist() for s in one] == [[0.0, 24.0, 0.0]] and one[0]["top"] >= 4
+    tube = {"kind": "tube", "c": [0.0, 4.0, 0.0], "a": [0.0, -1.0, 0.0], "r": 8.0, "len": 20.0}
+    four = walls.stud_spots(brick_2x2(), [stud(x, z) for x in (-10, 10) for z in (-10, 10)] + [tube], MM)
+    assert sorted((s["c"][0], s["c"][2]) for s in four) == [(-10, -10), (-10, 10), (10, -10), (10, 10)]
+    assert all(len(s["tubes"]) == 1 for s in four)
+
+
+def test_no_stud_goes_where_the_underside_is_solid():
+    assert walls.stud_spots(box(-10, 10, 0, 24, -10, 10), [stud()], MM) == []
+
+
+@pytest.mark.parametrize("tol", [0.2, -0.2, 0.3])
+def test_the_walls_round_a_stud_move_back_by_half_the_clearance_or_in_below_zero(tol):
+    part, n = walls.ease_walls(brick_1x1(), [stud()], MM, tol)
+    assert n == 1 and part.is_watertight
+    for d in ([1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]):
+        assert reach(part, [0, 21, 0], d) == pytest.approx(6 + tol / 2, abs=0.01)
+    assert reach(part, [0, 21, 0], [1, 0, 1]) == pytest.approx(6 * np.sqrt(2), abs=0.05)   # the corner stays
+
+
+def test_the_tube_keeps_its_own_clearance_and_only_the_walls_move():
+    tube = {"kind": "tube", "c": [0.0, 4.0, 0.0], "a": [0.0, -1.0, 0.0], "r": 8.0, "len": 20.0}
+    specs = [stud(x, z) for x in (-10, 10) for z in (-10, 10)] + [tube]
+    for tol in (0.3, -0.3):
+        part, n = walls.ease_walls(brick_2x2(), specs, MM, tol)
+        assert n == 4 and part.is_watertight and len(part.split()) == 1
+        assert reach(part, [10, 21, 10], [1, 0, 0]) == pytest.approx(6 + tol / 2, abs=0.01)
+        assert reach(part, [0, 21, 0], [1, 0, 0]) == pytest.approx(6.0, abs=0.01)      # the tube's bore
+        assert reach(part, [10, 21, 10], [-1, 0, -1]) == pytest.approx(np.hypot(10, 10) - 8, abs=0.02)
+
+
+def test_the_walls_are_left_as_drawn_unless_given_a_number():
+    part = brick_1x1()
+    same, done = fits.cut_clearance(part.copy(), "x", [], MM, 0.2, OVERRIDES)
+    assert done["walls"] == 0 and same.volume == pytest.approx(part.volume)
+    eased, done = fits.cut_clearance(part.copy(), "x", [], MM, 0.2, OVERRIDES, joint_mm={"walls": 0.2})
+    assert eased.volume < part.volume
+
+
+def blade_in_block() -> tuple[trimesh.Trimesh, dict]:
+    """A bar (radius 4) standing 30 out of a block it is held in for 10: its spec runs its whole 40."""
+    part = boolean("union", [box(-10, 10, 30, 50, -10, 10), upright(4.0, 0, 40)])
+    return part, {"kind": "bar", "c": [0.0, 20.0, 0.0], "a": [0.0, 1.0, 0.0], "x": [1.0, 0, 0], "r": 4.0, "len": 40.0}
+
+
+@pytest.mark.parametrize("tol", [0.1, -0.1])
+def test_a_bar_is_made_thinner_where_it_stands_free_and_left_alone_where_it_is_held(tol):
+    part, spec = blade_in_block()
+    lo, hi = joints.free_span(part, spec, MM)
+    assert lo == pytest.approx(-20, abs=0.6) and hi == pytest.approx(10, abs=0.6)
+    out, n = joints.ease_bars(part, [spec], MM, tol)
+    assert n == 1 and out.is_watertight and len(out.split()) == 1
+    for y in (2, 15, 27):
+        assert reach(out, [0, y, -20], [0, 0, 1]) == pytest.approx(20 - (4 - tol), abs=0.01)
+    assert out.bounds[1][1] == pytest.approx(50) and reach(out, [0, 45, -20], [0, 0, 1]) == pytest.approx(10)
+
+
+def test_a_cylinder_of_a_bars_size_that_is_a_bore_or_is_held_all_along_is_no_bar():
+    bore = boolean("difference", [box(-10, 10, 0, 20, -10, 10), upright(4.0, -1, 21)])
+    spec = {"kind": "bar", "c": [0.0, 10.0, 0.0], "a": [0.0, 1.0, 0.0], "r": 4.0, "len": 20.0}
+    assert joints.free_span(bore, spec, MM) is None
+    assert joints.free_span(box(-10, 10, 0, 20, -10, 10), spec, MM) is None
+    assert joints.ease_bars(bore, [spec], MM, 0.1)[1] == 0
+
+
+def test_a_hollow_studs_bore_is_followed_as_far_as_it_runs_and_widened():
+    hilt = boolean("difference", [upright(8.0, 0, 30), upright(4.0, -1, 20)])         # a bore 20 deep from the top
+    spec = {"kind": "barhole", "c": [0.0, 2.0, 0.0], "a": [0.0, 1.0, 0.0], "x": [1.0, 0, 0], "r": 4.0, "len": 4.0}
+    bore = joints.followed_bore(hilt, spec, MM)
+    assert bore is not None and bore["kind"] == "clip"
+    assert bore["len"] == pytest.approx(20, abs=0.6) and bore["c"][1] == pytest.approx(10, abs=0.3)
+    assert joints.followed_bore(upright(8.0, 0, 30), spec, MM) is None                  # a stud filled in
+    out, done = fits.cut_clearance(hilt.copy(), "x", [spec], MM, 0.2, OVERRIDES)
+    assert done["barholes"] == 1
+    for y in (2, 10, 18):
+        assert reach(out, [0, y, 0], [1, 0, 0]) == pytest.approx(4.2, abs=0.01)
+    _, done = fits.cut_clearance(hilt.copy(), "x", [spec], MM, 0.2, OVERRIDES, joint_mm={"barhole": 0.0})
+    assert done["barholes"] == 0
+
+
+def test_a_hands_grip_is_widened_by_its_own_number():
+    a = np.array([0.0, 0.968148, 0.25038])
+    a /= np.linalg.norm(a)
+    hand = trimesh.creation.cylinder(radius=7.0, height=12, sections=128)
+    bore = trimesh.creation.cylinder(radius=4.0, height=14, sections=128)
+    hand = boolean("difference", [hand, bore])
+    hand.apply_transform(trimesh.geometry.align_vectors([0, 0, 1], a))
+    overrides = dict(OVERRIDES, grips={"h": [{"center": [0, 0, 0], "a": a.tolist(), "r": 4.0, "len": 12.0}]})
+    out, done = fits.cut_clearance(hand.copy(), "h", [], MM, 0.2, overrides, joint_mm={"grip": 0.15})
+    assert done["grips"] == 1
+    side = np.cross(a, [1.0, 0, 0])
+    assert reach(out, [0, 0, 0], side) == pytest.approx(4.15, abs=0.01)

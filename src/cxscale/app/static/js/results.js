@@ -153,6 +153,8 @@ function fitText(p) {
   const add = (n, one, many) => { if (n) bits.push(n + " " + (n === 1 ? one : many)); };
   add(p.holes_cleared, "hole", "holes"); add(p.studs_eased, "stud", "studs"); add(p.tubes_eased, "tube", "tubes");
   add(p.teeth_eased, "tooth", "teeth"); add(p.sockets_eased, "socket", "sockets"); add(p.clips_eased, "clip", "clips");
+  add(p.walls_eased, "place on the inside walls", "places on the inside walls"); add(p.bars_eased, "bar", "bars");
+  add(p.barholes_eased, "bar hole", "bar holes"); add(p.grips_eased, "hand grip", "hand grips");
   return bits.join(", ") || "none to ease";
 }
 

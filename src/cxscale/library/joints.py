@@ -19,7 +19,7 @@ import numpy as np
 import trimesh
 
 from cxscale.library import interference
-from cxscale.library.geometry import SAG_MM, boolean, sections_for, subtract, volume
+from cxscale.library.geometry import SAG_MM, boolean, sections_for, subtract, tube, volume
 
 BALL_LDU = 8.0            # the ball (and so the socket cavity) is about this radius
 RAYS = 240                # directions the cavity radius is measured in
@@ -236,3 +236,104 @@ def _narrow(mesh: trimesh.Trimesh, stored: list[dict], mm: float, shrink: float,
     if bores:
         mesh, done["clips"] = interference.fill_bores(mesh, bores, -shrink, edge_mm)
     return mesh, done
+
+
+# -- the holes bars go into, and the bars themselves -------------------------------------------------------------------
+
+BORE_REACH_LDU = 40.0     # how far into a part a bar's bore is followed past the hollow stud that starts it ...
+BORE_STEP_LDU = 0.5       # ... in steps of this, while its axis is free and its wall is round it
+BAR_RING_AT = 1.15        # where, as a share of its radius, the air round a free-standing bar is looked for
+BAR_FREE = 0.35           # ... and at most this share of that ring may be material, all along it
+BAR_STEP_LDU = 0.5        # how finely along a bar the free stretch is looked for ...
+BAR_LEAST_LDU = 4.0       # ... and the least of it that is thinned (a bar's end in a part's body is left alone)
+BAR_MARGIN_LDU = 0.5      # how far outside a bar the cutter that thins it reaches (air only)
+
+
+def _ring(a: np.ndarray) -> np.ndarray:
+    u = np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 1.0, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(a, u)
+    ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    return np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * v
+
+
+def followed_bore(mesh: trimesh.Trimesh, spec: dict, mm: float) -> dict | None:
+    """A hollow stud's bar bore (``spec``: its cylinder, ``a`` pointing into the part) made as long as the bore runs:
+    on into the part while its axis is free and a wall stands round it (a lightsaber hilt's runs on past its stud). A
+    clip-like spec (``clip_cutter``); None when there is no bore (the stud is filled in)."""
+    a = np.asarray(spec["a"], float)
+    c = np.asarray(spec["c"], float) * mm
+    half = float(spec["len"]) * mm / 2
+    ring = _ring(a) * float(spec["r"]) * mm * CLIP_RING_AT
+    if mesh.contains([c])[0]:
+        return None
+    end = c + a * half
+    reach = 0.0
+    while reach < BORE_REACH_LDU * mm:
+        q = end + a * (reach + BORE_STEP_LDU * mm)
+        if mesh.contains([q])[0] or mesh.contains(q + ring).mean() < CLIP_MATERIAL:
+            break
+        reach += BORE_STEP_LDU * mm
+    length = 2 * half + reach
+    top = c - a * half
+    x = np.asarray(spec.get("x", _ring(a)[0]), float)
+    return {"kind": "clip", "c": ((top + a * length / 2) / mm).tolist(), "a": a.tolist(), "x": x.tolist(),
+            "r": float(spec["r"]), "len": length / mm}
+
+
+def free_span(mesh: trimesh.Trimesh, spec: dict, mm: float) -> tuple[float, float] | None:
+    """Where a bar stands free (material on its axis, air round it), as the longest such stretch's ends along ``a``
+    from its middle (mm). None when no stretch is ``BAR_LEAST_LDU`` long: a bar held all along, or no bar here."""
+    a = np.asarray(spec["a"], float)
+    c = np.asarray(spec["c"], float) * mm
+    half = float(spec["len"]) * mm / 2
+    step = BAR_STEP_LDU * mm
+    at = np.arange(-half + step / 2, half, step)
+    if not len(at):
+        return None
+    ring = _ring(a) * float(spec["r"]) * mm * BAR_RING_AT
+    centers = c + at[:, None] * a
+    held = mesh.contains(centers)
+    air = mesh.contains((centers[:, None, :] + ring[None]).reshape(-1, 3)).reshape(len(at), -1).mean(axis=1)
+    free = held & (air <= BAR_FREE)
+    best: tuple[float, float] | None = None
+    start = None
+    for i, ok in enumerate([*free, False]):
+        if ok and start is None:
+            start = i
+        elif not ok and start is not None:
+            lo, hi = at[start] - step / 2, at[i - 1] + step / 2
+            if hi - lo >= BAR_LEAST_LDU * mm - 1e-9 and (best is None or hi - lo > best[1] - best[0]):
+                best = (float(lo), float(hi))
+            start = None
+    return best
+
+
+def _bar_tool(spec: dict, span: tuple[float, float], mm: float, tol: float) -> trimesh.Trimesh:
+    """A ring that takes ``tol`` mm off a bar's side over ``span`` (a cylinder that much wider, below zero)."""
+    r = float(spec["r"]) * mm
+    length = span[1] - span[0]
+    if tol > 0:
+        tool = tube(r + BAR_MARGIN_LDU * mm, r - tol, length, length * 2)
+    else:
+        tool = trimesh.creation.cylinder(radius=r - tol, height=length, sections=sections_for(r - tol))
+    a = np.asarray(spec["a"], float)
+    x = np.asarray(spec.get("x", _ring(a)[0]), float)
+    m = np.eye(4)
+    m[:3, 0], m[:3, 1], m[:3, 2] = x, np.cross(a, x), a
+    m[:3, 3] = np.asarray(spec["c"], float) * mm + a * (span[0] + span[1]) / 2
+    tool.apply_transform(m)
+    return tool
+
+
+def ease_bars(mesh: trimesh.Trimesh, specs: list[dict], mm: float, tol: float) -> tuple[trimesh.Trimesh, int]:
+    """Thin bars by ``tol`` mm all round (thicken them below zero) over the stretch each stands free. Returns (mesh, bars)."""
+    if tol == 0 or not mesh.is_watertight:
+        return mesh, 0
+    spans = [(s, free_span(mesh, s, mm)) for s in specs]
+    bars = [(s, span) for s, span in spans if span is not None]
+    if not bars:
+        return mesh, 0
+    tools = [_bar_tool(s, span, mm, tol) for s, span in bars]
+    out, ok = subtract(mesh, tools) if tol > 0 else interference.union(mesh, tools)
+    return (out, len(bars)) if ok else (mesh, 0)

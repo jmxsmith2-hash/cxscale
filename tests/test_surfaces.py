@@ -53,7 +53,7 @@ def tube_roof() -> trimesh.Trimesh:
 def test_a_stud_loses_half_the_clearance_from_its_outside(tol):
     part = stud_plate()
     cut, done = fits.cut_clearance(part, "x", [stud_spec()], MM, tol, OVERRIDES, edge_mm=EDGE)
-    assert done == {"holes": 0, "studs": 1, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0,
+    assert done == {"holes": 0, "studs": 1, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0,
                     "pins": 0, "mouths": 0, "roofs": 0, "reliefs": 0}
     t = tol * fits.SURFACE_SHARE
     assert part.volume - cut.volume == pytest.approx(np.pi * (36 - (6 - t) ** 2) * (4 - EDGE), rel=0.06)
@@ -64,7 +64,7 @@ def test_a_stud_loses_half_the_clearance_from_its_outside(tol):
 def test_a_tube_loses_half_the_clearance_from_its_outside(tol):
     part = tube_roof()
     cut, done = fits.cut_clearance(part, "x", [tube_spec()], MM, tol, OVERRIDES, edge_mm=EDGE)
-    assert done == {"holes": 0, "studs": 0, "tubes": 1, "teeth": 0, "sockets": 0, "clips": 0,
+    assert done == {"holes": 0, "studs": 0, "tubes": 1, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0,
                     "pins": 0, "mouths": 0, "roofs": 0, "reliefs": 0}
     t = tol * fits.SURFACE_SHARE
     assert part.volume - cut.volume == pytest.approx(np.pi * (64 - (8 - t) ** 2) * (20 - EDGE), rel=0.06)
@@ -105,7 +105,7 @@ def test_a_part_with_both_gets_both_and_stays_closed():
     part = union(box(40, 40, 0, 4), cyl(6, 3, 8),
                  trimesh.boolean.difference([cyl(8, -20, 1), cyl(6, -21, 0)], engine="manifold"))
     cut, done = fits.cut_clearance(part, "x", [stud_spec(4.0), tube_spec()], MM, 0.2, OVERRIDES, edge_mm=EDGE)
-    assert done == {"holes": 0, "studs": 1, "tubes": 1, "teeth": 0, "sockets": 0, "clips": 0,
+    assert done == {"holes": 0, "studs": 1, "tubes": 1, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0,
                     "pins": 0, "mouths": 0, "roofs": 0, "reliefs": 0} and cut.is_watertight
 
 

@@ -591,5 +591,24 @@
     "why": "Technic pin 1/2 with bar 2L: its pin end is drawn by hand (lip of radius 6.5 from x -20 to -18, collar of radius 8 from -2 to 0, slot across Y), exactly as connect.dat would place it along +X"
    }
   ]
+ },
+ "grips": {
+  "3820": [
+   {
+    "center": [
+     0.0,
+     -0.8229,
+     -9.8948
+    ],
+    "a": [
+     0.0,
+     0.968148,
+     0.25038
+    ],
+    "r": 4.0,
+    "len": 12.0,
+    "why": "Minifig hand: its grip holds a bar (a lightsaber hilt), 4 round for 11 LDU along the hand's 14.5 degree angle from LDraw's grip center (3820's own note), open on one side"
+   }
+  ]
  }
 }

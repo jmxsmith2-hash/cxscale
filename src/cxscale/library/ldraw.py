@@ -75,6 +75,10 @@ SOCKET_PRIMS = {"joint8socket1.dat": "socket", "joint8socket2.dat": "socket"}
 CLIP = re.compile(r"clip\d+\.dat")          # the clip primitives; each holds a bar in a bore of radius 4 LDU
 BORE = re.compile(r"\d+-\d+cyl[io]\.dat")  # a (partial) cylinder primitive: the bore is one of these in a clip
 BORE_RADIUS, BORE_LENGTH = 4.0, 8.0          # a bar is 4 LDU in radius; a clip is 8 LDU wide
+# A whole round cylinder (open, inside or closed): a hollow stud's bar bore (stud2, stud2a ...: 4 round and 4 deep, a
+# bar's size, so a lightsaber's blade goes in its hilt's) or, drawn by a part itself, a thin bar (a blade, an antenna)
+WHOLE_CYLINDER = re.compile(r"4-4cyl[ioc]\.dat")
+BAR_LEAST_LDU = 4.0       # a bar is at least this long
 CLOTH = "Sheet Fabric"          # LDraw's category of a cloth part (a cape, a skirt, a sail) ...
 WORN_CLOTH = ("Minifig Neckwear", "Minifig Hipwear", "Minifig Accessory")     # ... or of one a figure wears, named "Cloth"
 CLOTH_WORD = re.compile(r"\bcloth\b", re.IGNORECASE)         # (not "Loincloth": a printed plastic hip)
@@ -135,6 +139,15 @@ def part_candidates(pid: str) -> list[str]:
     return out
 
 
+def _is_bar(ref: str, m: np.ndarray) -> bool:
+    """A whole round cylinder placed with a bar's radius and at least ``BAR_LEAST_LDU`` long (round, not an ellipse)."""
+    base = ref.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    if not WHOLE_CYLINDER.fullmatch(base):
+        return False
+    rx, rz, h = (float(np.linalg.norm(m[:3, i])) for i in (0, 2, 1))
+    return abs(rx - BORE_RADIUS) < 0.1 and abs(rz - BORE_RADIUS) < 0.1 and h >= BAR_LEAST_LDU
+
+
 def hole_kind(ref: str) -> str | None:
     """``round`` or ``axle`` when a sub-file name is a hole primitive; the longest prefix wins."""
     base = ref.replace("\\", "/").rsplit("/", 1)[-1].lower()
@@ -190,7 +203,7 @@ class Library:
         self._laid: dict[str, dict[bytes, list[np.ndarray] | None]] = {}   # ... and how, for ``load_painted``
         self._seams = True                              # while a part loads: fill the seams (``_closed``)
         self._resolved: dict[str, Path | None] = {}
-        self._bores: dict[Path, np.ndarray | None] = {}
+        self._bores: dict[object, np.ndarray | None] = {}      # a clip's bore by its file; a stud's bar bore by ("bar", file)
         self._colors: dict[int, tuple[str, str]] | None = None
         self._stickers: dict[Path, bool] = {}
         self._read: set[Path] | None = None             # while ``cut_facts`` loads a part: every file it reads
@@ -673,6 +686,29 @@ class Library:
             self._bores[path] = found
         return self._bores[path]
 
+    def _bar_bore(self, path: Path) -> np.ndarray | None:
+        """The placement, inside a stud primitive, of the whole cylinder of a bar's radius that is its bore (a
+        hollow stud's); None for a solid stud."""
+        if self._read is not None:
+            self._read.add(path)
+        key = ("bar", path)
+        if key not in self._bores:
+            found = None
+            try:
+                lines = path.read_text(encoding="latin-1").splitlines()
+            except OSError:
+                lines = []
+            for raw in lines:
+                t = raw.split()
+                if len(t) >= 15 and t[0] == "1" and WHOLE_CYLINDER.fullmatch(" ".join(t[14:]).lower()):
+                    s = _placement(t)
+                    if (abs(np.linalg.norm(s[:3, 0]) - BORE_RADIUS) < 0.1 and abs(np.linalg.norm(s[:3, 2]) - BORE_RADIUS) < 0.1
+                            and np.linalg.norm(s[:3, 1]) > 0.5):
+                        found = s
+                        break
+            self._bores[key] = found
+        return self._bores[key]
+
     def _round_info(self, path: Path, lines: list[str]) -> tuple[str, float, int] | None:
         """(how to round it, its largest radius in its own frame, segments in its full circle) for a circle
         primitive; None for any other file."""
@@ -792,6 +828,10 @@ class Library:
                         holes.append(("clip", m @ bore))
                 elif kind:
                     holes.append((kind, m.copy()))
+                    if kind == "stud" and p and (bore := self._bar_bore(p)) is not None:
+                        holes.append(("barhole", m @ bore))    # a hollow stud: a bar goes in it
+                elif path.parent.name.lower() not in PRIMITIVE_DIRS and _is_bar(ref, m):
+                    holes.append(("bar", m.copy()))          # a part's own round cylinder of a bar's size
                 if p and codes is None and self._is_sticker(p):
                     continue        # a sticker on a part adds its colors (load_painted), not its paper-thin slab
                 if p:
