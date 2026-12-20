@@ -33,7 +33,7 @@ from cxscale.library import orient, paint
 from cxscale.library.build import PAINT_SLACK_MM, PartBuilder
 from cxscale.library.geometry import compose, is_solid, load_mesh, manifold, mesh_of, volume
 from cxscale.library.voxel import fine_voxel
-from cxscale.minifigure import body, custom, knob, photo
+from cxscale.minifigure import body, custom, knob, photo, wrist
 from cxscale.outputs import estimate
 from cxscale.outputs.threemf import Filament, MeshBlock, Plate, mesh_block
 from cxscale.sets import colors, print_colors
@@ -509,6 +509,10 @@ def build_minifigure(spec: MinifigureSpec, builder: PartBuilder | None = None, s
         for slot in ("arm_left", "arm_right"):      # first: the torso's room is cut for the pins as they print
             if slot in meshes:
                 snaps = knob.printable(meshes[slot], corner[slot], mm, tol.mm, slot == "arm_left")
+                meshes[slot] = meshes[slot] if snaps is None else snaps
+        for slot in ("hand_left", "hand_right"):    # and the hands' posts, so the arms' bores get a groove to click into
+            if slot in meshes:
+                snaps = wrist.printable(meshes[slot], corner[slot], mm, tol.mm)
                 meshes[slot] = meshes[slot] if snaps is None else snaps
         for socket, plug in body.JOINTS:
             if socket not in meshes or plug not in meshes:

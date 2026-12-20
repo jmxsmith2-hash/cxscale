@@ -15,6 +15,10 @@ Any mini figure at 1x to 10x, printed in filament, with no 3D model of your own 
 - **Arms that snap in.** LDraw draws the arm's pin as it is molded, with a barb only thin ABS can squeeze through the
   torso's hole. The printed pin's barb is 0.1 mm over its hole, on three fingers that bend (`minifigure/knob.py`): push
   the arm straight in until it clicks; it turns and stays in.
+- **Hands that click in.** LDraw's hand has a plain post in a bore of the same size, which a printed hand slides
+  straight out of. From 2x up, the post gets a barb 0.1 mm over the arm's bore after a long taper from its tip, on four
+  fingers that bend, and the arm's bore a groove for it (`minifigure/wrist.py`): push the hand in until it clicks; it
+  turns all the way round and doesn't fall out.
 - **Arms and hands without flats.** LDraw draws them by hand with flat faces, which show when they are scaled up. The
   standard arm is made afresh from its true curves, and the hand from its own shape blurred smooth with a round cuff
   (`library/smooth.py`); the pin, the hand's hole, the grip, the gap between the fingers, the post and the side against
