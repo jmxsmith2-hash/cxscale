@@ -547,7 +547,7 @@ def build_set(s: SetDef, scale: float, tol: Tolerance | None = None, builder: Pa
                 "file_3mf": fn, "dims_mm": dims, "holes_cleared": r.holes_cleared, "orientation": how,
                 "studs_eased": r.studs_eased, "tubes_eased": r.tubes_eased,
                 "teeth_eased": r.teeth_eased, "sockets_eased": r.sockets_eased,
-                "clips_eased": r.clips_eased, "walls_eased": r.walls_eased, "bars_eased": r.bars_eased,
+                "clips_eased": r.clips_eased, "walls_eased": r.walls_eased, "tubeholes_eased": r.tubeholes_eased, "bars_eased": r.bars_eased,
                 "barholes_eased": r.barholes_eased, "grips_eased": r.grips_eased, "watertight": r.watertight, "joints_cut": joints_cut.get(p.id, []),
                 "fits_bed": estimate.fits_bed(dims, settings.bed_mm) or _fits_bed_across(block, size, settings),
                 "supports": supports, "brim": brim, "support_mm2": round(stance.support_mm2, 1),

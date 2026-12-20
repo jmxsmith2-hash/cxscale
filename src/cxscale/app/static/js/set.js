@@ -89,11 +89,12 @@ function render() {
   scopeSel.value = scope;
   // each part of a brick can have a clearance of its own, in mm a wall: in this set, or on the printer in use (the
   // set's comes first), at this scale or every scale as chosen above (``core.tolerance.JOINTS``)
-  const FIT_GROUPS = [["Bricks", ["studs", "tubes", "walls"]], ["Technic", ["pin", "axle", "teeth"]],
+  const FIT_GROUPS = [["Bricks", ["studs", "tubes", "tubehole", "walls"]], ["Technic", ["pin", "axle", "teeth"]],
     ["Clips, bars and balls", ["clip", "ball", "bar", "barhole", "grip"]], ["Mini figures", ["minifigure", "hips", "neck"]]];
   const FIT_HINTS = {
     studs: "The studs on top. A stud takes off half its number, so it meets a tube or wall with the average of the two as its gap.",
-    tubes: "The tubes and posts under a brick that the studs push between, and the hole a stud goes into under a round 1 x 1.",
+    tubes: "The outside of the tubes and posts under a brick, which the studs push between.",
+    tubehole: "The hole inside each tube, which a stud goes into under a round 1 x 1, a jumper, or half a stud off. It takes the tubes number unless you give one.",
     walls: "A brick's inside walls, which the studs press against too. They take the tubes number unless you give one.",
     pin: "Technic pin holes. Pins hard to push in want more; loose ones less.",
     axle: "Technic axle holes. Wheels that wobble want less.",
@@ -729,7 +730,7 @@ function jumpBar(targets) {
   return nav;
 }
 
-const JOINT_NAMES = { studs: "Studs and tube", tubes: "Tubes, on your studs", walls: "Inside walls, on your studs", teeth: "Gear teeth", barhole: "Bar holes (lightsaber blade)", grip: "Hand grips (lightsaber hilt)", pin: "Pin", axle: "Axle", clip: "Clip and bar", ball: "Ball and socket", minifigure: "Mini figure arms and hands", hips: "Mini figure hips", neck: "Mini figure neck", hold: "Pin hold" };
+const JOINT_NAMES = { studs: "Studs and tube", tubes: "Tubes, on your studs", tubehole: "Tube holes, on a 1 x 1 stud", walls: "Inside walls, on your studs", teeth: "Gear teeth", barhole: "Bar holes (lightsaber blade)", grip: "Hand grips (lightsaber hilt)", pin: "Pin", axle: "Axle", clip: "Clip and bar", ball: "Ball and socket", minifigure: "Mini figure arms and hands", hips: "Mini figure hips", neck: "Mini figure neck", hold: "Pin hold" };
 const FIT_STEPS = { 5: ["snug", "tight", "easy", "normal", "loose"], 3: ["tight", "easy", "normal"] };
 async function fitTestPanel(out) {
   let info;

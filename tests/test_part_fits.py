@@ -179,6 +179,8 @@ def test_every_part_has_a_name_and_a_default():
     assert tolerance.default_mm("bar", Tolerance.LOOSE) == 0
     assert tolerance.default_mm("walls", Tolerance.LOOSE) == 0.3                  # the walls follow the tubes
     assert tolerance.default_mm("walls", Tolerance.LOOSE, {"tubes": 0.12}) == 0.12
+    assert tolerance.default_mm("tubehole", Tolerance.LOOSE) == 0.3                # and so do the tubes' holes
+    assert tolerance.default_mm("tubehole", Tolerance.LOOSE, {"tubes": -0.1}) == -0.1
     assert tolerance.default_mm("barhole", Tolerance.LOOSE) == 0.3
     assert tolerance.default_mm("neck", Tolerance.ZERO, {"minifigure": 0.1}) == 0.1
     assert tolerance.default_mm("neck", Tolerance.ZERO) == tolerance.MIN_FIGURE_MM

@@ -401,7 +401,7 @@ cxscale fit-test --scale 3.24                 # each joint at five clearances, n
 cxscale fit-test --scale 6 --joints studs,pin --clearances tight,easy,normal --plan   # what it would take
 cxscale fit-test --scale 3.24 --pick 3        # number 3 fit best: keep it for this printer at 3.24x
 cxscale fit-test --scale 3.24 --pick 4 --joint pin   # ... but pins fit best at 4: they get their own
-cxscale fit-test --scale 3.24 --joints tubes,walls,teeth,barhole,grip   # the parts with their own number, on your studs
+cxscale fit-test --scale 3.24 --joints tubes,tubehole,walls,teeth,barhole,grip   # the parts with their own number, on your studs
 
 # Printers
 cxscale printer                               # the printers and what their fit tests chose

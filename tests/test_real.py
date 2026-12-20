@@ -91,13 +91,32 @@ def test_the_inside_walls_move_back_where_a_stud_goes_by_the_tubes_number(builde
     assert (eased.studs_eased, eased.tubes_eased) == (drawn.studs_eased, drawn.tubes_eased)
 
 
+@pytest.mark.parametrize("pid,bores", [("3003", 1), ("3001", 3), ("3941", 1), ("2357", 0)])
+def test_each_tube_hole_a_stud_has_room_in_is_widened_by_the_tubes_share(builder, pid, bores):
+    """A 2 x 2's tube between its studs, a 2 x 4's three, a round 2 x 2's short tube under its axle hole; a corner
+    brick's solid posts have none."""
+    import numpy as np
+    import trimesh
+
+    drawn = builder.build([pid], 3, Tolerance.NORMAL, joints={"tubehole": 0.0})[0]
+    r = builder.build([pid], 3, Tolerance.NORMAL)[0]
+    assert r.status == "ok" and r.watertight and drawn.tubeholes_eased == 0 and r.tubeholes_eased == bores
+    if pid in ("3003", "3941"):                                 # the tube is in the middle
+        m = trimesh.load(r.file)
+        c = -np.array(r.corner_mm)
+        c[1] = m.bounds[1][1] - 2 * 1.2
+        near = [np.linalg.norm(m.ray.intersects_location([c], [[np.cos(a), 0, np.sin(a)]])[0] - c, axis=1).min()
+                for a in np.radians([30, 60, 120, 150, 210, 240, 300, 330])]       # (between an axle hole's arms)
+        assert np.mean(near) == pytest.approx(6 * 1.2 + 0.1, abs=0.01)
+
+
 @pytest.mark.parametrize("pid", ["4073", "3062b", "98138"])      # round 1 x 1 plate (a tube), brick and tile (antistuds)
 def test_a_round_1x1_opens_where_the_stud_below_goes_in_by_the_tubes_share(builder, pid):
     import numpy as np
     import trimesh
 
     r = builder.build([pid], 3, Tolerance.NORMAL)[0]
-    assert r.status == "ok" and r.watertight and r.tubes_eased == 1
+    assert r.status == "ok" and r.watertight and r.tubeholes_eased == 1
     m = trimesh.load(r.file)
     c = np.array([0.0, 0.0, 0.0]) - np.array(r.corner_mm)
     c[1] = m.bounds[1][1] - 2 * 1.2                           # 2 LDU up into it from below, at 3x

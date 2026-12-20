@@ -53,7 +53,7 @@ def tube_roof() -> trimesh.Trimesh:
 def test_a_stud_loses_half_the_clearance_from_its_outside(tol):
     part = stud_plate()
     cut, done = fits.cut_clearance(part, "x", [stud_spec()], MM, tol, OVERRIDES, edge_mm=EDGE)
-    assert done == {"holes": 0, "studs": 1, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0,
+    assert done == {"holes": 0, "studs": 1, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0, "tubeholes": 0,
                     "pins": 0, "mouths": 0, "roofs": 0, "reliefs": 0}
     t = tol * fits.SURFACE_SHARE
     assert part.volume - cut.volume == pytest.approx(np.pi * (36 - (6 - t) ** 2) * (4 - EDGE), rel=0.06)
@@ -63,8 +63,9 @@ def test_a_stud_loses_half_the_clearance_from_its_outside(tol):
 @pytest.mark.parametrize("tol", [0.1, 0.3])
 def test_a_tube_loses_half_the_clearance_from_its_outside(tol):
     part = tube_roof()
-    cut, done = fits.cut_clearance(part, "x", [tube_spec()], MM, tol, OVERRIDES, edge_mm=EDGE)
-    assert done == {"holes": 0, "studs": 0, "tubes": 1, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0,
+    cut, done = fits.cut_clearance(part, "x", [tube_spec()], MM, tol, OVERRIDES, edge_mm=EDGE,
+                                   joint_mm={"tubehole": 0.0})          # (its hole has a number of its own)
+    assert done == {"holes": 0, "studs": 0, "tubes": 1, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0, "tubeholes": 0,
                     "pins": 0, "mouths": 0, "roofs": 0, "reliefs": 0}
     t = tol * fits.SURFACE_SHARE
     assert part.volume - cut.volume == pytest.approx(np.pi * (64 - (8 - t) ** 2) * (20 - EDGE), rel=0.06)
@@ -105,7 +106,7 @@ def test_a_part_with_both_gets_both_and_stays_closed():
     part = union(box(40, 40, 0, 4), cyl(6, 3, 8),
                  trimesh.boolean.difference([cyl(8, -20, 1), cyl(6, -21, 0)], engine="manifold"))
     cut, done = fits.cut_clearance(part, "x", [stud_spec(4.0), tube_spec()], MM, 0.2, OVERRIDES, edge_mm=EDGE)
-    assert done == {"holes": 0, "studs": 1, "tubes": 1, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0,
+    assert done == {"holes": 0, "studs": 1, "tubes": 1, "teeth": 0, "sockets": 0, "clips": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0, "tubeholes": 1,
                     "pins": 0, "mouths": 0, "roofs": 0, "reliefs": 0} and cut.is_watertight
 
 
@@ -206,7 +207,7 @@ def filleted_roof() -> trimesh.Trimesh:
 def test_a_filleted_tube_is_eased_but_not_its_web(tol):
     part = filleted_roof()
     spec = dict(tube_spec(), kind="ftube", fillets=[[1.0, 0.0, 0.0]])
-    cut, done = fits.cut_clearance(part, "x", [spec], MM, tol, OVERRIDES, edge_mm=EDGE)
+    cut, done = fits.cut_clearance(part, "x", [spec], MM, tol, OVERRIDES, edge_mm=EDGE, joint_mm={"tubehole": 0.0})
     assert done["tubes"] == 1 and cut.is_watertight
     t = tol * fits.SURFACE_SHARE
     # the free outside, at angles away from the web, is r - t
