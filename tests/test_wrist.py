@@ -77,3 +77,38 @@ def test_another_kind_of_hand_or_a_small_one_is_left_as_it_is():
     small = mm_per_ldu(1.5)
     assert wrist.printable(*hand(small), small, 0.2) is None                     # fingers too thin to print
     assert wrist.barb_radius(0.4, 0.3) == wrist.POST_R + wrist.MOST_OVER
+
+
+@pytest.mark.parametrize("arm_cut", [True, False])
+def test_a_hand_keeps_its_barb_only_when_its_arm_was_cut_for_it(tmp_path, monkeypatch, arm_cut):
+    """The barb is wider than a plain bore, so a hand whose arm could not be cut is left as LDraw draws it."""
+    from types import SimpleNamespace
+
+    from cxscale.core.tolerance import Tolerance
+    from cxscale.library.build import PartResult
+    from cxscale.sets import minifigures
+
+    def built(pid, name):
+        f = tmp_path / f"{pid}.stl"
+        trimesh.creation.box((4, 4, 4)).export(f)
+        return PartResult(pid=pid, name=name, file=str(f), corner_mm=[0, 0, 0])
+
+    res = {"3818": built("3818", "Minifig Arm Right"), "3820": built("3820", "Minifig Hand")}
+    barbed = str(tmp_path / "barbed.stl")
+    monkeypatch.setattr(minifigures, "_snap_post", lambda r, *a: r.model_copy(update={"file": barbed}))
+
+    def cut_all(cuts, results, builder, scale):
+        assert [pp for pp, file, _, _ in cuts["3818"][1]] == ["3820"] and cuts["3818"][1][0][1] == barbed
+        if arm_cut:
+            cuts["3818"][0].parent.mkdir(parents=True, exist_ok=True)
+            trimesh.creation.box((4, 4, 4)).export(cuts["3818"][0])
+        return {"3818": ["3820"] if arm_cut else []}
+
+    monkeypatch.setattr(minifigures, "_cut_all", cut_all)
+    builder = SimpleNamespace(library=None, part_dir=lambda *a: tmp_path / "parts")
+    out, cut_for, warnings = minifigures.cut_joints(res, builder, 3, Tolerance.NORMAL)
+    if arm_cut:
+        assert out["3820"].file == barbed and cut_for == {"3818": ["3820"]} and not warnings
+    else:
+        assert out["3820"] == res["3820"] and out["3818"] == res["3818"] and cut_for == {}
+        assert len(warnings) == 2 and "3820" in warnings[1] and "clicks in" in warnings[1]

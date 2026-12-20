@@ -100,6 +100,23 @@ def test_a_set_build_cuts_each_part_with_the_sets_number_first(tmp_path):
     r = build_set(s, 1, builder=b)
     assert r.clearance == "normal" and r.joint_clearances == {"walls": 0.1, "pin": 0.25, "teeth": 0.12}
     assert "-walls0.1-pin0.25-teeth0.12-" in str(b.part_dir(1, Tolerance.NORMAL, r.joint_clearances))
+    loose = build_set(s, 1, Tolerance.LOOSE, builder=b)      # a clearance given: the printer's pins are left out
+    assert loose.clearance == "loose" and loose.joint_clearances == {"walls": 0.1, "teeth": 0.12}
+
+
+def test_the_command_line_build_with_a_clearance_keeps_the_sets_own_part_numbers(tmp_path, capsys, monkeypatch):
+    from cxscale.sets import run
+
+    from .test_plates import builder, small_set
+
+    st.use_printer("P2S PLA")
+    st.set_fit([1], "pin", 0.25)
+    store.save(small_set().model_copy(update={"fits": {"tubes": 0.12}}))
+    b = builder(tmp_path)
+    real = run.build_set
+    monkeypatch.setattr(run, "build_set", lambda *a, **k: real(*a, **{**k, "builder": b}))
+    code, out = _cli(capsys, "build", "demo", "--scale", "1", "--clearance", "tight", "--no-plates", "--no-instructions")
+    assert code == 0 and "clearance tight (0.1 mm, tubes 0.12 mm)" in out
 
 
 def test_the_window_sets_a_parts_number_in_a_set_and_on_the_printer(tmp_path):

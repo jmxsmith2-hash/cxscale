@@ -121,6 +121,7 @@ def cut_joints(results: dict[str, PartResult], builder: PartBuilder, scale: floa
             for pid in by_slot.get(slot, []):
                 results[pid] = _snap_pin(results[pid], slot == "arm_left", folder, builder, scale,
                                          joint_mm(tol, joints))
+    unsnapped = dict(results)       # each part before it was snapped, for a hand whose arm cannot take its barb
     if by_slot.get("arm_left") or by_slot.get("arm_right"):    # and the hands: the arms' bores get a groove for them
         for pid in dict.fromkeys(by_slot.get("hand_left", []) + by_slot.get("hand_right", [])):
             results[pid] = _snap_post(results[pid], folder, builder, scale, joint_mm(tol, joints))
@@ -159,7 +160,23 @@ def cut_joints(results: dict[str, PartResult], builder: PartBuilder, scale: floa
                                        "area_mm2": round(float(mesh.area), 1),
                                        "watertight": bool(mesh.is_watertight), "tris": int(len(mesh.faces))})
         cut_for[sp] = list(dict.fromkeys(done))
+    for hand in _barbs_without_a_groove(pairs, results, unsnapped, cut_for):
+        out[hand] = unsnapped[hand]
+        warnings.append(f"{hand} {results[hand].name}: an arm's room could not be cut for it, so it is left without "
+                        "the post that clicks in (it would be too wide to go in)")
     return out, cut_for, warnings
+
+
+ARM_HAND = {("arm_left", "hand_left"), ("arm_right", "hand_right")}
+
+
+def _barbs_without_a_groove(pairs: list[tuple[str, str, str, str]], results: dict[str, PartResult],
+                            unsnapped: dict[str, PartResult], cut_for: dict[str, list[str]]) -> list[str]:
+    """The hands given a barb (their file is no longer the one they were built with) that an arm they go into was
+    not cut for: that arm's bore is plain, and the barb is wider than it."""
+    snapped = {pp for _, _, _, pp in pairs if results[pp].file != unsnapped[pp].file}
+    return [hand for hand in sorted(snapped)
+            if any(pp == hand and hand not in cut_for.get(sp, []) for s, p, sp, pp in pairs if (s, p) in ARM_HAND)]
 
 
 def _snap_pin(r: PartResult, left: bool, folder: Path, builder: PartBuilder, scale: float, gap: float) -> PartResult:

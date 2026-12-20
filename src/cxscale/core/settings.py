@@ -392,9 +392,12 @@ def bambu_studio(settings: Settings | None = None) -> Path | None:
 
 
 def set_clearance(scale: float, tol: Tolerance | None, joint: str | None = None) -> Settings:
-    """The printer in use fits ``tol`` best at ``scale`` (from a fit test); None forgets it. That is for every
-    joint, and forgets what each joint the fit test tries that follows it was given on its own (not the walls); with ``joint`` it is for that joint alone (the fit
-    test's ``studs`` for the tubes too: its stud plate and tube cap share the number)."""
+    """The printer in use fits ``tol`` best at ``scale`` (from a fit test); None forgets it.
+
+    Without ``joint`` it is for every joint, and the numbers that the fit test's joints were given on their own are
+    forgotten, but not those of the parts the number for all doesn't touch (the walls, a bar). With ``joint`` it is for
+    that joint alone; the fit test's ``studs`` goes to the tubes too, since its stud plate and tube cap share it.
+    """
     if joint is not None:
         check_joint(joint)
         mm = None if tol is None else tol.mm
