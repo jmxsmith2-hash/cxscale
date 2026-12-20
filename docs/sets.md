@@ -326,7 +326,17 @@ Joints often fit best at different numbers: studs at 2 and pins at 3, say. Then 
 (`cxscale fit-test --scale 3.24 --pick 3 --joint pin`, or **Or a number for each joint** in the window). Each
 of those joints is then cut with its own clearance (the stud plate and tube cap's number goes to both the studs and
 the tubes). Everything else gets the number for every joint (`joint_clearance_by_scale` in `settings.json`, in mm).
-Picking one number for every joint again forgets the tested joints' own. A build with a clearance given
+Picking one number for every joint again forgets the tested joints' own (not the inside walls', which the number
+for every joint doesn't touch).
+
+The parts with a number of their own have rows too, made only when asked for (`--joints tubes,walls,teeth,barhole,grip`,
+or their boxes in the window): numbered tube caps on a stud plate, numbered 1 x 1 wall cups (a brick's underside with
+only its walls cut) on a 1 x 1 stud, two numbered 8 tooth gears (the number on a knob on top) on a board with two
+posts one stud apart, numbered bar holes (a hollow stud's bore) for a blade and numbered hand grips for a hilt. What
+is tried in them is cut with the number builds use now for its other side: the stud plate and the 1 x 1 stud with
+your studs number, the blade and the hilt with your bar number, the board's posts your pin number thinner than a
+gear's hole so the gears turn. So pick the studs (and set the bar, if you thin it) first; then `--pick N --joint walls`
+keeps the number for the walls alone. A build with a clearance given
 (`--clearance`) uses that one clearance for everything. A set with its own choice at that scale uses it for everything
 but the parts that have a number of their own: so a set at Firm, on a printer with Loose pins, gets Firm studs and
 Loose Technic holes.

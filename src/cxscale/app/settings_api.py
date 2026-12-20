@@ -284,6 +284,7 @@ def last_fit_test(scale: float, joints: str = "", clearances: str = "") -> dict[
     except ValueError as e:
         raise HTTPException(400, str(e)) from None
     return {"fit_test": r.model_dump() if r else None, "plan": plan, "joints": list(fittest.ROWS),
+            "default_joints": list(fittest.DEFAULT_ROWS),
             "ladder": [t.value for t in fittest.LADDER]}
 
 

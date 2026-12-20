@@ -871,7 +871,8 @@ def parser() -> argparse.ArgumentParser:
     sp.add_argument("--clearances", type=lambda t: [_tol(c) for c in t.split(",")], default=None,
                     help="the clearances to try, like tight,easy,normal (default snug,tight,easy,normal,loose)")
     sp.add_argument("--joints", type=lambda t: [j.strip() for j in t.split(",")], default=None,
-                    help=f"only these: {', '.join(TESTED_JOINTS)}, hold (default all; at big scales each is a lot of filament)")
+                    help=f"only these: {', '.join(TESTED_JOINTS)}, hold (default all but tubes, walls, teeth, barhole and grip; "
+                         "at big scales each is a lot of filament)")
     sp.add_argument("--plan", action="store_true", help="only say what it would take")
     sp.add_argument("--pick", type=int, default=None, metavar="N",
                     help="keep number N of the last fit test at this scale for the printer in use")
