@@ -13,6 +13,23 @@
 
 ### New
 
+- **A clearance for each part of a brick.** Studs, the tubes under bricks, the holes inside the tubes, the inside
+  walls, pin holes, axle holes, gear teeth, clips, ball sockets, thin bars (a lightsaber's blade), bar holes (its
+  hilt), hand grips and a mini figure's joints can each have their own number, any mm from -0.30 to 0.30. They are
+  in a folded **More fit settings** section on a set's Size and fit card, and `cxscale clearance SET MM --part
+  PART`. The printer keeps one per scale; a set can keep its own for every scale or for one scale, and the set's
+  number comes first. The tube holes and the inside walls take the tubes' number until given their own, so square
+  1 x 1s fit like the rest; thin bars are as drawn until given one. Numbers saved before as preset names are read
+  as mm.
+- **Fit test rows for those parts.** Asked for (`cxscale fit-test --joints tubes,tubehole,walls,teeth,barhole,grip`
+  or the boxes in the window), the fit test also prints numbered tube caps, tube holes, 1 x 1 wall cups, pairs of
+  gears, bar holes for a blade and hand grips for a hilt. Each is tried with a piece cut with the number in use now
+  for its other side.
+- **Hands that click into the arms and turn there.** From 2x up a mini figure's hand gets a barb on its post and the
+  arm's bore a groove for it, so a printed hand turns but doesn't slide out. A hand whose arm couldn't be cut for it
+  is left as LDraw draws it, with a warning.
+- **Round 1 x 1s take the stud below.** The hole a round 1 x 1 plate, brick or tile sits on a stud with is widened
+  too, so it isn't tighter than the rest. Every tube hole a stud has room in is widened the same way.
 - **A Windows installer.** `CXscale-Setup-VERSION.exe` brings its own Python, so nothing has to be installed
   first. It installs for one user with no administrator rights, adds CXscale to the Start menu and the desktop, and
   can be removed from Settings → Apps; sets and builds stay in `%USERPROFILE%\.cxscale`. It holds the package
