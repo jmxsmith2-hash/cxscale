@@ -324,13 +324,24 @@ printer at that scale.
 
 Joints often fit best at different numbers: studs at 2 and pins at 3, say. Then keep a number for each
 (`cxscale fit-test --scale 3.24 --pick 3 --joint pin`, or **Or a number for each joint** in the window). Each
-of those joints is then cut with its own clearance: studs (with their tubes and posts), pin holes, axle holes,
-clip bores, ball sockets, a mini figure's shoulders and wrists, its hips and its neck. Everything else, gear teeth among them, gets the number for
-every joint (`joint_clearance_by_scale` in `settings.json`). Picking one number for every joint again forgets
-the joints' own. A build with a clearance given (`--clearance`)
-uses that one clearance for everything. A set with its own choice at that scale uses it for everything but the
-joints that have a number of their own: so a set at Firm, on a printer with Loose pins, gets Firm studs and
+of those joints is then cut with its own clearance (the stud plate and tube cap's number goes to both the studs and
+the tubes). Everything else gets the number for every joint (`joint_clearance_by_scale` in `settings.json`, in mm).
+Picking one number for every joint again forgets the tested joints' own. A build with a clearance given
+(`--clearance`) uses that one clearance for everything. A set with its own choice at that scale uses it for everything
+but the parts that have a number of their own: so a set at Firm, on a printer with Loose pins, gets Firm studs and
 Loose Technic holes.
+
+**A clearance for each part of a brick.** Any of these can have its own number, in mm a wall from -0.3 to 0.3 in
+steps of 0.01, on the printer at a scale or in a set (the set's comes first, its number for one scale before its
+number for every scale): the `studs`, the `tubes` and posts under bricks, the brick's inside `walls` the studs press
+against, `pin` and `axle` holes, gear `teeth` (and racks and worms), `clip` bores, `ball` sockets, thin `bar`s (a
+lightsaber, an antenna), the `barhole`s they go in (a blade into its hilt), a hand's `grip` (a hilt in the hand), and a
+mini figure's shoulders and wrists (`minifigure`), `hips` and `neck`. Studs, tubes and walls each take half their
+number off their side, so a stud has the average of its number and the tube's or wall's as its gap; teeth take half
+off each flank; holes widen by the whole number and a bar thins by it. The walls and bars are as LDraw draws them
+until given a number; the rest follow the clearance for everything. In the window it is **More fit settings** on
+the **Size and fit** card; on the command line `cxscale clearance SET 0.12 --part tubes [--scale 3.24]` for a set
+(`clear` forgets it) and `cxscale printer clearance 0.12 --scale 3.24 --joint tubes` for the printer.
 
 The mini figure sockets are cut the way a set's mini figure joints are (`minifigure.figure.make_room`): a plug grown by
 the clearance is taken out of a block. There are three, as LDraw draws them: the arm pin (2.5 LDU round, the

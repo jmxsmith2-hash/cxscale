@@ -58,8 +58,9 @@ filament.</sub></p>
 - 🧱 **Every LDraw part, any scale.** 1x to 10x in steps of 0.5, plus 3.24x. That's about 10,600 shapes,
   printed and stickered parts included.
 - 🎯 **Fit that's tuned to your printer.** Choose a clearance from -0.3 mm (a press fit) to 0.3 mm (loose), and
-  another for Technic pins and axles if they like it different. A printable **fit test** finds the one your
-  printer likes, and it is used for every build after that.
+  give any part of a brick its own number if it likes it different: studs, tubes, inside walls, pin and axle holes,
+  gear teeth, clips, bars and bar holes, a hand's grip, a mini figure's joints. A printable **fit test** finds the
+  one your printer likes, and it is used for every build after that.
 - 🖨️ **Plates ready to print.** Each plate holds one color, so there are no filament changes. Every part
   stands the best way up. Parts too big for the bed go on the diagonal or are cut into pinned pieces. Projects
   use your Bambu Lab printer's own presets.

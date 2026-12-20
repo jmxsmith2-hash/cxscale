@@ -117,6 +117,24 @@ def set_clearance(set_id: str, body: ClearanceBody) -> dict[str, Any]:
     return _summary(s)
 
 
+class SetFitBody(BaseModel):
+    joint: str                        # a part of a brick (core.tolerance.JOINTS)
+    mm: float | str | None = None     # mm a wall, or a preset's name; None: the printer's again
+    scale: float | None = None        # None: for every scale without its own
+
+
+@router.put("/api/sets/{set_id}/part-fit")
+def set_part_fit(set_id: str, body: SetFitBody) -> dict[str, Any]:
+    """One part of a brick's own clearance in a set, which comes before the printer's for that part."""
+    try:
+        s = store.set_fit(set_id, body.joint, body.mm, None if body.scale is None else check_scale(body.scale))
+    except store.UnknownSet:
+        raise HTTPException(404, "no such set") from None
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
+    return _summary(s)
+
+
 @router.put("/api/sets/{set_id}/plain")
 def set_plain(set_id: str, body: PlainBody) -> dict[str, Any]:
     """Print one of a set's parts plain (its printed pattern left off), or with its pattern again."""

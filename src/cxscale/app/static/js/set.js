@@ -87,27 +87,93 @@ function render() {
     el("option", { value: "this", textContent: "Just this scale" }),
     el("option", { value: "all", textContent: "Every scale without its own" }));
   scopeSel.value = scope;
-  // Technic pins and axles can have a clearance of their own: the printer's, at each scale
-  const techSeg = el("div", { className: "seg", role: "radiogroup" });
-  techSeg.setAttribute("aria-label", "Technic pins and axles, clearance per wall");
-  const technicOf = () => { const j = ((S.printer || {}).joint_clearance_by_scale || {})[lab(scale)] || {}; return j.pin || j.axle || ""; };
-  async function saveTechnic(value) {
+  // each part of a brick can have a clearance of its own, in mm a wall: in this set, or on the printer in use (the
+  // set's comes first), at this scale or every scale as chosen above (``core.tolerance.JOINTS``)
+  const FIT_GROUPS = [["Bricks", ["studs", "tubes", "walls"]], ["Technic", ["pin", "axle", "teeth"]],
+    ["Clips, bars and balls", ["clip", "ball", "bar", "barhole", "grip"]], ["Mini figures", ["minifigure", "hips", "neck"]]];
+  const FIT_HINTS = {
+    studs: "The studs on top. A stud takes off half its number, so it meets a tube or wall with the average of the two as its gap.",
+    tubes: "The tubes and posts under a brick that the studs push between.",
+    walls: "A brick's inside walls, which the studs press against too. As drawn unless you give a number.",
+    pin: "Technic pin holes. Pins hard to push in want more; loose ones less.",
+    axle: "Technic axle holes. Wheels that wobble want less.",
+    teeth: "Gear teeth, racks and worms: two gears get this much play.",
+    clip: "Clips that hold a bar.",
+    ball: "Ball sockets.",
+    bar: "Thin bars (lightsabers, antennas, handles), thinner by this on each side. As drawn unless you give a number.",
+    barhole: "The holes bars go into, like a lightsaber's blade into its hilt.",
+    grip: "A mini figure hand's grip, like a lightsaber's hilt in the hand.",
+    minifigure: "Shoulders and wrists. At least 0.2 mm unless you give a number.",
+    hips: "The hip bar and the hips' posts. As the shoulders unless you give a number.",
+    neck: "The neck in the head. As the shoulders unless you give a number."
+  };
+  const PART_LABEL = Object.fromEntries((S.parts || []).map(p => [p.name, p.label]));
+  const OFF = new Set((S.parts || []).filter(p => p.off).map(p => p.name));
+  const [FIT_LO, FIT_HI, FIT_STEP] = S.fit_range || [-0.3, 0.3, 0.01];
+  let fitWhere = recall("fitwhere") === "printer" ? "printer" : "set";
+  const printerFits = () => ((S.printer || {}).joint_clearance_by_scale || {})[lab(scale)] || {};
+  const setFits = () => ({ ...(s.fits || {}), ...((s.fits_by_scale || {})[lab(scale)] || {}) });
+  // what a part gets at this scale, and why: "scale" (this set, this scale), "set", "printer", "drawn" or "rest"
+  function partFit(j) {
+    const own = (s.fits_by_scale || {})[lab(scale)] || {};
+    if (j in own) return { mm: own[j], from: "scale" };
+    if (j in (s.fits || {})) return { mm: s.fits[j], from: "set" };
+    if (j in printerFits()) return { mm: printerFits()[j], from: "printer" };
+    if (OFF.has(j)) return { mm: 0, from: "drawn" };
+    if (j === "hips" || j === "neck") return { ...partFit("minifigure"), from: "rest" };
+    const main = S.clearances.find(c => c.name === tone()).mm;
+    return { mm: j === "minifigure" ? Math.max(main, S.min_figure_mm ?? 0.2) : main, from: "rest" };
+  }
+  const ownParts = () => (S.parts || []).map(p => p.name).filter(j => !["drawn", "rest"].includes(partFit(j).from));
+  const FROM_TEXT = { scale: "this set, at this scale", set: "this set", printer: "your printer", drawn: "as drawn", rest: "as the rest" };
+  const fitBox = el("div", { className: "more-fit-body" });
+  const fitCount = el("span", { className: "more-fit-count" });
+  const presetList = el("datalist", { id: "fit-presets" },
+    ...S.clearances.map(c => el("option", { value: String(c.mm), label: `${NAMES[c.name]}, ${c.mm} mm` })));
+  async function saveFit(j, mm) {
     try {
-      const r = await api("/api/printer/technic-clearance", "PUT", { scale, clearance: value || null, every: scope === "all" });
-      S.printer = { ...(S.printer || {}), ...r.printer };
+      if (fitWhere === "printer") {
+        const r = await api("/api/printer/part-fit", "PUT", { scale, joint: j, mm, every: scope === "all" && mm !== null });
+        S.printer = { ...(S.printer || {}), ...r.printer };
+      } else {
+        const upd = await api(`/api/sets/${s.id}/part-fit`, "PUT", { joint: j, mm, scale: scope === "this" ? scale : null });
+        Object.assign(s, upd);
+      }
     } catch (e) { toast(e.message); }
     drawAll();
   }
-  function drawTechnic() {         // "Same as studs", then the same buttons as the clearance above
-    const now = technicOf();
-    techSeg.replaceChildren(...[{ name: "", mm: null }, ...S.clearances].flatMap(c => {
-      const id = "tc-" + (c.name || "same");
-      const input = el("input", { type: "radio", name: "technic", id, value: c.name, checked: c.name === now });
-      input.onchange = () => saveTechnic(c.name);
-      return [input, c.name
-        ? el("label", { htmlFor: id, className: CLASS[c.name] }, el("span", { textContent: NAMES[c.name] }), el("small", { className: "num", textContent: c.mm + " mm" }))
-        : el("label", { htmlFor: id, className: "same" }, el("span", { textContent: "Same" }), el("small", { textContent: "as studs" }))];
-    }));
+  function drawFits() {
+    const whereSel = el("select", { id: "fit-where" },
+      el("option", { value: "set", textContent: "In this set" }),
+      el("option", { value: "printer", textContent: `On the printer${S.printer && S.printer.name ? " (" + S.printer.name + ")" : ""}, for every set` }));
+    whereSel.value = fitWhere;
+    whereSel.onchange = () => { fitWhere = whereSel.value; remember("fitwhere", fitWhere); drawFits(); };
+    const here = fitWhere === "printer" ? printerFits() : (scope === "this" ? ((s.fits_by_scale || {})[lab(scale)] || {}) : (s.fits || {}));
+    const row = j => {
+      const f = partFit(j), id = "fit-" + j;
+      const input = el("input", { type: "number", id, min: FIT_LO, max: FIT_HI, step: FIT_STEP, value: f.mm.toFixed(2), className: "num" });
+      input.setAttribute("list", "fit-presets");
+      input.setAttribute("aria-describedby", id + "-why");
+      input.onchange = () => {
+        const v = Math.round(parseFloat(input.value) * 100) / 100;
+        if (!Number.isFinite(v) || v < FIT_LO || v > FIT_HI) { toast(`A clearance is ${FIT_LO} to ${FIT_HI} mm a wall.`); input.value = f.mm.toFixed(2); return; }
+        saveFit(j, v);
+      };
+      const clear = j in here ? el("button", { type: "button", className: "btn small ghost", title: "Forget this number", onclick: () => saveFit(j, null) }, "Reset") : null;
+      if (clear) clear.setAttribute("aria-label", `Forget the number for ${(PART_LABEL[j] || j).toLowerCase()}`);
+      return el("div", { className: "more-fit-row" + (["drawn", "rest"].includes(f.from) ? "" : " own") },
+        el("label", { htmlFor: id }, el("b", { textContent: PART_LABEL[j] || j }), el("small", { textContent: FIT_HINTS[j] || "" })),
+        el("div", { className: "more-fit-value" }, input, el("span", { className: "unit", textContent: "mm" }), clear),
+        el("small", { id: id + "-why", className: "more-fit-from", textContent: FROM_TEXT[f.from] }));
+    };
+    fitBox.replaceChildren(
+      el("p", { className: "hint" }, ctlTitle("A clearance for each part of a brick", "morefit")),
+      el("div", { className: "field", style: "max-width:22rem" }, el("label", { htmlFor: "fit-where", textContent: "Numbers you type are kept" }), whereSel),
+      ...FIT_GROUPS.map(([title, parts]) => el("fieldset", { className: "more-fit-group" }, el("legend", { textContent: title }), ...parts.map(row))),
+      presetList,
+      el("p", { className: "hint", textContent: `Any number from ${FIT_LO} to ${FIT_HI} mm a wall; the list offers the named clearances. Below zero is a press fit. This set's own number comes before the printer's, and either one applies at this scale or every scale, as chosen above.` }));
+    const n = ownParts().length;
+    fitCount.textContent = n === 1 ? "1 part with a number of its own" : n ? `${n} parts with numbers of their own` : "every part as the clearance above";
   }
   // how hard a Technic pin's lip grips its hole, in mm, the same at every scale (a fit test can find its own per scale)
   const holdSeg = el("div", { className: "seg plain", role: "radiogroup" });
@@ -133,7 +199,7 @@ function render() {
       return [input, el("label", { htmlFor: id }, el("span", { textContent: h.label }), el("small", { className: "num", textContent: h.mm + " mm" }))];
     }));
   }
-  scopeSel.onchange = () => { scope = scopeSel.value; remember("scope", scope); };
+  scopeSel.onchange = () => { scope = scopeSel.value; remember("scope", scope); drawFits(); };
   const strip = el("div", { className: "strip", role: "group" });
   strip.setAttribute("aria-label", "Clearance chosen for each scale");
   const sumList = el("dl", { className: "summary-list", "aria-live": "polite" });
@@ -150,8 +216,7 @@ function render() {
       ...row("Scale", `${scale}x`),
       ...row("Stud spacing", `${mm(8 * scale)} mm`),
       ...row("Clearance", el("span", { className: "dot", style: `--tone:var(--${t})` }), `${NAMES[t]}, ${cl.mm} mm`),
-      ...(technicOf() && technicOf() !== t ? row("Technic pins and axles", el("span", { className: "dot", style: `--tone:var(--${technicOf()})` }),
-        `${NAMES[technicOf()]}, ${S.clearances.find(c => c.name === technicOf()).mm} mm`) : []),
+      ...(ownParts().length ? row("Own clearances", ownParts().map(j => `${PART_LABEL[j] || j} ${partFit(j).mm} mm`).join(", ")) : []),
       ...row("Pin hold", `${holdNow()} mm past the hole`),
       ...row("Space on plates", `${gapMm} mm`),
       ...row("Fit prints to the AMS", S.setup.merge_prints !== false ? "On" : "Off"),
@@ -189,14 +254,14 @@ function render() {
         : cl.mm === 0 ? "Zero clearance keeps the exact original sizes: no gap, so parts may need sanding to fit."
         : `${NAMES[t]} clearance leaves ${cl.mm} mm of gap on each wall.`,
       s.grid_from && s.grid_from[lab(scale)] === "printer" ? ` It is what your fit test chose${S.printer && S.printer.name ? " for " + S.printer.name : ""} at this scale.` : "",
-      technicOf() && technicOf() !== t ? ` Technic pins and axles get ${NAMES[technicOf()].toLowerCase()} instead: ${S.clearances.find(c => c.name === technicOf()).mm} mm a wall.` : "",
+      ownParts().length ? ` ${ownParts().map((j, i) => i ? (PART_LABEL[j] || j).toLowerCase() : PART_LABEL[j] || j).join(", ")} ${ownParts().length === 1 ? "has a number" : "have numbers"} of ${ownParts().length === 1 ? "its" : "their"} own (More fit settings).` : "",
       S.emblem && S.emblem.on && scale >= S.emblem.from_scale ? ` Your emblem is engraved ${S.emblem.depth_mm} mm into every stud top.` : "");
     measure.replaceChildren(
       el("span", {}, "Stud ", el("b", { className: "num", textContent: mm(4.8 * scale) + " mm" }), " across"),
       el("span", {}, "Studs ", el("b", { className: "num", textContent: mm(8 * scale) + " mm" }), " apart"),
       el("span", {}, "Brick ", el("b", { className: "num", textContent: mm(9.6 * scale) + " mm" }), " tall"),
       el("span", {}, "2×4 brick ", el("b", { className: "num", textContent: `${mm(16 * scale)} × ${mm(32 * scale)} mm` })));
-    drawTechnic();
+    drawFits();
     drawHold();
     seg.replaceChildren(...S.clearances.flatMap(c => {
       const id = "cl-" + c.name;
@@ -397,8 +462,9 @@ function render() {
     el("div", { className: "clear-row" },        // which scales a choice is for, read before choosing
       el("div", { className: "field", style: "min-width:13rem" }, el("label", { htmlFor: "scope", textContent: "Clearance choices apply to" }), scopeSel),
       el("div", {}, ctlTitle("Clearance per wall", "clearance"), seg)),
-    el("div", {}, ctlTitle("Technic pins and axles", "technic"), techSeg,
-      el("p", { className: "hint", textContent: "Pin and axle holes can fit looser or tighter than the studs. Kept for the printer in use, at this scale (or every scale, as chosen above)." })),
+    el("details", { className: "every more-fit" },
+      el("summary", {}, el("span", {}, "More fit settings ", fitCount)),
+      fitBox),
     el("div", {}, ctlTitle("Pin hold", "pinhold"), holdSeg,
       el("p", { className: "hint", textContent: "How far a pin's snap lip stands past the hole, the same at every scale. Stronger holds tighter but is harder to push in. A fit test can find the one your printer likes." })),
     meaning,

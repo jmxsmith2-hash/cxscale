@@ -209,7 +209,7 @@ def test_a_number_picked_for_one_joint_is_kept_beside_the_one_for_all():
     assert fittest.pick(2, 2) == Tolerance.TIGHT
     assert fittest.pick(2, 3, "pin") == Tolerance.EASY
     s = st.load()
-    assert s.clearance_by_scale == {"2x": Tolerance.TIGHT} and s.joint_clearances(2) == {"pin": Tolerance.EASY}
+    assert s.clearance_by_scale == {"2x": Tolerance.TIGHT} and s.joint_clearances(2) == {"pin": 0.15}
     with pytest.raises(ValueError, match="no axle joint"):
         fittest.pick(2, 1, "axle")
     fittest.pick(2, 1)                  # one number for everything again forgets the joint's own
@@ -221,7 +221,7 @@ def test_a_joints_own_clearance_belongs_to_its_printer():
     st.set_clearance(2, Tolerance.EASY, "studs")
     st.use_printer("B")
     assert st.load().joint_clearances(2) == {}
-    assert st.use_printer("A").joint_clearances(2) == {"studs": Tolerance.EASY}
+    assert st.use_printer("A").joint_clearances(2) == {"studs": 0.15, "tubes": 0.15}     # the fit test's pair
     with pytest.raises(ValueError):
         st.set_clearance(2, Tolerance.EASY, "gears")
 
@@ -243,12 +243,17 @@ def test_each_joint_is_cut_with_its_own_clearance():
 def test_the_mix_names_the_parts_folder_and_describes_the_build():
     from cxscale.core import tolerance
 
-    mix = {"pin": Tolerance.EASY, "studs": Tolerance.NORMAL, "ball": Tolerance.NORMAL}
-    assert tolerance.joint_mix(Tolerance.NORMAL, mix) == {"pin": Tolerance.EASY}
+    mix = {"pin": 0.15, "studs": 0.2, "ball": 0.2}
+    assert tolerance.joint_mix(Tolerance.NORMAL, mix) == {"pin": 0.15}
     assert tolerance.mix_tag(Tolerance.NORMAL, mix) == "-pin0.15"
-    assert tolerance.mix_tag(Tolerance.NORMAL, {"pin": Tolerance.NORMAL}) == ""
-    assert tolerance.mix_tag(Tolerance.NORMAL, {"neck": Tolerance.LOOSE, "hips": Tolerance.EASY}) == "-hips0.15-neck0.3"
-    assert tolerance.describe(Tolerance.TIGHT, mix) == "tight (studs normal, pin easy, ball normal)"
+    assert tolerance.mix_tag(Tolerance.NORMAL, {"pin": 0.2}) == ""
+    assert tolerance.mix_tag(Tolerance.NORMAL, {"neck": 0.3, "hips": 0.15}) == "-hips0.15-neck0.3"
+    assert tolerance.describe(Tolerance.TIGHT, mix) == "tight (studs 0.2 mm, pin 0.15 mm, ball 0.2 mm)"
+    # walls and bars are as drawn without a number, so the clearance for the rest is a number of their own
+    assert tolerance.mix_tag(Tolerance.NORMAL, {"walls": 0.2, "bar": 0.0}) == "-walls0.2"
+    # a figure's joints get at least 0.2 mm: at zero, 0.2 is no number of their own, and 0 is
+    assert tolerance.mix_tag(Tolerance.ZERO, {"minifigure": 0.2}) == ""
+    assert tolerance.mix_tag(Tolerance.ZERO, {"minifigure": 0.0}) == "-minifigure0"
 
 
 @pytest.mark.parametrize("kind", ["minifigure", "hips", "neck"])
@@ -272,20 +277,20 @@ def test_a_minifigure_number_is_kept_whatever_it_is():
     from cxscale.sets import minifigures
 
     assert minifigures.joint_mm(Tolerance.TIGHT) == minifigures.MIN_JOINT_MM
-    assert minifigures.joint_mm(Tolerance.TIGHT, {"minifigure": Tolerance.SNUG}) == Tolerance.SNUG.mm
-    assert minifigures.joint_note(Tolerance.TIGHT, {"minifigure": Tolerance.SNUG}) is None
+    assert minifigures.joint_mm(Tolerance.TIGHT, {"minifigure": 0.05}) == 0.05
+    assert minifigures.joint_note(Tolerance.TIGHT, {"minifigure": 0.05}) is None
 
 
 def test_the_hips_and_neck_have_their_own_number_or_the_minifigure_one():
     from cxscale.minifigure import body
     from cxscale.sets import minifigures
 
-    old = {"minifigure": Tolerance.SNUG}                      # kept before the hips and neck were on the fit test
-    assert {minifigures.joint_mm(Tolerance.TIGHT, old, j) for j in ("minifigure", "hips", "neck")} == {Tolerance.SNUG.mm}
-    own = {"minifigure": Tolerance.SNUG, "hips": Tolerance.LOOSE}
-    assert minifigures.joint_mm(Tolerance.TIGHT, own, "hips") == Tolerance.LOOSE.mm
-    assert minifigures.joint_mm(Tolerance.TIGHT, own, "neck") == Tolerance.SNUG.mm
-    assert minifigures.joint_mm(Tolerance.TIGHT, {"neck": Tolerance.EASY}, "minifigure") == minifigures.MIN_JOINT_MM
+    old = {"minifigure": 0.05}                      # kept before the hips and neck were on the fit test
+    assert {minifigures.joint_mm(Tolerance.TIGHT, old, j) for j in ("minifigure", "hips", "neck")} == {0.05}
+    own = {"minifigure": 0.05, "hips": 0.3}
+    assert minifigures.joint_mm(Tolerance.TIGHT, own, "hips") == 0.3
+    assert minifigures.joint_mm(Tolerance.TIGHT, own, "neck") == 0.05
+    assert minifigures.joint_mm(Tolerance.TIGHT, {"neck": 0.15}, "minifigure") == minifigures.MIN_JOINT_MM
     # every joint of a figure is one of the three
     assert {minifigures.JOINT_OF.get(pair, "minifigure") for pair in body.JOINTS} == {"minifigure", "hips", "neck"}
     assert set(minifigures.JOINT_OF) <= set(body.JOINTS)
@@ -295,11 +300,11 @@ def test_the_window_and_command_line_pick_for_one_joint(capsys):
     c = TestClient(create_app())
     c.post("/api/fit-test", json={"scale": 1, "joints": ["pin", "ball"], "clearances": ["tight", "normal"]}, headers=H)
     r = c.post("/api/fit-test/pick", json={"scale": 1, "number": 2, "joint": "ball"}, headers=H)
-    assert r.status_code == 200 and r.json()["printer"]["joint_clearance_by_scale"] == {"1x": {"ball": "normal"}}
+    assert r.status_code == 200 and r.json()["printer"]["joint_clearance_by_scale"] == {"1x": {"ball": 0.2}}
     code, out = _cli(capsys, "fit-test", "--scale", "1", "--pick", "1", "--joint", "pin")
     assert code == 0 and "the pin joint" in out
     code, out = _cli(capsys, "printer")
-    assert "1x ball normal pin tight" in out
+    assert "1x ball 0.2 mm pin 0.1 mm" in out
 
 
 def test_a_set_build_uses_the_printers_joint_clearances_unless_told_one(tmp_path):
@@ -312,9 +317,9 @@ def test_a_set_build_uses_the_printers_joint_clearances_unless_told_one(tmp_path
     st.set_clearance(1, Tolerance.EASY, "pin")
     b = builder(tmp_path)
     r = build_set(small_set(), 1, builder=b)
-    assert r.clearance == "tight" and r.joint_clearances == {"pin": "easy"}
-    assert b.is_cached("cube", 1, Tolerance.TIGHT, {"pin": Tolerance.EASY})
-    assert "-pin0.15-" in str(b.part_dir(1, Tolerance.TIGHT, {"pin": Tolerance.EASY}))
+    assert r.clearance == "tight" and r.joint_clearances == {"pin": 0.15}
+    assert b.is_cached("cube", 1, Tolerance.TIGHT, {"pin": 0.15})
+    assert "-pin0.15-" in str(b.part_dir(1, Tolerance.TIGHT, {"pin": 0.15}))
     told = build_set(small_set(), 1, Tolerance.NORMAL, builder=b)       # a clearance given is for every joint
     assert told.clearance == "normal" and told.joint_clearances == {}
 
@@ -324,10 +329,10 @@ def test_a_set_build_uses_the_printers_joint_clearances_unless_told_one(tmp_path
 def test_technic_pins_and_axles_get_a_clearance_apart_from_the_studs():
     st.use_printer("P2S PLA")
     s = st.set_technic([3.24, 2], Tolerance.EASY)
-    assert s.joint_clearances(3.24) == {"pin": Tolerance.EASY, "axle": Tolerance.EASY} == s.joint_clearances(2)
+    assert s.joint_clearances(3.24) == {"pin": 0.15, "axle": 0.15} == s.joint_clearances(2)
     s = st.set_technic([2], None)                     # back to the studs' clearance there
     assert s.joint_clearances(2) == {} and "2x" not in s.joint_clearance_by_scale
-    assert st.load().joint_clearances(3.24) == {"pin": Tolerance.EASY, "axle": Tolerance.EASY}
+    assert st.load().joint_clearances(3.24) == {"pin": 0.15, "axle": 0.15}
 
 
 def test_the_window_sets_technic_clearance_at_one_scale_or_every_scale_without_its_own():
@@ -335,8 +340,8 @@ def test_the_window_sets_technic_clearance_at_one_scale_or_every_scale_without_i
     st.set_clearance(2, Tolerance.LOOSE, "pin")       # 2x has its own (a fit test's): every scale leaves it
     r = c.put("/api/printer/technic-clearance", json={"scale": 3, "clearance": "easy", "every": True}, headers=H)
     per = r.json()["printer"]["joint_clearance_by_scale"]
-    assert r.status_code == 200 and per["3x"] == per["10x"] == {"pin": "easy", "axle": "easy"}
-    assert per["2x"] == {"pin": "loose"}
+    assert r.status_code == 200 and per["3x"] == per["10x"] == {"pin": 0.15, "axle": 0.15}
+    assert per["2x"] == {"pin": 0.3}
     r = c.put("/api/printer/technic-clearance", json={"scale": 3, "clearance": None}, headers=H)
     assert "3x" not in r.json()["printer"]["joint_clearance_by_scale"]
     assert c.put("/api/printer/technic-clearance", json={"scale": 3, "clearance": "wobbly"}, headers=H).status_code == 400
@@ -344,7 +349,7 @@ def test_the_window_sets_technic_clearance_at_one_scale_or_every_scale_without_i
 
 def test_the_command_line_sets_technic_clearance(capsys):
     code, _ = _cli(capsys, "printer", "clearance", "easy", "--scale", "3.24", "--joint", "technic")
-    assert code == 0 and st.load().joint_clearances(3.24) == {"pin": Tolerance.EASY, "axle": Tolerance.EASY}
+    assert code == 0 and st.load().joint_clearances(3.24) == {"pin": 0.15, "axle": 0.15}
 
 
 def test_a_set_with_its_own_clearance_still_gets_the_printers_technic_clearance(tmp_path):
@@ -356,4 +361,4 @@ def test_a_set_with_its_own_clearance_still_gets_the_printers_technic_clearance(
     st.set_technic([1], Tolerance.EASY)
     s = small_set().model_copy(update={"tolerance_by_scale": {"1x": Tolerance.FIRM}})
     r = build_set(s, 1, builder=builder(tmp_path))
-    assert r.clearance == "firm" and r.joint_clearances == {"pin": "easy", "axle": "easy"}
+    assert r.clearance == "firm" and r.joint_clearances == {"pin": 0.15, "axle": 0.15}

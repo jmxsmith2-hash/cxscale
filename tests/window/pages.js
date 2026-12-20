@@ -590,6 +590,21 @@ async function run() {
     await p.click('.jump-link:has-text("Parts list")');
     check(await p.evaluate(() => document.querySelector(".parts-panel").open), `${tag} Go to opens the parts list`);
     await p.evaluate(() => { document.querySelector(".parts-panel").open = false; scrollTo(0, 0); });
+    // More fit settings: a number typed for one part is kept in the set, marked as its own, and can be forgotten
+    await p.click("details.more-fit > summary");
+    await p.selectOption("#fit-where", "set");
+    await p.fill("#fit-tubes", "0.12");
+    await p.press("#fit-tubes", "Enter");
+    check(await p.waitForFunction(() => S.sets && document.querySelector("#fit-tubes")?.closest(".more-fit-row").classList.contains("own")
+      && /1 part with a number of its own/.test(document.querySelector(".more-fit-count").textContent)
+      && document.getElementById("fit-tubes-why").textContent.startsWith("this set"), null, { timeout: 5000 }).then(() => true, () => false),
+      `${tag} More fit settings keeps a part's number in the set`);
+    const kept = await p.evaluate(() => fetch("/api/state").then(r => r.json()).then(j => j.sets.find(x => x.id === "demo")));
+    check(JSON.stringify(kept.fits) === '{"tubes":0.12}' || JSON.stringify(kept.fits_by_scale).includes('"tubes":0.12'), `${tag} and the server has it: ${JSON.stringify([kept.fits, kept.fits_by_scale])}`);
+    await p.click('.more-fit-row:has(#fit-tubes) button:has-text("Reset")');
+    check(await p.waitForFunction(() => !document.querySelector("#fit-tubes").closest(".more-fit-row").classList.contains("own"), null, { timeout: 5000 }).then(() => true, () => false),
+      `${tag} and Reset forgets it`);
+    await p.evaluate(() => { document.querySelector("details.more-fit").open = false; scrollTo(0, 0); });
     // the tour's Try it: asks, then checks once it is done (here: moving the scale slider)
     await p.evaluate(() => startTour("scale"));
     await p.waitForSelector('.tour-card[data-step="scale"] .tour-try:not(.done)');

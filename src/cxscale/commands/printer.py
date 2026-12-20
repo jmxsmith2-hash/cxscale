@@ -155,9 +155,12 @@ def cmd_printer(args: argparse.Namespace) -> int:
                 print("give a scale and a clearance (or 'clear'): cxscale printer clearance tight --scale 3.24",
                       file=sys.stderr)
                 return 2
-            tol = None if args.name == "clear" else parse(args.name)
-            st = (settings_mod.set_technic([args.scale], tol) if args.joint == "technic"
-                  else settings_mod.set_clearance(args.scale, tol, args.joint))
+            if args.joint in (None, "technic"):
+                tol = None if args.name == "clear" else parse(args.name)
+                st = (settings_mod.set_technic([args.scale], tol) if args.joint == "technic"
+                      else settings_mod.set_clearance(args.scale, tol))
+            else:
+                st = settings_mod.set_fit([args.scale], args.joint, None if args.name == "clear" else args.name)
         elif args.action == "pin-hold":
             if not args.name:
                 print("give a pin hold: light, normal, strong, a number of mm (0 to 0.4) or 'clear': "
@@ -208,7 +211,7 @@ def cmd_printer(args: argparse.Namespace) -> int:
         scales = sorted({*pr.clearance_by_scale, *pr.joint_clearance_by_scale}, key=lambda k: float(k[:-1]))
         tested = ", ".join(
             " ".join([k] + ([pr.clearance_by_scale[k].value] if k in pr.clearance_by_scale else [])
-                     + [f"{j} {t.value}" for j, t in pr.joint_clearance_by_scale.get(k, {}).items()])
+                     + [f"{j} {mm:g} mm" for j, mm in pr.joint_clearance_by_scale.get(k, {}).items()])
             for k in scales)
         lines.append(f"{'*' if n == st.printer else ' '} {n or '(unnamed)'}: "
                      + (f"Bambu Lab {pr.bambu_model}, " if pr.bambu_model else "")

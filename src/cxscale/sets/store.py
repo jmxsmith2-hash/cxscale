@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from cxscale.core.paths import DATA, sets_dir
 from cxscale.core.scale import check_scale, label
-from cxscale.core.tolerance import Tolerance
+from cxscale.core.tolerance import Tolerance, check_fit, check_joint
 from cxscale.sets.model import SET_ID, SET_ID_RULE, BookletStep, SetDef, Step
 
 BUILTIN = DATA / "sets"     # the sets CXscale ships (none for now; the tests put one here)
@@ -183,6 +183,22 @@ def set_tolerance(set_id: str, tol: Tolerance, scale: float | None = None) -> Se
     return s
 
 
+def set_fit(set_id: str, joint: str, mm: float | str | None, scale: float | None = None) -> SetDef:
+    """Give part ``joint`` of a brick its own clearance in a set (mm a wall, or a preset's name) at one scale, or (no
+    scale) at every scale without its own; None: it takes the printer's again (or what it gets by default)."""
+    check_joint(joint)
+    value = None if mm is None else check_fit(mm)
+    s = get(set_id)
+    each = s.fits if scale is None else s.fits_by_scale.setdefault(label(check_scale(scale)), {})
+    if value is None:
+        each.pop(joint, None)
+    else:
+        each[joint] = value
+    s.fits_by_scale = {k: v for k, v in s.fits_by_scale.items() if v}
+    save(s)
+    return s
+
+
 def set_plain(set_id: str, part: str, plain: bool = True) -> SetDef:
     """Print one of a set's parts plain (its printed pattern left off), or with its pattern again."""
     s = get(set_id)
@@ -226,7 +242,7 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
     """One set with every part of ``set_ids`` (the same part in the same color counted together), so several
     sets print on shared plates. The building steps of the sets that have them are kept, one model's after
     another and each model beside the last; the parts of a set without steps come after the last step. The first
-    set's clearance is kept, and each scale's own clearance where every set agrees on it."""
+    set's clearance (and its parts' own) is kept, and each scale's own clearance where every set agrees on it."""
     if not SET_ID.match(new_id):
         raise ValueError(SET_ID_RULE)
     ids = list(dict.fromkeys(set_ids))
@@ -243,7 +259,8 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
     missing = {m.id: m for s in sets for m in s.missing}
     out = SetDef(id=new_id, name=name, notes=f"Combined from {', '.join(ids)}."[:NOTES_MAX],
                  parts=[p for s in sets for p in s.parts], missing=list(missing.values()),
-                 tolerance=sets[0].tolerance, tolerance_by_scale=by_scale, steps=_side_by_side(sets))
+                 tolerance=sets[0].tolerance, tolerance_by_scale=by_scale, fits=dict(sets[0].fits),
+                 steps=_side_by_side(sets))
     save(out)
     return out
 

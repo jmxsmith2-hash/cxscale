@@ -82,6 +82,13 @@ class FitPickBody(BaseModel):
     joint: str | None = None          # for this joint alone; None: for every joint
 
 
+class PartFitBody(BaseModel):
+    scale: float
+    joint: str                        # a part of a brick (core.tolerance.JOINTS)
+    mm: float | str | None = None     # mm a wall, or a preset's name; None: it takes what it gets by default again
+    every: bool = False               # also every other scale where this part has no number of its own
+
+
 class TechnicBody(BaseModel):
     scale: float
     clearance: str | None = None      # None: pins and axles take the studs' clearance again
@@ -320,6 +327,22 @@ def technic_clearance(body: TechnicBody) -> dict[str, Any]:
         have = settings_mod.load().joint_clearance_by_scale
         scales += [sc for sc in SCALES if sc != scale and not set(settings_mod.TECHNIC) & set(have.get(label(sc), {}))]
     st = settings_mod.set_technic(scales, tol)
+    return {"printer": _printer_view(st)}
+
+
+@router.put("/api/printer/part-fit")
+def printer_part_fit(body: PartFitBody) -> dict[str, Any]:
+    """One part of a brick's clearance on the printer in use, apart from the rest: at ``scale``, and with ``every``
+    at each other scale where it has none of its own yet."""
+    try:
+        scale = check_scale(body.scale)
+        scales = [scale]
+        if body.every:
+            have = settings_mod.load().joint_clearance_by_scale
+            scales += [sc for sc in SCALES if sc != scale and body.joint not in have.get(label(sc), {})]
+        st = settings_mod.set_fit(scales, body.joint, body.mm)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
     return {"printer": _printer_view(st)}
 
 

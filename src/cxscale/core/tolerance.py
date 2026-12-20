@@ -90,28 +90,108 @@ def grip_tag(grip: float) -> str:
     return f"-g{round(float(grip), 2):g}"
 
 
-# -- a clearance for each joint ------------------------------------------------------------------------------
+# -- a clearance for each part of a brick ------------------------------------------------------------------------
 
-JOINTS = ("studs", "pin", "axle", "clip", "ball", "minifigure", "hips", "neck")
-"""The joints the fit test makes, each of which can have a clearance of its own: studs (and the tubes and posts
-they go in), pin holes, axle holes, clip bores, ball sockets, a minifigure's shoulders and wrists (``minifigure``), its
-hip bar and the hips' posts (``hips``) and its neck (``neck``). Gear teeth keep the clearance for the rest. The hips
-and neck take the ``minifigure`` number when they have none of their own (``sets.minifigures.joint_mm``)."""
+JOINTS = ("studs", "tubes", "walls", "pin", "axle", "teeth", "clip", "ball", "bar", "barhole", "grip", "minifigure",
+          "hips", "neck")
+"""The parts of a brick that can each have a clearance of their own, in mm a wall (``FIT_RANGE``):
+
+* ``studs``, ``tubes`` and ``walls``: the studs on top; the tubes and posts under a brick; and the brick's inside
+  walls, which a stud also presses against. Each takes half of its number off its side, so a stud in a tube, or
+  against a wall, has the gap of their two numbers' average.
+* ``pin``, ``axle``, ``clip``, ``ball``, ``barhole`` and ``grip``: holes that widen by the whole number: Technic pin
+  and axle holes, the bores of clips, ball sockets, the holes thin bars go into (a lightsaber's blade into its hilt)
+  and a mini figure hand's grip (a hilt in the hand).
+* ``teeth``: gear teeth, racks and worms; each flank takes half off, so two gears have their number of play.
+* ``bar``: thin bars (a lightsaber, an antenna), made thinner by the whole number on each side.
+* ``minifigure``, ``hips``, ``neck``: a mini figure's shoulders and wrists, its hip bar and the hips' posts, its neck.
+
+Most follow the clearance for the rest (``default_mm``); ``walls`` and ``bar`` are as LDraw draws them, and a mini
+figure's joints get at least ``MIN_FIGURE_MM``."""
+TESTED_JOINTS = ("studs", "pin", "axle", "clip", "ball", "minifigure", "hips", "neck")
+"""The joints the fit test makes (``outputs.fittest.KINDS``). Its stud plate and tube cap share one number, which
+picking it gives both ``studs`` and ``tubes``."""
+JOINT_NAMES = {"studs": "Studs", "tubes": "Tubes under bricks", "walls": "Inside walls", "pin": "Pin holes",
+               "axle": "Axle holes", "teeth": "Gear teeth", "clip": "Clips", "ball": "Ball sockets",
+               "bar": "Thin bars", "barhole": "Bar holes", "grip": "Hand grips", "minifigure": "Shoulders and wrists",
+               "hips": "Hips", "neck": "Neck"}
+OFF_BY_DEFAULT = ("walls", "bar")         # as LDraw draws them until given a number
+MIN_FIGURE_MM = 0.2      # a mini figure's joints, at least: at 4x the figure builder measured 0.18 mm of gap and no overlap
+FIT_RANGE = (-0.3, 0.3)  # mm a wall a part can be given ...
+FIT_STEP = 0.01          # ... in steps of this
+
+Fits = dict[str, float]  # part -> its clearance in mm a wall
 
 
-def joint_mix(tol: Tolerance, joints: dict[str, Tolerance] | None) -> dict[str, Tolerance]:
-    """The joints whose clearance differs from ``tol``, in :data:`JOINTS` order."""
+def check_fit(value: str | float | Tolerance) -> float:
+    """A part's clearance in mm a wall: a preset (``tight`` or ``0.1``) or any number in ``FIT_RANGE``, rounded to
+    ``FIT_STEP``; ValueError otherwise."""
+    if isinstance(value, Tolerance):
+        return value.mm
+    text = str(value).strip().lower()
+    preset = next((t for t in Tolerance if t.value == text), None)
+    if preset is not None:
+        return preset.mm
+    try:
+        mm = round(float(text.removesuffix("mm").strip()), 2)
+    except ValueError:
+        raise ValueError(f"a clearance is a number of mm from {FIT_RANGE[0]:g} to {FIT_RANGE[1]:g}, or one of "
+                         f"{choices()}; not {value!r}") from None
+    if not FIT_RANGE[0] <= mm <= FIT_RANGE[1]:
+        raise ValueError(f"a clearance is {FIT_RANGE[0]:g} to {FIT_RANGE[1]:g} mm a wall, not {mm:g}")
+    return mm + 0.0          # (no -0.0)
+
+
+def check_joint(joint: str) -> str:
+    if joint not in JOINTS:
+        raise ValueError(f"a part of a brick is one of {', '.join(JOINTS)}, not {joint!r}")
+    return joint
+
+
+def upgraded(each: dict) -> Fits:
+    """One scale's clearances, as saved now (mm) or before (preset names, when ``studs`` stood for the tubes too)."""
+    old = any(isinstance(v, str) for v in each.values())
+    out = {j: check_fit(v) for j, v in each.items()}
+    if old and "studs" in out:
+        out.setdefault("tubes", out["studs"])
+    return out
+
+
+def default_mm(joint: str, tol: Tolerance, joints: Fits | None = None) -> float:
+    """What ``joint`` gets when it has no number of its own: as drawn (0) for ``OFF_BY_DEFAULT``; the shoulders' and
+    wrists' number for the hips and neck; ``tol`` but at least ``MIN_FIGURE_MM`` for those; else ``tol``."""
+    if joint in OFF_BY_DEFAULT:
+        return 0.0
+    if joint in ("hips", "neck"):
+        return (joints or {}).get("minifigure", default_mm("minifigure", tol))
+    if joint == "minifigure":
+        return max(tol.mm, MIN_FIGURE_MM)
+    return tol.mm
+
+
+def joint_mix(tol: Tolerance, joints: Fits | None) -> Fits:
+    """The parts whose clearance differs from what they get without a number (``default_mm``), in :data:`JOINTS`
+    order."""
     joints = joints or {}
-    return {j: joints[j] for j in JOINTS if j in joints and joints[j] != tol}
+    return {j: joints[j] for j in JOINTS if j in joints and abs(joints[j] - default_mm(j, tol, joints)) > 1e-9}
 
 
-def mix_tag(tol: Tolerance, joints: dict[str, Tolerance] | None) -> str:
-    """What a folder of parts is named after besides ``tol``: ``""`` when every joint has ``tol``, else e.g.
-    ``"-studs0.1-pin0.15"``."""
-    return "".join(f"-{j}{t.mm:g}" for j, t in joint_mix(tol, joints).items())
+def merged(*layers: Fits | None) -> Fits:
+    """Each part's number from the last layer that has one (the printer's, then the set's for every scale, then the
+    set's for this scale: the set's own choice wins)."""
+    out: Fits = {}
+    for layer in layers:
+        out.update(layer or {})
+    return out
 
 
-def describe(tol: Tolerance, joints: dict[str, Tolerance] | None) -> str:
-    """``"normal"``, or ``"normal (studs tight, pin easy)"``."""
+def mix_tag(tol: Tolerance, joints: Fits | None) -> str:
+    """What a folder of parts is named after besides ``tol``: ``""`` when every part has what it gets by default, else
+    e.g. ``"-studs0.1-pin0.15"``."""
+    return "".join(f"-{j}{mm:g}" for j, mm in joint_mix(tol, joints).items())
+
+
+def describe(tol: Tolerance, joints: Fits | None) -> str:
+    """``"normal"``, or ``"normal (studs 0.1 mm, pin 0.15 mm)"``."""
     mix = joint_mix(tol, joints)
-    return tol.value + (" (" + ", ".join(f"{j} {t.value}" for j, t in mix.items()) + ")" if mix else "")
+    return tol.value + (" (" + ", ".join(f"{j} {mm:g} mm" for j, mm in mix.items()) + ")" if mix else "")

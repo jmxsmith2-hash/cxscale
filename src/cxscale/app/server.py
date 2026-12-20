@@ -28,7 +28,18 @@ from cxscale.core import settings as settings_mod
 from cxscale.core.eta import BuildClock
 from cxscale.core.paths import FolderBusy, builds_dir, cache_dir, home
 from cxscale.core.scale import SCALES, check_scale, label
-from cxscale.core.tolerance import GRIPS, PRESET_MM, Tolerance, parse
+from cxscale.core.tolerance import (
+    FIT_RANGE,
+    FIT_STEP,
+    GRIPS,
+    JOINT_NAMES,
+    JOINTS,
+    MIN_FIGURE_MM,
+    OFF_BY_DEFAULT,
+    PRESET_MM,
+    Tolerance,
+    parse,
+)
 from cxscale.library import prebuild
 from cxscale.library.apart import Apart, at_once
 from cxscale.library.build import PIPELINE, BuildPaused, PartBuilder
@@ -295,6 +306,9 @@ def create_app(apart: bool = False) -> FastAPI:
             "scales": [{"value": s, "label": label(s)} for s in SCALES],
             "clearances": [{"name": t.value, "mm": mm} for t, mm in PRESET_MM.items()],
             "pin_holds": [{"name": n, "mm": g} for n, g in GRIPS.items()],
+            # the parts of a brick that can each have a clearance of their own (``tolerance.JOINTS``)
+            "parts": [{"name": j, "label": JOINT_NAMES[j], "off": j in OFF_BY_DEFAULT} for j in JOINTS],
+            "fit_range": [*FIT_RANGE, FIT_STEP], "min_figure_mm": MIN_FIGURE_MM,
             "sets": [_summary(s, st.clearance_by_scale) for s in store.list_sets()],
             "printer": _printer_view(st),
             "setup": {"ldraw": str(ld) if ld else None, "blender": str(bl) if bl else None,

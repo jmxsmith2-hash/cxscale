@@ -30,7 +30,7 @@ from cxscale.core import settings as settings_mod
 from cxscale.core.paths import builds_dir, clear_folder
 from cxscale.core.scale import check_scale, label, mm_per_ldu
 from cxscale.core.settings import Settings
-from cxscale.core.tolerance import JOINTS, PRESET_MM, Tolerance, check_grip
+from cxscale.core.tolerance import PRESET_MM, TESTED_JOINTS, Tolerance, check_grip
 from cxscale.library import emblem, fits, lettering, overhang, pins
 from cxscale.library.voxel import base_voxel
 from cxscale.outputs import bambu, coupon, estimate
@@ -239,7 +239,7 @@ KINDS: dict[str, tuple[tuple[tuple[str, Socket], ...], tuple[str, Partner] | Non
     "neck": ((("neck socket", lambda mm, t, e, svg, d: _minifigure_socket(mm, t, "neck")),),
              ("neck post", lambda mm, e: _minifigure_pin(mm, "neck"))),
 }
-assert tuple(KINDS) == JOINTS       # each joint the fit test makes can be given its own clearance
+assert tuple(KINDS) == TESTED_JOINTS       # each joint the fit test makes can be given its own clearance
 
 # The pin hold: how far a pin's lip stands proud of its hole (``Settings.pin_grip``). Its numbers are pins, each
 # with its own hold, tried in one pin hole cut with the printer's pin clearance.
@@ -251,8 +251,8 @@ ROWS = (*KINDS, HOLD)
 def _pin_clearance(st: Settings, scale: float) -> float:
     """The pin holes' clearance (mm) the printer in use has at ``scale``: its fit test's, else Normal."""
     key = label(scale)
-    tol = st.joint_clearances(scale).get("pin") or st.clearance_by_scale.get(key) or Tolerance.NORMAL
-    return tol.mm
+    own = st.joint_clearances(scale).get("pin")
+    return own if own is not None else (st.clearance_by_scale.get(key) or Tolerance.NORMAL).mm
 
 
 def _hold_row(pin_tol: float) -> tuple[tuple[tuple[str, Socket], ...], tuple[str, Partner]]:

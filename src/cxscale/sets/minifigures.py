@@ -23,14 +23,14 @@ import numpy as np
 import trimesh
 
 from cxscale.core.scale import mm_per_ldu
-from cxscale.core.tolerance import Tolerance
+from cxscale.core.tolerance import MIN_FIGURE_MM, Fits, Tolerance, default_mm
 from cxscale.library import cutpool
 from cxscale.library.build import PartBuilder, PartResult
 from cxscale.library.geometry import load_mesh, save_exact
 
 Plug = tuple[str, str, np.ndarray, float]    # a part that goes into a socket: its id, file, place there, and clearance
 
-MIN_JOINT_MM = Tolerance.NORMAL.mm     # 0.2 mm: at 4x the minifigure builder measured 0.18 mm of gap and no overlap
+MIN_JOINT_MM = MIN_FIGURE_MM          # 0.2 mm: at 4x the minifigure builder measured 0.18 mm of gap and no overlap
 JOINTS_VERSION = 5                     # bump when the cut changes: it is in the cached file's name (5: hands that click into the arms; 4: arm pins that snap in; 3: cut with fewer faces; 2: faces that only touch are left alone)
 
 # LDraw and Rebrickable name these parts with their own word for a mini figure, short or long, sometimes with a comma
@@ -82,17 +82,16 @@ JOINT_OF = {("head", "torso"): "neck", ("torso", "hips"): "hips", ("leg_left", "
             ("leg_right", "hips"): "hips"}
 
 
-def joint_mm(tol: Tolerance, joints: dict[str, Tolerance] | None = None, which: str = "minifigure") -> float:
-    """The clearance for a minifigure joint: the fit test's number for ``which`` ("minifigure", "hips" or "neck"), else
-    the one for "minifigure" (the hips and neck had no number of their own before), else the set's, at least
-    ``MIN_JOINT_MM``."""
+def joint_mm(tol: Tolerance, joints: Fits | None = None, which: str = "minifigure") -> float:
+    """The clearance for a minifigure joint, in mm: its own number for ``which`` ("minifigure", "hips" or "neck"),
+    else the one for "minifigure" (the hips and neck had no number of their own before), else the set's, at least
+    ``MIN_JOINT_MM`` (``tolerance.default_mm``)."""
     joints = joints or {}
-    tested = joints.get(which, joints.get("minifigure"))
-    return tested.mm if tested is not None else max(tol.mm, MIN_JOINT_MM)
+    return joints.get(which, default_mm(which, tol, joints))
 
 
 def cut_joints(results: dict[str, PartResult], builder: PartBuilder, scale: float, tol: Tolerance,
-               joints: dict[str, Tolerance] | None = None
+               joints: Fits | None = None
                ) -> tuple[dict[str, PartResult], dict[str, list[str]], list[str]]:
     """Room for every minifigure joint among ``results`` (part id -> built part).
 
@@ -256,7 +255,7 @@ def _cut_one(sp: str, r: PartResult, dst: Path, plugs: list[Plug], scale: float,
     return done
 
 
-def joint_note(tol: Tolerance, joints: dict[str, Tolerance] | None = None) -> str | None:
+def joint_note(tol: Tolerance, joints: Fits | None = None) -> str | None:
     """A line for the report when the joints get more clearance than the set."""
     if tol.mm >= MIN_JOINT_MM or "minifigure" in (joints or {}):
         return None
