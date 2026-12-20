@@ -23,6 +23,7 @@ import json
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import shapely
@@ -460,7 +461,8 @@ def _number(mesh: trimesh.Trimesh, joint: str, n: int) -> tuple[trimesh.Trimesh,
         top = mesh.bounds[1][2] - GEAR_KNOB[1] * (mesh.extents[2] / (GEAR_THICK + GEAR_KNOB[1]))
         slab = trimesh.creation.box(bounds=[mesh.bounds[0] - 1, [*(mesh.bounds[1][:2] + 1), mesh.bounds[1][2] + 1]])
         slab.apply_translation([0, 0, top - slab.bounds[0][2]])
-        knob, ok = lettering.engrave_front(trimesh.boolean.intersection([mesh, slab], engine="manifold"), str(n))
+        knob, ok = lettering.engrave_front(_without_slivers(trimesh.boolean.intersection([mesh, slab],
+                                                                                         engine="manifold")), str(n))
         body = trimesh.boolean.difference([mesh, slab], engine="manifold")
         return (coupon._union(body, knob), True) if ok else (mesh, False)
     if joint not in UNDERSIDE and joint not in END:
@@ -471,6 +473,16 @@ def _number(mesh: trimesh.Trimesh, joint: str, n: int) -> tuple[trimesh.Trimesh,
     turned, ok = lettering.engrave_front(turned, str(n))
     turned.apply_transform(np.linalg.inv(turn))
     return _on_bed(turned), ok
+
+
+def _without_slivers(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """``mesh`` less the bodies with no volume that older trimesh and manifold3d leave where a cut runs along a
+    face (the gear's knob, cut off at its foot, came back in six pieces, five of them empty)."""
+    parts = mesh.split(only_watertight=False)
+    keep = [part for part in parts if abs(part.volume) > 1e-6]
+    if len(keep) == len(parts):
+        return mesh
+    return cast(trimesh.Trimesh, trimesh.util.concatenate(keep))
 
 
 def _on_bed(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
