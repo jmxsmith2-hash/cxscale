@@ -46,7 +46,9 @@ HOLE_PRIMS = {
 # Large studs: the open stud (stud7, stud7a) is a "dstud" (radius 12), the closed one (stud20) a "dstud11" (12, and 11 long) and
 # the tube under a large brick (stud8, stud8a) a "dtube" (radius 16). The half tubes (1-16stud4 ... 3-4stud4, "htube") are
 # stud4 tubes of which only an arc is there; the clearance is cut along that arc only.
-# Left out on purpose: antistuds (stud4o, stud4od), which have no outside; the cross (stud12) and snap tube (stud18a);
+# An antistud (stud4o, stud4od, stud4oda: a stud's room with no tube round it, under a round 1 x 1 brick or tile) is
+# an "antistud": the bore a stud of the brick below goes into, 6 round and 4 long like a stud.
+# Left out on purpose: the cross (stud12) and snap tube (stud18a);
 # the other large shapes (the hollow studs stud11, stud27, stud27a and stud28, the baby and train connectors), the sliced
 # tubes (stud2s, stud2s2) and the square one (stud23); other stud sizes.
 STUD_PRIMS = ("stud", "studa", "stud2", "stud2a", "stud6", "stud6a", "stud9", "stud10", "stud13", "stud15",
@@ -54,6 +56,7 @@ STUD_PRIMS = ("stud", "studa", "stud2", "stud2a", "stud6", "stud6a", "stud9", "s
               "stud-logo", "stud-logo2", "stud-logo3", "stud-logo4", "stud-logo5",
               "stud2-logo", "stud2-logo2", "stud2-logo3", "stud2-logo4", "stud2-logo5")
 TUBE_PRIMS = ("stud4", "stud4a", "stud4h", "stud16", "stud16a", "stud21a", "stud22a")
+ANTISTUD_PRIMS = ("stud4o", "stud4od", "stud4oda")
 POST_PRIMS = ("stud3", "stud3a")     # (and through them the stug3-1xN groups)
 FTUBE_PRIMS = tuple(FILLETED_TUBES)
 SURFACE_PRIMS = ({f"{n}.dat": "stud" for n in STUD_PRIMS} | {f"{n}.dat": "tube" for n in TUBE_PRIMS}
@@ -61,7 +64,8 @@ SURFACE_PRIMS = ({f"{n}.dat": "stud" for n in STUD_PRIMS} | {f"{n}.dat": "tube" 
                  | {f"{n}.dat": "ftube" for n in FTUBE_PRIMS} | {"stud4s.dat": "stube", "stud4s2.dat": "stube2"}
                  | {"stud7.dat": "dstud", "stud7a.dat": "dstud", "stud20.dat": "dstud11",
                     "stud8.dat": "dtube", "stud8a.dat": "dtube"}
-                 | {f"{n}.dat": "htube" for n in ARC_FRACTION})
+                 | {f"{n}.dat": "htube" for n in ARC_FRACTION}
+                 | {f"{n}.dat": "antistud" for n in ANTISTUD_PRIMS})
 # One tooth primitive per tooth of a gear, placed at the tooth's root with +Y pointing out from the axle.
 TOOTH_PRIMS = {f"{n}.dat": "tooth" for n in (
     "tooth8", "tooth8a", "tooth16", "tooth24", "tooth24a", "tooth24b", "tooth24c", "tooth24d", "tooth40",

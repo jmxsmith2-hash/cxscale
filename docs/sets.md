@@ -343,7 +343,8 @@ Loose Technic holes.
 
 **A clearance for each part of a brick.** Any of these can have its own number, in mm a wall from -0.3 to 0.3 in
 steps of 0.01, on the printer at a scale or in a set (the set's comes first, its number for one scale before its
-number for every scale): the `studs`, the `tubes` and posts under bricks, the brick's inside `walls` the studs press
+number for every scale): the `studs`, the `tubes` and posts under bricks (and the hole a stud goes into under a round 1 x 1: the bore of its tube, or
+its antistud), the brick's inside `walls` the studs press
 against, `pin` and `axle` holes, gear `teeth` (and racks and worms), `clip` bores, `ball` sockets, thin `bar`s (a
 lightsaber, an antenna), the `barhole`s they go in (a blade into its hilt), a hand's `grip` (a hilt in the hand), and a
 mini figure's shoulders and wrists (`minifigure`), `hips` and `neck`. Studs, tubes and walls each take half their

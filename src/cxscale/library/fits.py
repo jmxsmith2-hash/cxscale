@@ -29,6 +29,7 @@ from cxscale.library.geometry import (  # noqa: F401 - re-exported
     SAG_MM,
     SECTIONS,
     SLOPED_TUBES,
+    SURFACE_RADIUS_LDU,
     boolean,
     sections_for,
     subtract,
@@ -229,6 +230,94 @@ def validated_surfaces(specs: list[dict], mesh: trimesh.Trimesh, mm: float) -> l
 
 TUBE_BORE_LDU = 6.0        # a System tube's bore (stud4, stud4a): 6 inside, 8 outside
 TUBE_PROBES = (0.25, 0.5, 0.75)   # where along a tube ``restore_tubes`` looks for its wall
+
+
+STUD_BORES = ("tube", "ftube", "stube", "stube2")   # tubes with a stud's room inside them (radius 6 of their 8) ...
+ANTISTUD = "antistud"      # ... and a stud's room with no tube round it (its radius is the bore's)
+STUD_IN_LDU = 4.5          # how far up a stud of the brick below reaches into a tube's bore (4, and a little room)
+BORE_STEP_LDU = 0.5        # ... looked at in steps of this from the tube's open end
+BORE_LEAST_LDU = 2.0       # a bore with less room for a stud than this is not where a stud goes
+BORE_FREE_AT = 0.9         # nothing may stand within this share of the bore's radius ...
+BORE_WALL_AT = 0.5         # ... and the tube's wall must stand this far (LDU) outside it, all round
+PITCH_LDU = 20.0
+
+
+def _under_a_stud(spec: dict, stored: list[dict], low: np.ndarray) -> bool:
+    """Is this tube where a stud of the brick below goes, into its bore (a round 1 x 1 plate's, a jumper's middle)?
+    It is when it stands right under one of the part's own studs, or, on a part with none (a round tile), on the
+    stud grid from the part's edges. A 2 x 2 brick's tube stands between its studs: they go round it."""
+    c, a = np.asarray(spec["c"], float), np.asarray(spec["a"], float)
+    studs = [np.asarray(s["c"], float) for s in stored
+             if s["kind"] == "stud" and abs(abs(float(np.asarray(s["a"], float) @ a)) - 1) < 1e-3]
+    if studs:
+        return any(float(np.linalg.norm((s - c) - a * float((s - c) @ a))) < 0.5 for s in studs)
+    across = [i for i in range(3) if abs(a[i]) < 0.5]
+    if len(across) != 2:
+        return False
+    return all(abs((c[i] - low[i]) % PITCH_LDU - PITCH_LDU / 2) < 0.5 for i in across)
+
+
+def _bore_radius(spec: dict, mm: float) -> float:
+    r = float(spec["r"]) * mm
+    return r if spec["kind"] == ANTISTUD else r * TUBE_BORE_LDU / SURFACE_RADIUS_LDU["tube"]
+
+
+def _stud_room(mesh: trimesh.Trimesh, spec: dict, mm: float) -> float:
+    """How far (mm) up into a tube or antistud from its open end a stud has room, inside its wall; 0 when none."""
+    c, d, r, length = _surface_geometry(spec, mm)
+    rb = _bore_radius(spec, mm)
+    end = c + d * length
+    u, v = _frame(d)
+    ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    ring = np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * v
+    room = 0.0
+    for h in np.arange(BORE_STEP_LDU, STUD_IN_LDU + 1e-6, BORE_STEP_LDU) * mm:
+        q = end - d * h
+        if mesh.contains(np.vstack([q, q + ring * rb * BORE_FREE_AT])).any():
+            break
+        room = float(h)
+    if room < BORE_LEAST_LDU * mm:
+        return 0.0
+    q = end - d * min(room, BORE_LEAST_LDU * mm)
+    return room if mesh.contains(q + ring * (rb + BORE_WALL_AT * mm)).mean() >= ENCLOSED_SHARE else 0.0
+
+
+def ease_stud_bores(mesh: trimesh.Trimesh, tubes: list[dict], stored: list[dict], mm: float, t: float
+                    ) -> tuple[trimesh.Trimesh, int]:
+    """Widen the bore of each tube a stud of the brick below goes into, and each antistud, by ``t`` mm (narrow it
+    below zero), from its open end as far as a stud reaches: the tube's own share of that fit, as it takes ``t`` off
+    its outside where studs go round it. Returns (mesh, antistuds eased); a tube is counted as a tube already."""
+    if t == 0 or not mesh.is_watertight:
+        return mesh, 0
+    low = mesh.bounds[0] / mm
+    tools = []
+    antistuds = 0
+    for s in tubes:
+        if s["kind"] != ANTISTUD and (s["kind"] not in STUD_BORES or not _under_a_stud(s, stored, low)):
+            continue
+        room = _stud_room(mesh, s, mm)
+        if not room:
+            continue
+        c, d, r, length = _surface_geometry(s, mm)
+        rb = _bore_radius(s, mm)
+        end = c + d * length
+        below = SURFACE_MARGIN_LDU * mm if t > 0 else 0.0            # a cutter starts in the air past the end
+        height = room + below
+        if t > 0:
+            tool = trimesh.creation.cylinder(radius=rb + t, height=height, sections=sections_for(rb + t))
+        else:
+            tool = tube(rb + BORE_WALL_AT * mm, rb + t, height, height * 2)
+        x, z = _frame(d)
+        m = np.eye(4)
+        m[:3, 0], m[:3, 1], m[:3, 2] = x, z, d
+        m[:3, 3] = end + d * below - d * height / 2
+        tool.apply_transform(m)
+        tools.append(tool)
+        antistuds += s["kind"] == ANTISTUD
+    if not tools:
+        return mesh, 0
+    out, ok = subtract(mesh, tools) if t > 0 else interference.union(mesh, tools)
+    return (out, antistuds) if ok and out.is_watertight else (mesh, 0)
 
 
 def restore_tubes(mesh: trimesh.Trimesh, specs: list[dict], mm: float) -> tuple[trimesh.Trimesh, int]:
@@ -572,6 +661,11 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
         if ok:
             for s in surfaces:
                 done[SURFACE_KINDS[s["kind"]]] += 1
+    # inside a tube a stud of the brick below goes into (a round 1 x 1 plate's) and an antistud (a round 1 x 1 brick's)
+    stud_holes = [s for s in surfaces if s["kind"] in STUD_BORES] + [s for s in stored if s["kind"] == ANTISTUD]
+    if stud_holes and mesh.is_watertight:
+        mesh, antistuds = ease_stud_bores(mesh, stud_holes, stored, mm, at("tubes") * SURFACE_SHARE)
+        done["tubes"] += antistuds
     teeth = [np.asarray(s["c"], float) * mm for s in stored if s["kind"] == "tooth"]
     teeth += [c * mm for c in _stated_gear(overrides.get("gears", {}).get(pid))]
     tooth_tol = at("teeth")

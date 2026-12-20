@@ -31,7 +31,7 @@ TOUCH_AT = 6.6            # ... and where a wall must stand (LDU from the spot's
 INSIDE_LDU = 0.5          # how far into a wall a narrowing reaches (it is joined to the wall over this)
 BELOW_LDU = 1.0           # how far below the underside the cutter starts (air only)
 TUBE_ROOM_LDU = 0.5       # a sample this near a tube or post is the tube's, not a wall's
-TUBE_KINDS = ("tube", "post", "ftube", "stube", "stube2", "dtube", "htube")
+TUBE_KINDS = ("tube", "post", "ftube", "stube", "stube2", "dtube", "htube", "antistud")   # (an antistud: the tubes' number)
 RING = 24                 # samples round a spot
 WEDGE_STEP = 360 / 72     # degrees: the narrowing is made of wedges this wide where a wall stands
 

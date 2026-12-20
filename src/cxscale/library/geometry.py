@@ -179,7 +179,7 @@ def weld(tris: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 # Studs and tubes are cylinders in the primitive: 4 LDU long along local -Y from the origin, and this
 # radius. The placing transform scales them, so the real radius and length come from its columns.
 SURFACE_RADIUS_LDU = {"stud": 6.0, "tube": 8.0, "post": 4.0, "ftube": 8.0, "stube": 8.0, "stube2": 8.0,
-                      "dstud": 12.0, "dstud11": 12.0, "dtube": 16.0, "htube": 8.0}
+                      "dstud": 12.0, "dstud11": 12.0, "dtube": 16.0, "htube": 8.0, "antistud": 6.0}
 # Large studs: a stud (stud7) is 12 in radius and a tube (stud8) 16, both 4 long like the standard ones; the closed large
 # stud (stud20) is 11 long. A half tube (``htube``: 1-4stud4 ... 3-4stud4) is a stud4 of which only the arc from the
 # primitive's +X toward its +Z is there: ``hole_axes`` gives it ``arc`` (those two directions and the sweep, radians).
