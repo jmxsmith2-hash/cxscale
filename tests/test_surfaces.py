@@ -144,8 +144,10 @@ def test_the_studs_of_round_parts_and_the_other_plain_variants_are_studs_and_tub
     for name in ("1-4stud4.dat", "2-4stud4.dat", "2-4STUD4A.dat", "3-4stud4.dat", "1-8stud4.dat", "1-16stud4.dat",
                  "3-16stud4.dat"):
         assert fit_kind(name) == "htube", name               # a half tube: an arc of a tube
-    for name in ("stud4hlf.dat", "stud4o.dat", "stud4od.dat", "stud11.dat", "stud27.dat", "studx.dat", "stud2s.dat"):
-        assert fit_kind(name) is None, name                 # an antistud, the other large shapes, sliced tubes
+    for name in ("stud4o.dat", "STUD4OD.dat", "s\\stud4oda.dat"):
+        assert fit_kind(name) == "antistud", name            # a stud's room with no tube round it (a round 1 x 1)
+    for name in ("stud4hlf.dat", "stud11.dat", "stud27.dat", "studx.dat", "stud2s.dat"):
+        assert fit_kind(name) is None, name                 # the other large shapes, sliced tubes
 
 
 def round_plate() -> trimesh.Trimesh:

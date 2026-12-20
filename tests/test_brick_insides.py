@@ -144,3 +144,45 @@ def test_a_hands_grip_is_widened_by_its_own_number():
     assert done["grips"] == 1
     side = np.cross(a, [1.0, 0, 0])
     assert reach(out, [0, 0, 0], side) == pytest.approx(4.15, abs=0.01)
+
+
+# What a stud of the brick below goes into under a round 1 x 1: a tube right under the part's own stud (a round
+# plate, stud4) or an antistud (a round brick or tile: the bore alone, stud4od). It takes the tubes' share.
+
+def round_plate() -> trimesh.Trimesh:
+    """A round 1 x 1 plate: a top, a tube (8 round, its bore 6) and a rim round it, open below."""
+    top = upright(10.0, 0, 3)
+    tube = boolean("difference", [upright(8.0, 2.5, 8), upright(6.0, 2.9, 9)])
+    rim = boolean("difference", [upright(10.0, 2.5, 8), upright(9.0, 2.9, 9)])
+    return boolean("union", [top, tube, rim])
+
+
+def tube_at(x: float = 0.0) -> list[dict]:
+    return [{"kind": "tube", "c": [0.0, 3.0, 0.0], "a": [0.0, -1.0, 0.0], "x": [1.0, 0, 0], "r": 8.0, "len": 5.0},
+            stud(x)]
+
+
+@pytest.mark.parametrize("tol", [0.2, -0.2])
+def test_a_tube_right_under_the_parts_own_stud_has_its_bore_eased_too(tol):
+    out, done = fits.cut_clearance(round_plate(), "p", tube_at(), MM, tol, OVERRIDES)
+    assert done["tubes"] == 1 and out.is_watertight and len(out.split()) == 1
+    assert reach(out, [0, 6, 0], [1, 0, 0]) == pytest.approx(6 + tol / 2, abs=0.01)       # the bore
+    assert reach(out, [0, 6, 0], [0, 0, 1]) == pytest.approx(6 + tol / 2, abs=0.01)
+
+
+def test_a_tube_between_studs_keeps_its_bore_as_drawn():
+    out, _ = fits.cut_clearance(round_plate(), "p", tube_at(10.0), MM, 0.2, OVERRIDES)
+    assert reach(out, [0, 6, 0], [1, 0, 0]) == pytest.approx(6.0, abs=0.01)
+    assert reach(out, [8.5, 6, 0], [-1, 0, 0]) == pytest.approx(8.5 - 7.9, abs=0.01)      # its outside, eased
+
+
+@pytest.mark.parametrize("tubes,radius", [(None, 6.1), (-0.2, 5.9), (0.0, 6.0)])
+def test_an_antistud_takes_the_tubes_number(tubes, radius):
+    brick = boolean("difference", [upright(10.0, 0, 24), upright(6.0, 20, 25)])
+    spec = {"kind": "antistud", "c": [0.0, 20.0, 0.0], "a": [0.0, -1.0, 0.0], "x": [1.0, 0, 0], "r": 6.0, "len": 4.0}
+    joints = None if tubes is None else {"tubes": tubes}
+    out, done = fits.cut_clearance(brick, "b", [spec], MM, 0.2, OVERRIDES, joint_mm=joints)
+    assert out.is_watertight and done["tubes"] == (0 if tubes == 0 else 1)
+    for y in (21, 23.5):
+        assert reach(out, [0, y, 0], [1, 0, 0]) == pytest.approx(radius, abs=0.01)
+    assert reach(out, [0, 19.5, 0], [0, -1, 0]) == pytest.approx(19.5, abs=0.01)          # nothing cut above it

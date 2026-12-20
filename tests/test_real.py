@@ -90,6 +90,21 @@ def test_the_inside_walls_move_back_where_a_stud_goes_only_when_given_a_number(b
     assert (eased.studs_eased, eased.tubes_eased) == (drawn.studs_eased, drawn.tubes_eased)
 
 
+@pytest.mark.parametrize("pid", ["4073", "3062b", "98138"])      # round 1 x 1 plate (a tube), brick and tile (antistuds)
+def test_a_round_1x1_opens_where_the_stud_below_goes_in_by_the_tubes_share(builder, pid):
+    import numpy as np
+    import trimesh
+
+    r = builder.build([pid], 3, Tolerance.NORMAL)[0]
+    assert r.status == "ok" and r.watertight and r.tubes_eased == 1
+    m = trimesh.load(r.file)
+    c = np.array([0.0, 0.0, 0.0]) - np.array(r.corner_mm)
+    c[1] = m.bounds[1][1] - 2 * 1.2                           # 2 LDU up into it from below, at 3x
+    near = [np.linalg.norm(m.ray.intersects_location([c], [[np.cos(a), 0, np.sin(a)]])[0] - c, axis=1).min()
+            for a in np.linspace(0, 2 * np.pi, 12, endpoint=False)]
+    assert np.mean(near) == pytest.approx(6 * 1.2 + 0.1, abs=0.01)      # 7.2 mm and half of Normal's 0.2
+
+
 def test_a_lightsaber_hilt_takes_a_blade_in_each_end_and_a_hand_holds_it(builder):
     hilt, blade, hand = builder.build(["64567a", "30374", "3820"], 3, Tolerance.NORMAL, joints={"bar": 0.1})
     assert (hilt.barholes_eased, hilt.bars_eased) == (2, 1)      # a hollow stud each end, and the grip between
