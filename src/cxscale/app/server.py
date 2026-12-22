@@ -31,6 +31,7 @@ from cxscale.core.scale import SCALES, check_scale, label
 from cxscale.core.tolerance import (
     FIT_RANGE,
     FIT_STEP,
+    FOLLOWS,
     GRIPS,
     JOINT_NAMES,
     JOINTS,
@@ -307,7 +308,8 @@ def create_app(apart: bool = False) -> FastAPI:
             "clearances": [{"name": t.value, "mm": mm} for t, mm in PRESET_MM.items()],
             "pin_holds": [{"name": n, "mm": g} for n, g in GRIPS.items()],
             # the parts of a brick that can each have a clearance of their own (``tolerance.JOINTS``)
-            "parts": [{"name": j, "label": JOINT_NAMES[j], "off": j in OFF_BY_DEFAULT} for j in JOINTS],
+            "parts": [{"name": j, "label": JOINT_NAMES[j], "off": j in OFF_BY_DEFAULT, "follows": FOLLOWS.get(j)}
+                      for j in JOINTS],
             "fit_range": [*FIT_RANGE, FIT_STEP], "min_figure_mm": MIN_FIGURE_MM,
             "sets": [_summary(s, st.clearance_by_scale) for s in store.list_sets()],
             "printer": _printer_view(st),

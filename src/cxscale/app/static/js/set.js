@@ -110,6 +110,7 @@ function render() {
   };
   const PART_LABEL = Object.fromEntries((S.parts || []).map(p => [p.name, p.label]));
   const OFF = new Set((S.parts || []).filter(p => p.off).map(p => p.name));
+  const FOLLOW = Object.fromEntries((S.parts || []).filter(p => p.follows).map(p => [p.name, p.follows]));
   const [FIT_LO, FIT_HI, FIT_STEP] = S.fit_range || [-0.3, 0.3, 0.01];
   let fitWhere = recall("fitwhere") === "printer" ? "printer" : "set";
   const printerFits = () => ((S.printer || {}).joint_clearance_by_scale || {})[lab(scale)] || {};
@@ -121,7 +122,7 @@ function render() {
     if (j in (s.fits || {})) return { mm: s.fits[j], from: "set" };
     if (j in printerFits()) return { mm: printerFits()[j], from: "printer" };
     if (OFF.has(j)) return { mm: 0, from: "drawn" };
-    if (j === "hips" || j === "neck") return { ...partFit("minifigure"), from: "rest" };
+    if (FOLLOW[j]) return { mm: partFit(FOLLOW[j]).mm, from: "rest", as: FOLLOW[j] };    // (the walls: the tubes')
     const main = S.clearances.find(c => c.name === tone()).mm;
     return { mm: j === "minifigure" ? Math.max(main, S.min_figure_mm ?? 0.2) : main, from: "rest" };
   }
@@ -165,7 +166,7 @@ function render() {
       return el("div", { className: "more-fit-row" + (["drawn", "rest"].includes(f.from) ? "" : " own") },
         el("label", { htmlFor: id }, el("b", { textContent: PART_LABEL[j] || j }), el("small", { textContent: FIT_HINTS[j] || "" })),
         el("div", { className: "more-fit-value" }, input, el("span", { className: "unit", textContent: "mm" }), clear),
-        el("small", { id: id + "-why", className: "more-fit-from", textContent: FROM_TEXT[f.from] }));
+        el("small", { id: id + "-why", className: "more-fit-from", textContent: f.as ? `as the ${(PART_LABEL[f.as] || f.as).toLowerCase()}` : FROM_TEXT[f.from] }));
     };
     fitBox.replaceChildren(
       el("p", { className: "hint" }, ctlTitle("A clearance for each part of a brick", "morefit")),

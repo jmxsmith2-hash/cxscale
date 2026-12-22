@@ -32,3 +32,19 @@ and 3022 (4) are unchanged. The cut version is now 25, so parts are cut again on
 
 Tests: a synthetic jumper (fails before, passes after), a part with a nub keeps its studs' grid, and the real walls
 test now covers the three jumpers (16 real tests pass).
+
+### 2. Combining sets dropped their per-scale part numbers
+
+`store.combine` kept the first set's own part numbers for every scale (`fits`), but always dropped its per-scale
+ones (`fits_by_scale`), even where every set agreed. The overall clearance does it the other way: each scale's own
+clearance is kept where every set agrees. Part numbers now follow the same rule. Test: two sets that agree at 1x and
+differ at 2x keep only the 1x number (fails before, passes after).
+
+### 3. The window showed the wrong number for the inside walls and tube holes
+
+In More fit settings, a part with no number of its own showed the main clearance "as the rest". But the inside
+walls and the tube holes take the tubes' number, so with tubes at 0.12 the window said 0.20 while a build cut them
+at 0.12. The server now tells the window which part each one follows (the same `FOLLOWS` rule a build uses), and the
+row reads "as the tubes under bricks" with the tubes' number. The hips and neck, which follow the shoulders, now go
+through the same rule. Window test: the walls show the tubes' 0.12 after the tubes get it (fails before in light and
+dark, passes after).
