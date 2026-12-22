@@ -5,6 +5,33 @@ still needs its `v1.2.0` tag). No merge, pull request, release, tag or version b
 `[skip ci]`; pushing a `claude/*` branch doesn't start GitHub Actions here anyway (CI runs on pull requests and on
 pushes to `main`).
 
+## Start here
+
+16 commits on this branch, every one tested locally (fast suite 1549 passed; the whole real suite with LDraw and
+Blender 188 passed, only the old 32133 voxel case failing, as before tonight). Each is in `CHANGELOG.md` under
+Unreleased.
+
+**Fit fixes** (parts are cut again once, CUT 24 to 27):
+- Jumpers, long tiles and stud-less slopes now get their inside walls eased (they got none, or too few).
+- Technic beams' pin holes are no longer cut lopsided at their mouths (up to 1.1 mm extra into one side at 2x).
+- Plates with a clip hanging below them (4081b, 6019) now get their inside walls eased, from their own underside.
+- The fit test's ball stands on its stem's flat end; on its round side it could come off the bed.
+
+**Not losing your settings:** one bad number in `settings.json` used to reset every setting, and the next save made
+that permanent: every printer and fit-tested clearance gone. Now only that setting is left out, and the file is kept
+as `settings.bad.json`. A set file with a bad number stays in the list instead of vanishing.
+
+**Smaller:** the window shows the inside walls and tube holes with the tubes' number; combining sets keeps their
+part numbers where they agree; two clearer command-line messages; a dead line taken out.
+
+**For you to decide:**
+- The 32133 voxel test fails with the current LDraw library (it passes on CI's older Ubuntu one): section 4.
+- Technic plate holes (3709b, 32001) take the tube-hole number, not the pin number: section 20.
+- Whether to put these in a 1.2.1, or in 1.2.0 before tagging it (main is still at `d70ecd2`, untagged).
+
+**Still on your list for 1.2.0:** tag `v1.2.0` at `d70ecd2`, draft the release, build the installer, and print the
+fit test (the commands are in the session).
+
 ## Decisions taken without asking
 
 - **The repo's to-do list:** there is none: no TODO/FIXME comments, no to-do file and no open issues. The work
@@ -244,3 +271,9 @@ parts: arches ease only their ends, inverted slopes only their narrow bottom, a 
 **A question for you:** a Technic plate's holes (3709b, 32001) run through its tubes, so they get the tube-hole number
 (which follows the tubes), not the pin number, though what goes in them from the top is a Technic pin. I left it:
 it's a choice of which number those holes should take, not a bug.
+
+### 21. Speed of the walls fixes
+
+Timed the place search before tonight's walls changes and after, on the biggest plates in the cache (4 x 10, 8 x 8,
+4 x 8, 2 x 12, 2 x 16, 167,840 faces at most): the same places, and the new search is no slower (0.64 to 0.36 s on
+the 8 x 8: the rim check and keeping places apart by x and z prune early).
