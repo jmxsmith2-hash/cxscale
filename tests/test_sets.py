@@ -208,3 +208,34 @@ def test_joints_get_at_least_normal_clearance_whatever_the_set_uses():
     assert minifigures.joint_mm(Tolerance.ZERO) == minifigures.joint_mm(Tolerance.PRESS) == Tolerance.NORMAL.mm
     assert minifigures.joint_mm(Tolerance.LOOSE) == Tolerance.LOOSE.mm
     assert minifigures.joint_note(Tolerance.ZERO) and minifigures.joint_note(Tolerance.NORMAL) is None
+
+
+def test_a_set_with_a_choice_that_cant_be_used_keeps_its_parts_and_steps_and_says_so(capsys):
+    """A part's number typed in out of range costs that choice, not the set: it used to vanish from the list."""
+    import json
+
+    from cxscale.core.paths import sets_dir
+
+    store.save(make(id="mine-1", name="Mine"))
+    path = sets_dir() / "mine-1.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    text = json.dumps({**data, "fits": {"studs": 0.9}, "fits_by_scale": {"2x": {"tubes": 0.1}}})
+    path.write_text(text, encoding="utf-8")
+    s = store.get("mine-1")
+    assert s.name == "Mine" and len(s.parts) == len(data["parts"]) and s.fits == {} and s.fits_by_scale == {"2x": {"tubes": 0.1}}
+    err = capsys.readouterr().err
+    assert "left out what CXscale can't use: fits" in err and "mine-1.json.bad" in err
+    assert (sets_dir() / "mine-1.json.bad").read_text(encoding="utf-8") == text
+    assert [x.id for x in store.list_sets()].count("mine-1") == 1 and capsys.readouterr().err == ""   # (told once)
+
+
+def test_a_set_with_its_parts_wrong_is_left_out_and_said_so(capsys):
+    import json
+
+    from cxscale.core.paths import sets_dir
+
+    store.save(make(id="mine-2", name="Mine"))
+    path = sets_dir() / "mine-2.json"
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "parts": "lots"}), encoding="utf-8")
+    assert "mine-2" not in [x.id for x in store.list_sets()]
+    assert "it can't be read (parts), so it is left out" in capsys.readouterr().err

@@ -218,3 +218,18 @@ names, so `printers.P2S PLA.joint_clearance_by_scale` and not the printer), says
 as it was as `settings.bad.json`, once per file text. A file that isn't JSON or isn't a set of settings is kept there
 too before the defaults are used. Tests: the bad nozzle and printer number (keeps the rest, tells once, the kept file
 survives a save), and each corrupt file is kept (6 fail before).
+
+### 19. The same for a set's file
+
+Sets are JSON files too, and now carry part numbers. A set file with one bad value (a part's number out of range)
+was skipped by `store._read` without a word: the set vanished from the list. Now a set loses only the choices made
+for it that can't be used (`tolerance`, `tolerance_by_scale`, `fits`, `fits_by_scale`, `notes`, `plain`,
+`any_color`), never its parts, steps, layout or booklet, which are work: a set wrong in those is still skipped, but
+said so on stderr. The file as it was is kept as `<id>.json.bad` (not `.bad.json`: the list reads `*.json`), once.
+Tests: a set with a studs number of 0.9 keeps its parts and its good number and says so once; a set whose parts are
+"lots" is left out and said so (both fail before).
+
+After the walls and settings fixes: the whole real suite with 4 workers gave 188 passed and only 32133 failed (as
+before). The fast suite passed three times in a row (1549). One earlier fast run, with 4 workers while the real
+suite's Blenders were also running, had one failure I couldn't reproduce or name (its output was lost); with the
+machine that loaded, a timing check is the likely cause. Worth watching on CI.

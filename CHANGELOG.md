@@ -26,6 +26,10 @@
   thing saved wrote them over the file: every printer, its fit-tested clearances and the paths to LDraw and Blender
   lost. Now only that setting is left out, CXscale says which, and the file as it was is kept as
   `settings.bad.json`. A file that isn't settings at all is kept there too before the defaults are used.
+- **A set with a choice that can't be used stays in the list.** A part's number out of range in a set's file made
+  the whole set vanish from the list without a word. Now only that choice is left out (a set's parts, steps and
+  layout never are), CXscale says so, and the file as it was is kept as `<id>.json.bad`. A set whose parts can't be
+  read is still left out, but said so.
 - **The fit test's ball stands on its stem's flat end.** On its round side it touched the bed on a speck (0.6 mm² at
   1x, 3 mm² at 3x) and could come loose while printing; on the stem it has 8 mm² at 1x and 72 mm² at 3x. The stem
   is only a handle, so the fit it tests is the same. The same for the ball on the test coupon.
