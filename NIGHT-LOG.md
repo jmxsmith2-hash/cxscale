@@ -295,3 +295,10 @@ end or middle that has room for one. The room check keeps everything within 5.4 
 cutter takes at most a ring 0.6 LDU and half the clearance into the end, and no hole. Telling these from a 1 x 1
 tile's or a stud-less slope's underside (no studs or tubes either, and real places) would need a guess at which
 undersides a brick rests on, which could cost real places; cosmetic, so not changed.
+
+### 24. A fifth audit: mini figure parts, accessories, holders
+
+22 more at 2x: a head, hips, legs, a hat, hair, a bow, a loudhailer, a cup, binoculars, bar holders with clips and
+handles, round 1 x 1s, a finned round brick, brackets, an antenna, the lightsaber blade. All match: each leg's foot
+takes a stud (1 wall each), the hips sit on a stud between their leg bars, the hollow studs' bores are bar holes,
+2817 (a plate with a Technic pin bearing under it, solid below) eases no walls. Nothing to fix.
