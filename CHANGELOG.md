@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.0 · 2026-12-22
+
 ### Changed
 
 - **American spelling everywhere.** The window, the command line, the files CXscale writes and the guides now say
