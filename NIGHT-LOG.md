@@ -282,3 +282,16 @@ the 8 x 8: the rim check and keeping places apart by x and z prune early).
 
 The beams, the clip plates, the jumpers, the long tile, the stud-less slope and two plain bricks built at 1x and 3.24x
 too: the same counts as at 2x for every one (beams 0 walls, the clip plates 1 or 2, the jumpers 2 and 4).
+
+### 23. A fourth audit: gears and Technic connectors
+
+30 more at 2x: worm, rack, crown, 40, 16, 12 and 20 tooth bevel gears, the 4 knob gear, axles 5 to 10, angle
+connectors, axle joiners, pin and axle connectors, cross blocks, pins, a crankshaft, thin liftarms. All match: each
+gear's teeth (40 on the 40 tooth, with its 5 holes), each connector's holes, no walls on axles, pins or liftarms.
+
+**Known, left as is:** the 1 x 3 cross block 32184 and the pin/bush connector with 2 studs 3651 each ease one "inside
+wall", like the bush 3713 and the pin with stop bush 32054: a stud-sized place on a studless Technic part's rounded
+end or middle that has room for one. The room check keeps everything within 5.4 LDU of such a place free, so its
+cutter takes at most a ring 0.6 LDU and half the clearance into the end, and no hole. Telling these from a 1 x 1
+tile's or a stud-less slope's underside (no studs or tubes either, and real places) would need a guess at which
+undersides a brick rests on, which could cost real places; cosmetic, so not changed.
