@@ -316,3 +316,19 @@ Ran the fast suite three times with 4 workers while the real suite ran 4 Blender
 happened: 1549 passed each time (3 to 4.5 minutes instead of 2). The tests that time themselves allow 5 to 10 times
 what they take (the tightest, the figure grow test: about 0.1 s, limit 5 s), so none is a likely culprit. Left as is;
 if CI shows a failure, its name will say which.
+
+### 27. A sixth audit, and a gap: wheel pins get no clearance
+
+26 more at 2x: windows and frames, a door frame, fence lattices, wheel rims and a tyre, log, groove and grille bricks,
+a container and its door, a ladder plate, a propeller, panels, a 6 x 8 slope, a curved-top brick. All match their
+parts (the frames ease the 2 places at their ends, the 6 x 8 slope its 38 round the edge, the container its hollow
+studs).
+
+**A question for you (a new joint, not a bug):** the small wheels' **wheel pins** (`p/wpin*.dat`: 4600, 4624's
+holders, car bases, 27 parts in the library carry one) and the wheels that go on them (4624, 6014, the notched-hole
+rims) get no clearance on either side: both are drawn with plain cylinders, which nothing recognises. From the files,
+the pin is about 4.3 LDU round and 6014's bore 4, which looks like LDraw drawing the real wheel's grip (a notched hole
+that flexes). Printed, that is a press fit with no flex, so a printed wheel may not go on its printed pin, or not turn.
+The example set's wheels (55982, an axle hole) are fine. Making this a joint means choosing its number (its own, the
+pin's, or the bar's) and whether to thin the pin or open the bore, so I left it for you. Worth a print first: a
+4600 and a 4624 at your scale would show it.
