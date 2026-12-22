@@ -21,6 +21,11 @@
 - **More fit settings shows the inside walls and tube holes with the tubes' number** when they have none of their
   own, as a build cuts them; it showed the clearance for the rest.
 - **Combining sets keeps each scale's own part numbers** where every set agrees, as it does each scale's clearance.
+- **One setting that can't be used no longer costs all the others.** A number out of range in `settings.json`
+  (typed in by hand: a nozzle of 7 mm, a part's clearance of 0.9) made CXscale start from the defaults, and the next
+  thing saved wrote them over the file: every printer, its fit-tested clearances and the paths to LDraw and Blender
+  lost. Now only that setting is left out, CXscale says which, and the file as it was is kept as
+  `settings.bad.json`. A file that isn't settings at all is kept there too before the defaults are used.
 - **The fit test's ball stands on its stem's flat end.** On its round side it touched the bed on a speck (0.6 mm² at
   1x, 3 mm² at 3x) and could come loose while printing; on the stem it has 8 mm² at 1x and 72 mm² at 3x. The stem
   is only a handle, so the fit it tests is the same. The same for the ball on the test coupon.

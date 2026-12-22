@@ -203,3 +203,18 @@ mouth. On 145 cached parts the only changes: 4081b and 6019 gain their place, 61
 63868 counts 2, and the brackets 11215 and 28964 lose two places each that sat inside their lower block, where no
 stud reaches. Tests: a synthetic 1 x 1 plate with a clip hanging 1.6 and 2 LDU below (both fail before), and the
 real 4081b, 6019 and 63868 (all three fail before). CUT 27.
+
+### 18. A bad setting cost every setting: fixed
+
+While the real suite ran I checked what a hand-edited `settings.json` does with a bad per-part number. The numbers
+are checked strictly (out of range, `nan`, `inf` refused). But `settings.load()` caught any `ValueError`, which
+pydantic's validation errors are, and returned the defaults: one bad value anywhere (a nozzle of 7, a printer's
+studs at 0.9) and every printer, every fit-tested clearance and the LDraw and Blender paths were gone, silently;
+the next command that saves wrote the defaults over the file. (`save` already refused to write settings it couldn't
+read back, for this reason; `load` didn't match it.) Since before 1.2.0.
+
+Fix (`core/settings.py`): `load` leaves out only the settings that fail (the last key along each place pydantic
+names, so `printers.P2S PLA.joint_clearance_by_scale` and not the printer), says on stderr which, and keeps the file
+as it was as `settings.bad.json`, once per file text. A file that isn't JSON or isn't a set of settings is kept there
+too before the defaults are used. Tests: the bad nozzle and printer number (keeps the rest, tells once, the kept file
+survives a save), and each corrupt file is kept (6 fail before).
