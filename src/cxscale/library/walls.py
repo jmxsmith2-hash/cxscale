@@ -37,6 +37,9 @@ BELOW_LDU = 1.0           # how far below the underside the cutter starts (air o
 TUBE_ROOM_LDU = 0.5       # a sample this near a tube or post is the tube's, not a wall's
 TUBE_KINDS = ("tube", "post", "ftube", "stube", "stube2", "dtube", "htube", "antistud")   # (an antistud: the tubes' number)
 HOLE_KINDS = ("round", "axle")    # a pin or axle hole a stud could go into has its own number: no spot of the walls'
+RIM_LDU = 1.5             # a place's walls come down to within this of its plane: the part rests there
+LEDGE_MM2 = 1.0           # a level of the underside with this much facing down (mm² at 1x) is a plane to look from ...
+MOUTH_LDU = 9.0           # ... not counting what lies this near an upright hole's axis (a pin hole's wider mouth)
 ON_AXIS_LDU = 5.0         # a spot this near an upright hole's axis is the hole's (a stud stands in it or not at all)
 RING = 24                 # samples round a spot
 WEDGE_STEP = 360 / 72     # degrees: the narrowing is made of wedges this wide where a wall stands
@@ -84,9 +87,23 @@ def _tubes(stored: list[dict]) -> list[tuple[float, float, float]]:
     return out
 
 
-def _planes(stored: list[dict], high_y: float) -> list[float]:
-    """The heights (LDraw y, LDU) of the underside: the part's lowest plane, and where each tube ends."""
+def _planes(stored: list[dict], high_y: float, mesh: trimesh.Trimesh | None = None, mm: float = 1.0) -> list[float]:
+    """The heights (LDraw y, LDU) of the underside: the part's lowest plane, where each tube ends, and each level near
+    the bottom that faces down, on a part with studs or tubes (a plate's rim, with a clip hanging below it)."""
     ys = [high_y]
+    upright = [s for s in stored if "a" in s and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999]
+    if mesh is not None and len(mesh.faces) and any(s["kind"] in ("stud", *TUBE_KINDS) for s in upright):
+        # (a part with studs or tubes: a studless beam's slots and hole mouths have ledges no stud stands under)
+        down = mesh.face_normals @ -UP > 0.999
+        for s in upright:
+            if s["kind"] in HOLE_KINDS:
+                at = mesh.triangles_center[:, [0, 2]] / mm - np.asarray(s["c"], float)[[0, 2]]
+                down &= np.hypot(at[:, 0], at[:, 1]) > MOUTH_LDU
+        levels = np.round(mesh.triangles_center[down][:, 1] / mm, 1)
+        area = mesh.area_faces[down] / (mm / 0.4) ** 2          # (mm² at 1x)
+        for y in np.unique(levels):
+            if high_y - STUD_IN_LDU <= y < high_y and area[levels == y].sum() >= LEDGE_MM2:
+                ys.append(float(y))
     for s in stored:
         if s["kind"] in TUBE_KINDS and "len" in s and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999:
             a = np.asarray(s["a"], float)
@@ -111,11 +128,11 @@ def stud_spots(mesh: trimesh.Trimesh, stored: list[dict], mm: float) -> list[dic
     ring = _ring()
     heights = np.arange(STEP_LDU, STUD_IN_LDU + 1e-6, STEP_LDU)
     spots: list[dict] = []
-    for y in _planes(stored, float(high[1])):
+    for y in _planes(stored, float(high[1]), mesh, mm):
         cands = [np.array([x, y, z]) for x in xs for z in zs
                  if low[0] + STUD_R_LDU - 1e-6 <= x <= high[0] - STUD_R_LDU + 1e-6
                  and low[2] + STUD_R_LDU - 1e-6 <= z <= high[2] - STUD_R_LDU + 1e-6]
-        cands = [c for c in cands if not any(np.allclose(c, s["c"], atol=0.5) for s in spots)
+        cands = [c for c in cands if not any(np.allclose(c[[0, 2]], s["c"][[0, 2]], atol=0.5) for s in spots)
                  and not any(np.hypot(c[0] - hx, c[2] - hz) < ON_AXIS_LDU for hx, hz in holes)]
         if not cands:
             continue
@@ -131,7 +148,9 @@ def stud_spots(mesh: trimesh.Trimesh, stored: list[dict], mm: float) -> list[dic
             near = [(tx, tz, tr) for tx, tz, tr in tubes if np.hypot(tx - c[0], tz - c[2]) < STUD_R_LDU + tr + 2]
             touch = c + UP * min(LEAST_IN_LDU, top) + ring * TOUCH_AT
             walls = [p for p in touch if not _by_tube(p, near)]
-            if walls and mesh.contains(np.asarray(walls) * mm).any():
+            rim = [c + UP * h + q for h in heights[heights <= RIM_LDU + 1e-6] for q in ring * TOUCH_AT
+                   if not _by_tube(c + q, near)]
+            if walls and mesh.contains(np.asarray(walls) * mm).any() and mesh.contains(np.asarray(rim) * mm).any():
                 spots.append({"c": c, "top": top, "tubes": near})
     return spots
 

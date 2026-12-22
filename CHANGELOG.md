@@ -14,6 +14,10 @@
   stud's room just off each upright pin hole's axis: up to 1.1 mm extra into one side of the hole's mouth at 2x, so a
   pin held less there. A beam has no underside a stud presses on, and a hole has its own number: beams and liftarms
   (32524, 32316, 32523, 32140 ...) now ease no walls. Parts are cut again once.
+- **Plates with a clip hanging below them get their inside walls eased.** The stud below was looked for from the
+  part's lowest point, the clip's bottom, so a 1 x 1 plate with a clip (4081b, 6019) eased none, 61252 eased its
+  walls from 1.6 LDU too low, and 63868 counted each place twice. The places are now looked for from the plate's own
+  rim too, where its walls come down to, and each counts once. Parts are cut again once.
 - **More fit settings shows the inside walls and tube holes with the tubes' number** when they have none of their
   own, as a build cuts them; it showed the clearance for the rest.
 - **Combining sets keeps each scale's own part numbers** where every set agrees, as it does each scale's clearance.

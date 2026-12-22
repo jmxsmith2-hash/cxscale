@@ -84,6 +84,17 @@ def test_a_beams_upright_pin_holes_get_no_spot_of_the_walls():
     assert walls.ease_walls(beam, stored, MM, 0.2)[1] == 0
 
 
+@pytest.mark.parametrize("hangs", [1.6, 2.0])
+def test_a_plate_with_a_clip_hanging_below_it_has_its_stud_place_at_its_own_underside(hangs):
+    """A 1 x 1 plate (8 tall) with a clip at its front reaching ``hangs`` below it (4081b, 6019, 63868): the stud
+    below goes in from the plate's rim, not from the clip's bottom, and counts once."""
+    plate = boolean("difference", [box(-10, 10, 0, 8, -10, 10), box(-6, 6, 4, 9, -6, 6)])
+    clipped = boolean("union", [plate, box(-2, 2, 2, 8 + hangs, -24, -10)])
+    spots = walls.stud_spots(clipped, [stud()], MM)
+    assert [s["c"].tolist() for s in spots] == [[0.0, 8.0, 0.0]] and spots[0]["top"] == 4.0
+    assert walls.ease_walls(clipped, [stud()], MM, 0.2)[1] == 1
+
+
 def test_no_stud_goes_where_the_underside_is_solid():
     assert walls.stud_spots(box(-10, 10, 0, 24, -10, 10), [stud()], MM) == []
 

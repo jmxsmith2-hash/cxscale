@@ -83,7 +83,8 @@ def test_clip_parts_get_their_bar_bore_widened(builder, pid):
 
 @pytest.mark.parametrize("pid,places", [("3001", 8), ("3004", 2), ("3005", 1), ("3024", 1), ("3039", 4), ("3069b", 2),
                                         ("3794b", 2), ("87580", 4), ("15573", 2),      # (jumpers: their studs are off the grid)
-                                        ("4162", 8), ("85984", 2)])                    # (a long tile, a slope: no studs on top)
+                                        ("4162", 8), ("85984", 2),                     # (a long tile, a slope: no studs on top)
+                                        ("4081b", 1), ("6019", 1), ("63868", 2)])      # (a clip hanging below the plate)
 def test_the_inside_walls_move_back_where_a_stud_goes_by_the_tubes_number(builder, pid, places):
     drawn = builder.build([pid], 2, Tolerance.NORMAL, joints={"walls": 0.0})[0]
     eased = builder.build([pid], 2, Tolerance.NORMAL)[0]

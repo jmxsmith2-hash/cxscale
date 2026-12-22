@@ -182,3 +182,24 @@ its grid from its middle (4 was too loose: a test part 3 short got a place it sh
 real places are 10 LDU or more from one). On 105 cached parts only the beams changed (to 0), and the bush 3713's one
 place moved to its true middle. Tests: a synthetic beam with wider mouths (fails before: three places at x = 1),
 and the real 32524 and 32140 (fails before: 6 places). CUT 26.
+
+### 17. A second audit: plates with a clip hanging below
+
+A second batch of 40 parts at 2x (long Technic bricks and beams, thin liftarms, pins and connectors, long and big
+plates and bricks, a holed brick, clip and hinge plates, brackets, bars, cones) matched what each has, but for parts
+with something hanging below their underside: 4081b and 6019 (1 x 1 plates with a clip) eased no inside wall, and
+63868 (1 x 2 with a clip) eased 4 places, not 2.
+
+Why: the places are looked for from the part's lowest plane and the tubes' ends. A clip hanging 1.6 or 2 LDU below
+the plate made its bottom the lowest plane: from there, a stud's room was 2 LDU below the plate's rim and found no
+wall (4081b, 6019), or found the walls but was cut 1.6 LDU short of the top (61252). 63868 also had the plate's own
+underside as a plane (a post ends there), and the same place counted on both, as places were kept apart by x, y and z.
+
+Fix (`library/walls.py`): on a part with studs or tubes, every level within 4.5 LDU of the bottom with 1 mm² or more
+facing down is a plane too (not counting a pin hole's wider mouth); a place is kept only where its walls come down to
+within 1.5 LDU of its plane (where the part rests); and places are kept apart by x and z. First tried without the
+"studs or tubes": a bent liftarm (32009) got a place in the slot LDraw puts in its bend, which has a ledge like a hole
+mouth. On 145 cached parts the only changes: 4081b and 6019 gain their place, 61252's moves up to the plate's rim,
+63868 counts 2, and the brackets 11215 and 28964 lose two places each that sat inside their lower block, where no
+stud reaches. Tests: a synthetic 1 x 1 plate with a clip hanging 1.6 and 2 LDU below (both fail before), and the
+real 4081b, 6019 and 63868 (all three fail before). CUT 27.
