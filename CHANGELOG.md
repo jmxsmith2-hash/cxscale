@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Fixed
+
+- **Jumpers, long tiles and slopes with no studs on top get their inside walls eased** where the studs below go, like
+  every other brick. The places were looked for on a grid lined up with the part's own studs, so a jumper (3794b,
+  87580, 15573), whose stud sits half a stud off, a 1 x 6 or 1 x 8 tile (6636, 4162) and a slope like 85984 sat
+  tighter on the brick below than the rest. A part a whole number of studs wide now lines the grid up with its edges.
+  Parts are cut again once.
+- **More fit settings shows the inside walls and tube holes with the tubes' number** when they have none of their
+  own, as a build cuts them; it showed the clearance for the rest.
+- **Combining sets keeps each scale's own part numbers** where every set agrees, as it does each scale's clearance.
+- `cxscale clearance SET 0.12` says that any number of mm goes to one part (`--part tubes`); `cxscale part` names a
+  part LDraw doesn't have without a gap before the colon.
+
 ## 1.2.0 · 2026-12-22
 
 ### Changed
