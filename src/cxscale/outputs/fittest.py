@@ -191,7 +191,6 @@ def _socket(mm: float, tol: float, edge: float) -> trimesh.Trimesh:
 MINIFIGURE_PLUGS = {"minifigure": (2.5, (16.0, 16.0, 12.0), 9.0),
                  "hips": (3.0, (16.0, 16.0, 12.0), 9.0),
                  "neck": (6.0, (22.0, 22.0, 13.0), 10.0)}
-MINIFIGURE_PIN_R, MINIFIGURE_BLOCK, MINIFIGURE_DEPTH = MINIFIGURE_PLUGS["minifigure"]
 
 
 def _pin(mm: float, below: float, above: float, kind: str = "minifigure") -> trimesh.Trimesh:

@@ -143,3 +143,17 @@ The stem is only a handle, so the fit is the same. Test added (fails on the old 
 ball, so it gets the same change.
 
 Full fit test, every row, 5 numbers: 1x 28 g, 2.4 h; 2x 181 g, 7.8 h; 3x 447 g, 16.1 h (by the program's estimate).
+
+### 13. The example set's print files, checked for printing
+
+Built 75895-1 at 2x with plates (69/69 parts, 169 pieces on 14 plates, 877 g, 31.5 h by the estimate, 41 s) and
+ranked every part file by how much rests on the bed. All have 25 mm² or more but two: the 7-long axle lies on a line,
+as intended (thin bars lie down for strength, and one resting on a line gets a brim, `orient.needs_brim`), and
+box5-12 is LDraw's tiny box. Nothing to fix.
+
+### 14. Leftovers
+
+Searched the 1.2.0 code for debug prints, TODOs and dead code (ruff, and `vulture` installed here only). One line
+removed: `MINIFIGURE_PIN_R, MINIFIGURE_BLOCK, MINIFIGURE_DEPTH` in `outputs/fittest.py`, left from before the hips
+and neck had plugs of their own; nothing used it. The window's More fit settings inputs were also checked with bad
+input (out of range, letters, an emptied box): each is refused with a message and the old number put back.
