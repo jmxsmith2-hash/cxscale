@@ -25,13 +25,17 @@ real place:
 | 87580, jumper 2 x 2 | 0 | 4 |
 | 15573, jumper 1 x 2 (newer) | 1 | 2 |
 
-So jumpers sat tighter on the brick below than plain plates (3023 has 2, 3022 has 4). Now, across a part a whole
+A later run over 50 common parts, old rule against new on the same solids, found three more that sat on studs with
+their walls left as drawn, all parts with no studs on top: 4162 (tile 1 x 8: 0, now 8), 6636 (tile 1 x 6: 0, now 6)
+and 85984 (slope 30 1 x 2: 0, now 2). The other 44 kept exactly their count (3001 8, 3032 16, 3036 24, 3941 4 ...).
+
+So these sat tighter on the brick below than plain plates (3023 has 2, 3022 has 4). Now, across a part a whole
 number of studs wide, the grid starts half a pitch in from its edge, which is where the studs below always are; a
 part with something sticking out keeps to its studs as before. 3001 (8), 3003 (4), 2357 (3), 3005 (1), 3023 (2)
 and 3022 (4) are unchanged. The cut version is now 25, so parts are cut again once.
 
 Tests: a synthetic jumper (fails before, passes after), a part with a nub keeps its studs' grid, and the real walls
-test now covers the three jumpers (16 real tests pass).
+test now covers the three jumpers, the 1 x 8 tile and the slope (11 cases pass).
 
 ### 2. Combining sets dropped their per-scale part numbers
 
@@ -48,3 +52,20 @@ at 0.12. The server now tells the window which part each one follows (the same `
 row reads "as the tubes under bricks" with the tubes' number. The hips and neck, which follow the shoulders, now go
 through the same rule. Window test: the walls show the tubes' 0.12 after the tubes get it (fails before in light and
 dark, passes after).
+
+### 4. The failing voxel test (32133): investigated, left as it is
+
+`test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns[32133]` fails here and passes on CI. The cause is the
+LDraw library: CI installs Ubuntu's `ldraw-parts`, but this machine (and anyone who lets CXscale download the library)
+has the current one, where 32133 (the arrow shaft) was reworked in its 2024-08 update ("Added Details, Subfiled").
+On the new shape, 95% of the solid is within 0.0061 mm of LDraw's surface (the test wants 0.003) and 99.5% within
+0.026 (it wants 0.05, which passes). The stray points are spread along the whole shaft, a little more at one end.
+
+Tried, none of which changed it: twice the refine rounds (8), and a face budget of 5 million. So the refine finishes
+normally; most likely it stops splitting edges that are only a few microns off after a round that would crack the
+solid (`REFINE_FAR`, by design: "0.003 mm no print shows"). 0.006 mm is a thirtieth of a 0.2 mm layer, so no print
+shows it either.
+
+Not changed: loosening the test would hide a real measurement, and it still holds with the library CI uses. If
+Xander wants it green with the current library, the honest options are measuring 32133 against `REFINE_FAR` (0.02 mm
+at 2x) or swapping it for a part LDraw hasn't reworked.
