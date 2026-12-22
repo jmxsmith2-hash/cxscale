@@ -309,3 +309,10 @@ takes a stud (1 wall each), the hips sit on a stud between their leg bars, the h
 three fixes tonight). Added a paragraph under "Adding a fit": the grid's rules in order, the planes, what a place
 needs (room, a wall to touch, walls down to its plane, away from upright holes), the cutter, and the known studless
 Technic case.
+
+### 26. The one-off failure under load: not reproduced
+
+Ran the fast suite three times with 4 workers while the real suite ran 4 Blenders beside it, as when the one failure
+happened: 1549 passed each time (3 to 4.5 minutes instead of 2). The tests that time themselves allow 5 to 10 times
+what they take (the tightest, the figure grow test: about 0.1 s, limit 5 s), so none is a likely culprit. Left as is;
+if CI shows a failure, its name will say which.
