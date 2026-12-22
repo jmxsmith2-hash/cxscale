@@ -12,6 +12,9 @@
 - **More fit settings shows the inside walls and tube holes with the tubes' number** when they have none of their
   own, as a build cuts them; it showed the clearance for the rest.
 - **Combining sets keeps each scale's own part numbers** where every set agrees, as it does each scale's clearance.
+- **The fit test's ball stands on its stem's flat end.** On its round side it touched the bed on a speck (0.6 mm² at
+  1x, 3 mm² at 3x) and could come loose while printing; on the stem it has 8 mm² at 1x and 72 mm² at 3x. The stem
+  is only a handle, so the fit it tests is the same. The same for the ball on the test coupon.
 - `cxscale clearance SET 0.12` says that any number of mm goes to one part (`--part tubes`); `cxscale part` names a
   part LDraw doesn't have without a gap before the colon.
 

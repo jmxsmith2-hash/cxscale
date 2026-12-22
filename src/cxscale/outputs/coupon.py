@@ -97,7 +97,8 @@ def _clip_and_bar(mm: float, tol: float, edge: float) -> list[trimesh.Trimesh]:
 
 
 def _ball_and_socket(mm: float, tol: float, edge: float) -> list[trimesh.Trimesh]:
-    """A block with a spherical socket (a round opening up) and a ball of radius 8 on a stem, nominal."""
+    """A block with a spherical socket (a round opening up) and a ball of radius 8 on a stem, nominal. The ball stands
+    on its stem's flat end: on its round bottom it would touch the bed on a speck (0.6 mm² at 1x) and come loose."""
     r = 8 * mm
     block = _box(24, 24, -12, 12, mm)
     cavity = trimesh.creation.icosphere(subdivisions=5, radius=r)
@@ -109,7 +110,10 @@ def _ball_and_socket(mm: float, tol: float, edge: float) -> list[trimesh.Trimesh
     ball.apply_translation([0, 0, r])
     stem = _cyl(4, -2, 8, mm)
     stem.apply_translation([0, 0, r])
-    return [socket, cast(trimesh.Trimesh, trimesh.boolean.union([ball, stem], engine="manifold"))]
+    ball = cast(trimesh.Trimesh, trimesh.boolean.union([ball, stem], engine="manifold"))
+    ball.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [1, 0, 0]))     # the stem's end down
+    ball.apply_translation([0, 0, -ball.bounds[0][2]])
+    return [socket, ball]
 
 
 def make(scale: float, tol_mm: float) -> trimesh.Trimesh:

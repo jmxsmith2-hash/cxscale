@@ -191,6 +191,17 @@ def test_the_coupons_clip_and_socket_take_the_clearance_and_the_bar_and_ball_do_
     assert bar_l.volume == pytest.approx(bar_t.volume) and ball_l.volume == pytest.approx(ball_t.volume)
 
 
+@pytest.mark.parametrize("scale", [1, 3])
+def test_the_ball_stands_on_its_stems_flat_end_and_not_on_a_speck_of_its_round_side(scale):
+    from cxscale.core.scale import mm_per_ldu
+
+    mm = mm_per_ldu(scale)
+    ball = coupon._ball_and_socket(mm, 0.0, 0.06)[1]
+    on_bed = (ball.triangles_center[:, 2] < 1e-3) & (ball.face_normals[:, 2] < -0.99)
+    assert ball.bounds[0][2] == pytest.approx(0.0, abs=1e-9) and ball.is_watertight
+    assert ball.area_faces[on_bed].sum() == pytest.approx(np.pi * (4 * mm) ** 2, rel=0.05)   # the stem's end, r 4 LDU
+
+
 def test_rows_are_made_unique_and_sorted_as_numpy_does_it():
     from cxscale.outputs import threemf
 

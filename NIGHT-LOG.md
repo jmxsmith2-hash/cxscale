@@ -132,3 +132,14 @@ out, the barb catches the same 2.88 mm³ in each:
 
 The fast suite on the oldest versions CI tries (trimesh 5.0, manifold3d 3.2, numpy 1.26, shapely 2.1), with
 tonight's changes: 1541 passed, 1 skipped.
+
+### 12. The fit test, checked for printing
+
+Xander's list has "print the fit test", so I made it with every row (99 pieces) at 1x, 2x and 3x and checked each
+piece for printing: solid, flat on the bed, and how much of it touches the bed. All are solid and none would print
+in mid-air. One would print badly: **the ball** lay on its round side, touching the bed on a speck (0.6 mm² at 1x,
+3 mm² at 3x), so it could be knocked off the bed. It now stands on its stem's flat end: 8 mm² at 1x, 72 mm² at 3x.
+The stem is only a handle, so the fit is the same. Test added (fails on the old ball). The test coupon shares the
+ball, so it gets the same change.
+
+Full fit test, every row, 5 numbers: 1x 28 g, 2.4 h; 2x 181 g, 7.8 h; 3x 447 g, 16.1 h (by the program's estimate).
