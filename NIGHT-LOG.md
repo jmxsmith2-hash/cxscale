@@ -157,3 +157,9 @@ Searched the 1.2.0 code for debug prints, TODOs and dead code (ruff, and `vultur
 removed: `MINIFIGURE_PIN_R, MINIFIGURE_BLOCK, MINIFIGURE_DEPTH` in `outputs/fittest.py`, left from before the hips
 and neck had plugs of their own; nothing used it. The window's More fit settings inputs were also checked with bad
 input (out of range, letters, an emptied box): each is refused with a message and the old number put back.
+
+### 15. The same fit at every scale
+
+Built the example set's 57 parts at 1x and 3.24x too and compared each part's counts (studs, tubes, inside walls,
+tube holes, pin and axle holes, teeth, clips, bar holes, bars) with 2x: all the same, every part watertight at each
+scale. What is found to ease doesn't depend on the scale.
