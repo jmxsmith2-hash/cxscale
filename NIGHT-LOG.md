@@ -233,3 +233,14 @@ After the walls and settings fixes: the whole real suite with 4 workers gave 188
 before). The fast suite passed three times in a row (1549). One earlier fast run, with 4 workers while the real
 suite's Blenders were also running, had one failure I couldn't reproduce or name (its output was lost); with the
 machine that loaded, a timing check is the likely cause. Worth watching on CI.
+
+### 20. A third audit: parts with odd undersides
+
+38 more parts at 2x: arches, wing plates, round plates and tiles, an inverted dish, wheel-pin plates, a turntable,
+hinge bricks and plates, inverted, double and triple slopes, Technic plates with holes, big plates. All match their
+parts: arches ease only their ends, inverted slopes only their narrow bottom, a 4 x 10 its 24 places round the edge,
+4488 its two posts (LDraw gives it two thin posts, not a tube). Nothing to fix.
+
+**A question for you:** a Technic plate's holes (3709b, 32001) run through its tubes, so they get the tube-hole number
+(which follows the tubes), not the pin number, though what goes in them from the top is a Technic pin. I left it:
+it's a choice of which number those holes should take, not a bug.
