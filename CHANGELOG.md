@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- **Small wheels turn on their wheel pins.** LDraw draws a wheel pin's shaft (the 2 x 2 plate with wheel pins 4600,
+  car bases, 27 parts in all) exactly as wide as the hole in the wheel that snaps onto it (4624, 6014), so a printed
+  wheel snapped on and then held fast, or didn't go on. The shaft is now made thinner by a clearance of its own,
+  **Wheel pins** in More fit settings (the clearance for the rest unless given one), up to the lip at its tip, which is
+  left as drawn so the wheel still snaps on and stays. Parts with wheel pins are cut again once.
+
 ### Fixed
 
 - **Jumpers, long tiles and slopes with no studs on top get their inside walls eased** where the studs below go, like

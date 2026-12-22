@@ -249,3 +249,70 @@ def test_an_antistud_takes_the_tubes_number(tubes, radius):
     for y in (21, 23.5):
         assert reach(out, [0, y, 0], [1, 0, 0]) == pytest.approx(radius, abs=0.01)
     assert reach(out, [0, 19.5, 0], [0, -1, 0]) == pytest.approx(19.5, abs=0.01)          # nothing cut above it
+
+
+def _wheel_pin_plate(mm):
+    """A block with a wheel pin standing out of its side along +x, as LDraw draws one (``wpin.dat``): a shaft 4 LDU
+    round and 11 long, split down its middle by a slot 1.33 wide, with a lip 4.33 round and 1 long at its tip."""
+    shaft = trimesh.creation.cylinder(radius=4 * mm, height=11 * mm, sections=96)
+    shaft.apply_translation((0, 0, 5.5 * mm))
+    lip = trimesh.creation.cylinder(radius=4.33 * mm, height=1 * mm, sections=96)
+    lip.apply_translation((0, 0, 11.5 * mm))
+    pin = trimesh.boolean.union([shaft, lip], engine="manifold")
+    slot = trimesh.creation.box((1.33 * mm, 20 * mm, 8 * mm))
+    slot.apply_translation((0, 0, 8.4 * mm))
+    pin = trimesh.boolean.difference([pin, slot], engine="manifold")
+    pin.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, (0, 1, 0)))   # z to +x
+    block = trimesh.creation.box((20 * mm, 16 * mm, 16 * mm))
+    block.apply_translation((-10 * mm + 0.5 * mm, 0, 0))
+    part = trimesh.boolean.union([block, pin], engine="manifold")
+    # base at x=0, a pointing back into the block: the shaft runs along -a
+    spec = {"kind": "wheelpin", "c": [0.0, 0.0, 0.0], "a": [-1.0, 0.0, 0.0], "x": [0.0, 0.0, 1.0], "r": 4.0, "len": 11.0}
+    return part, spec
+
+
+def _radius_at(mesh, x):
+    v = mesh.section(plane_origin=(x, 0, 0), plane_normal=(1, 0, 0)).vertices
+    return float(np.linalg.norm(v[:, 1:], axis=1).max())
+
+
+@pytest.mark.parametrize("mm", [0.4, 0.8])
+def test_a_wheel_pins_shaft_is_thinned_and_its_lip_left_so_a_wheel_snaps_on_and_turns(mm):
+    """LDraw draws a wheel pin's shaft as wide as the wheel's bore. Its shaft is thinned by the whole number all round
+    from where it leaves the part to its lip; the lip, which holds the wheel on, and the part stay as they were."""
+    from cxscale.library import joints
+
+    part, spec = _wheel_pin_plate(mm)
+    out, n = joints.ease_wheel_pins(part, [spec], mm, 0.2)
+    assert n == 1 and out.is_watertight
+    for x in (2, 5, 9, 10.5):
+        assert _radius_at(out, x * mm) == pytest.approx(4 * mm - 0.2, abs=0.01)
+    assert _radius_at(out, 11.5 * mm) == pytest.approx(4.33 * mm, abs=0.01)     # the lip
+    assert out.bounds[0][0] == pytest.approx(part.bounds[0][0]) and _radius_at(out, -1 * mm) > 7 * mm
+
+
+def test_a_wheel_pin_is_left_as_drawn_at_zero_or_below_or_where_there_is_none():
+    """Below zero the pin would have to grow, which closes the slot it flexes by: it is left. And a wheel pin's place
+    with no free pin there (buried in a part) is left too."""
+    from cxscale.library import joints
+
+    part, spec = _wheel_pin_plate(0.8)
+    for tol in (0.0, -0.1):
+        out, n = joints.ease_wheel_pins(part, [spec], 0.8, tol)
+        assert n == 0 and out is part
+    buried = {**spec, "c": [-12.0, 0.0, 0.0]}       # a base 12 LDU back in the block: its "shaft" is all block
+    assert joints.ease_wheel_pins(part, [buried], 0.8, 0.2)[1] == 0
+
+
+def test_a_wheel_pin_primitive_is_found_with_its_shaft():
+    """``wpin.dat`` is a wheel pin; its spec has the shaft's radius and length, from its base along -a to the lip."""
+    from cxscale.library.geometry import hole_axes
+    from cxscale.library.ldraw import fit_kind
+
+    assert fit_kind("wpin.dat") == "wheelpin" and fit_kind("p\\wpin2.dat") is None
+    m = np.eye(4)
+    m[:3, 3] = (22, 5, 0)
+    m[:3, :3] = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]       # its Y along -x: the shaft runs out along +x
+    (spec,) = hole_axes([("wheelpin", m)])
+    assert spec["kind"] == "wheelpin" and spec["r"] == 4.0 and spec["len"] == 11.0
+    assert np.allclose(spec["c"], (22, 5, 0)) and np.allclose(spec["a"], (-1, 0, 0))

@@ -104,6 +104,29 @@ def test_a_beams_pin_holes_are_left_to_the_pin_number_by_the_inside_walls(builde
     assert loose.volume_mm3 == pytest.approx(plain.volume_mm3, abs=0.05)
 
 
+@pytest.mark.parametrize("pid,pins", [("4600", 2), ("4624", 0)])
+def test_a_wheel_pins_shaft_is_thinned_up_to_its_lip(builder, pid, pins):
+    """The plate's two wheel pins lose the wheel pin number off their shafts and keep their lips; the wheel that
+    goes on them has no pin of its own."""
+    import numpy as np
+    import trimesh
+
+    r = builder.build([pid], 2, Tolerance.NORMAL)[0]
+    drawn = builder.build([pid], 2, Tolerance.NORMAL, joints={"wheelpin": 0.0})[0]
+    assert r.status == "ok" and r.watertight and r.wheelpins_eased == pins and drawn.wheelpins_eased == 0
+    if pins:
+        m = trimesh.load(r.file)
+        mid = m.bounds.mean(axis=0)
+
+        def radius(x):
+            v = m.section(plane_origin=(x, 0, 0), plane_normal=(1, 0, 0)).vertices[:, 1:]
+            return float(np.linalg.norm(v - (v.min(axis=0) + v.max(axis=0)) / 2, axis=1).max())
+        for side in (1, -1):
+            assert radius(mid[0] + side * 22) == pytest.approx(3.2 - 0.2, abs=0.03)     # 4 LDU at 2x, less 0.2
+            assert radius(mid[0] + side * 26.8) == pytest.approx(3.47, abs=0.03)        # the lip, 4.33 LDU
+        assert drawn.volume_mm3 - r.volume_mm3 > 2 * 0.2 * 2 * np.pi * 3.1 * 6     # more than 6 mm of each shaft
+
+
 @pytest.mark.parametrize("pid,bores", [("3003", 1), ("3001", 3), ("3941", 1), ("2357", 0)])
 def test_each_tube_hole_a_stud_has_room_in_is_widened_by_the_tubes_share(builder, pid, bores):
     """A 2 x 2's tube between its studs, a 2 x 4's three, a round 2 x 2's short tube under its axle hole; a corner

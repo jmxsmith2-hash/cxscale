@@ -7,11 +7,16 @@ pushes to `main`).
 
 ## Start here
 
-17 commits on this branch, each tested locally (fast suite 1549 passed; the whole real suite with LDraw and
-Blender 188 passed, only the old 32133 voxel case failing, as before tonight). Each is in `CHANGELOG.md` under
-Unreleased.
+**Finished.** 28 commits on this branch, each tested locally. At the end: fast suite 1555 passed, the window
+test passed, and the whole real suite with LDraw and Blender 190 passed, only the old 32133 voxel case failing, as
+before tonight. Each change is in `CHANGELOG.md` under Unreleased. Nothing is half done; the hourly check-in is
+deleted.
 
-**Fit fixes** (parts are cut again once, CUT 24 to 27):
+**New: small wheels turn on their wheel pins** (Xander chose "Thin the pin"): the shaft of each wheel pin (4600, car
+bases) is thinned by a new **Wheel pins** clearance up to its snap lip, which is kept, so a wheel still snaps on and
+then turns (section 29). CUT 28.
+
+**Fit fixes** (parts are cut again once, CUT 25 to 27):
 - Jumpers, long tiles and stud-less slopes now get their inside walls eased (they got none, or too few).
 - Technic beams' pin holes are no longer cut lopsided at their mouths (up to 1.1 mm extra into one side at 2x).
 - Plates with a clip hanging below them (4081b, 6019) now get their inside walls eased, from their own underside.
@@ -27,11 +32,15 @@ part numbers where they agree; two clearer command-line messages; a dead line ta
 **For you to decide:**
 - The 32133 voxel test fails with the current LDraw library (it passes on CI's older Ubuntu one): section 4.
 - Technic plate holes (3709b, 32001) take the tube-hole number, not the pin number: section 20.
-- The small wheels' wheel pins (4600 and the like) and their wheels get no clearance at all: section 27.
+- A fit test row for the wheel pins (a pin plate and a wheel), if you want one: section 29.
 - Whether to put these in a 1.2.1, or in 1.2.0 before tagging it (main is still at `d70ecd2`, untagged).
 
-**Still on your list for 1.2.0:** tag `v1.2.0` at `d70ecd2`, draft the release, build the installer, and print the
-fit test (the commands are in the session).
+**Still needs a person:**
+- Review this branch, and merge it (a pull request from `claude/night-review-1797917687`) if it's good; CI will run then.
+- For 1.2.0: tag `v1.2.0` at `d70ecd2`, draft the release, build the installer, and publish it (the commands are in the
+  session).
+- Print checks: the fit test, and a 4600 with a 4624 on it at your scale (the wheel should snap on and turn), a jumper
+  on a brick, a 1 x 1 plate with a clip on a stud.
 
 ## Decisions taken without asking
 
@@ -336,3 +345,24 @@ skin adds its tenth of a mm. The example set's wheels (55982, an axle hole) are 
 choosing its number (its own, the pin's, or the bar's) and whether to thin the shaft or open the bore (thinning the
 shaft keeps the snap the same: the lip still catches), so I left it for you. A 4600 and a 4624 printed at your scale
 would show whether it matters.
+
+### 28. Two more tests for the mini figure cuts
+
+The fast suite never reached the part of `sets/minifigures.py` that cuts room in a torso for its arms (the real suite
+does). Two quick tests now cover what neither did: a torso cut by an earlier build is taken from the cache and not cut
+again, and with no worker that will start each part is cut in the build's own process.
+
+### 29. Wheel pins: the shaft thinned, the lip kept (Xander chose this)
+
+Xander's answer to section 27's question, through his main session: "Thin the pin". So each wheel pin (found by its
+primitive, `wpin.dat`) has its shaft thinned by a new clearance, **Wheel pins** (`wheelpin`), from where it leaves the
+part to where its snap lip starts; the lip is left as drawn, so a wheel still snaps on and stays, and then turns. The
+bore in the wheel is not opened up. Without a number of its own it takes the clearance for the rest (the usual one), and
+it can be set in More fit settings (a "Wheels" group) or with `cxscale clearance SET 0.15 --part wheelpin`, like every
+other part. At zero or below nothing changes: growing the pin would close the slot it flexes by.
+
+Measured on the 2x 4600 at normal: shaft 3.20 mm round before, 3.00 after; lip 3.47 both times; still closed. CUT
+27 to 28: parts with wheel pins are cut again once. Tests: a synthetic split pin with its lip at 1x and 2x (shaft
+thinned by the number, lip and part kept), nothing at zero, below zero or where no pin stands free, the primitive
+found with its shaft, and the real 4600 and 4624 at 2x. No fit test row yet (a wheel and a pin plate would be the
+row); left for later, noted in `TESTED_JOINTS`.

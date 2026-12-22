@@ -335,6 +335,7 @@ def cmd_part(args: argparse.Namespace) -> int:
             + "".join(f", {n} {what}" for n, what in ((res.tubeholes_eased, "tube holes"),
                                                       (res.walls_eased, "places on the inside walls"),
                                                       (res.bars_eased, "bars"), (res.barholes_eased, "bar holes"),
+                                                      (res.wheelpins_eased, "wheel pins"),
                                                       (res.grips_eased, "hand grips")) if n)
             + (f", emblem on {res.studs_engraved} studs" if res.studs_engraved else "") + f"\n{res.file}"
             + ("" if res.watertight else f"\n  ! {OPEN_PART}")

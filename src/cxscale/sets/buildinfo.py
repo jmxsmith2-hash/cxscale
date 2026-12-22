@@ -89,6 +89,7 @@ class BuiltPart(BaseModel):
     walls_eased: int = 0
     tubeholes_eased: int = 0
     bars_eased: int = 0
+    wheelpins_eased: int = 0
     barholes_eased: int = 0
     grips_eased: int = 0
     joints_cut: list[str] = []      # a minifigure part: the parts room was cut for (sets/minifigures.py)

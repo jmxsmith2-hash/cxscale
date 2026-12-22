@@ -90,7 +90,7 @@ function render() {
   // each part of a brick can have a clearance of its own, in mm a wall: in this set, or on the printer in use (the
   // set's comes first), at this scale or every scale as chosen above (``core.tolerance.JOINTS``)
   const FIT_GROUPS = [["Bricks", ["studs", "tubes", "tubehole", "walls"]], ["Technic", ["pin", "axle", "teeth"]],
-    ["Clips, bars and balls", ["clip", "ball", "bar", "barhole", "grip"]], ["Mini figures", ["minifigure", "hips", "neck"]]];
+    ["Clips, bars and balls", ["clip", "ball", "bar", "barhole", "grip"]], ["Wheels", ["wheelpin"]], ["Mini figures", ["minifigure", "hips", "neck"]]];
   const FIT_HINTS = {
     studs: "The studs on top. A stud takes off half its number, so it meets a tube or wall with the average of the two as its gap.",
     tubes: "The outside of the tubes and posts under a brick, which the studs push between.",
@@ -104,6 +104,7 @@ function render() {
     bar: "Thin bars (lightsabers, antennas, handles), thinner by this on each side. As drawn unless you give a number.",
     barhole: "The holes bars go into, like a lightsaber's blade into its hilt.",
     grip: "A mini figure hand's grip, like a lightsaber's hilt in the hand.",
+    wheelpin: "The pins small wheels snap onto, thinner by this on each side up to the lip at the tip, so a wheel still snaps on and then turns.",
     minifigure: "Shoulders and wrists. At least 0.2 mm unless you give a number.",
     hips: "The hip bar and the hips' posts. As the shoulders unless you give a number.",
     neck: "The neck in the head. As the shoulders unless you give a number."

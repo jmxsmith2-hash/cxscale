@@ -487,6 +487,12 @@ the hand of the thread and its place are read from slices through the axle (`mea
 `worm_phase`). A gear drawn without tooth primitives (6589) is stated in `gears`: tooth count, root radius,
 center, axle and the direction of one tooth, from which the tooth roots are made up.
 
+**Wheel pins** (`joints.ease_wheel_pins`) are found by their primitive, `wpin.dat`: a shaft of radius 4 running 11
+LDU from its base along -Y, split down its middle by a slot, then a snap lip 4.33 round and 1 long. The shaft is thinned
+by a ring from where it stands free (material a little way in from its side, the slot allowed for, and air just outside)
+to where the lip starts; the lip, which holds the wheel on, is left. At zero or below nothing is done: the pin would
+have to grow, which closes its slot.
+
 **Inside walls** (`library/walls.py`) have no primitive to find them by: LDraw draws a brick's underside as boxes. So
 the places a stud of the brick below goes are looked for on the solid (`stud_spots`), on a 20 LDU grid. The grid starts
 half a pitch in from the edge of a part a whole number of studs wide (within 0.75 LDU), since the studs below a brick

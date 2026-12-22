@@ -78,6 +78,7 @@ RACK_PRIMS = {"toothr.dat": "rack"}
 SOCKET_PRIMS = {"joint8socket1.dat": "socket", "joint8socket2.dat": "socket"}
 CLIP = re.compile(r"clip\d+\.dat")          # the clip primitives; each holds a bar in a bore of radius 4 LDU
 BORE = re.compile(r"\d+-\d+cyl[io]\.dat")  # a (partial) cylinder primitive: the bore is one of these in a clip
+WHEEL_PIN = "wpin.dat"       # a small wheel's pin (in wpin2.dat and the like): its shaft and snap lip, along -Y from its base
 BORE_RADIUS, BORE_LENGTH = 4.0, 8.0          # a bar is 4 LDU in radius; a clip is 8 LDU wide
 # A whole round cylinder (open, inside or closed): a hollow stud's bar bore (stud2, stud2a ...: 4 round and 4 deep, a
 # bar's size, so a lightsaber's blade goes in its hilt's) or, drawn by a part itself, a thin bar (a blade, an antenna)
@@ -165,12 +166,14 @@ def hole_kind(ref: str) -> str | None:
 
 def fit_kind(ref: str) -> str | None:
     """What a sub-file is for the clearance: a ``round``/``axle`` hole, ``stud``, ``tube``, gear ``tooth``,
-    ``rack`` tooth, ball ``socket``, ``clip`` or Technic ``pin`` end (``pins.PIN_ENDS``); else None."""
+    ``rack`` tooth, ball ``socket``, ``clip``, Technic ``pin`` end (``pins.PIN_ENDS``) or ``wheelpin``; else None."""
     base = ref.replace("\\", "/").rsplit("/", 1)[-1].lower()
     if CLIP.fullmatch(base):
         return "clip"
     if base[:-4] in PIN_ENDS:
         return "pin"
+    if base == WHEEL_PIN:
+        return "wheelpin"
     return (hole_kind(ref) or SURFACE_PRIMS.get(base) or TOOTH_PRIMS.get(base) or RACK_PRIMS.get(base)
             or SOCKET_PRIMS.get(base))
 
