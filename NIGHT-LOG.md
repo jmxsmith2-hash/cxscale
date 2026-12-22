@@ -27,6 +27,7 @@ part numbers where they agree; two clearer command-line messages; a dead line ta
 **For you to decide:**
 - The 32133 voxel test fails with the current LDraw library (it passes on CI's older Ubuntu one): section 4.
 - Technic plate holes (3709b, 32001) take the tube-hole number, not the pin number: section 20.
+- The small wheels' wheel pins (4600 and the like) and their wheels get no clearance at all: section 27.
 - Whether to put these in a 1.2.1, or in 1.2.0 before tagging it (main is still at `d70ecd2`, untagged).
 
 **Still on your list for 1.2.0:** tag `v1.2.0` at `d70ecd2`, draft the release, build the installer, and print the
