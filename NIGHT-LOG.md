@@ -277,3 +277,8 @@ it's a choice of which number those holes should take, not a bug.
 Timed the place search before tonight's walls changes and after, on the biggest plates in the cache (4 x 10, 8 x 8,
 4 x 8, 2 x 12, 2 x 16, 167,840 faces at most): the same places, and the new search is no slower (0.64 to 0.36 s on
 the 8 x 8: the rim check and keeping places apart by x and z prune early).
+
+### 22. Tonight's walls fixes at every scale
+
+The beams, the clip plates, the jumpers, the long tile, the stud-less slope and two plain bricks built at 1x and 3.24x
+too: the same counts as at 2x for every one (beams 0 walls, the clip plates 1 or 2, the jumpers 2 and 4).
