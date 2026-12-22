@@ -69,3 +69,16 @@ shows it either.
 Not changed: loosening the test would hide a real measurement, and it still holds with the library CI uses. If
 Xander wants it green with the current library, the honest options are measuring 32133 against `REFINE_FAR` (0.02 mm
 at 2x) or swapping it for a part LDraw hasn't reworked.
+
+### 5. Two error messages
+
+Tried the usual mistakes on the command line (an unknown set, a clearance out of range, a misspelled part or
+joint, a scale off the list, a part LDraw doesn't have, a negative size). Most say what's wrong and what's allowed.
+Two fixed:
+
+- `cxscale clearance SET 0.12` (a number of mm for the whole set) only listed the presets. A set's clearance for all
+  parts is a preset, but any mm goes to one part, so it now adds: `For any number of mm, give it to one part of a
+  brick: cxscale clearance SET 0.12 --part tubes (or studs, walls, pin ...)`. A word that isn't a number still gets
+  the presets alone.
+- `cxscale part 99999999` said `99999999 : missing ...`, with a gap where the part's name goes. Now `99999999:
+  missing ...`.

@@ -332,6 +332,14 @@ def cmd_copy(args: argparse.Namespace) -> int:
     return 0
 
 
+def _is_number(text: str) -> bool:
+    try:
+        float(str(text).strip().lower().removesuffix("mm"))
+    except ValueError:
+        return False
+    return True
+
+
 def cmd_clearance(args: argparse.Namespace) -> int:
     where = f"at {label(args.scale)}" if args.scale else "for every scale without its own"
     try:
@@ -342,7 +350,13 @@ def cmd_clearance(args: argparse.Namespace) -> int:
                  f"{s.id}: {JOINT_NAMES[args.part].lower()} "
                  + ("take the printer's clearance again" if mm is None else f"get {mm:g} mm a wall") + f" {where}")
             return 0
-        tol = parse(args.to)
+        try:
+            tol = parse(args.to)
+        except ValueError as e:
+            if _is_number(args.to):      # any mm is for one part: the set's clearance for all is one of the presets
+                raise ValueError(f"{e}. For any number of mm, give it to one part of a brick: "
+                                 f"cxscale clearance {args.set} {args.to} --part tubes (or studs, walls, pin ...)") from None
+            raise
         s = store.set_tolerance(args.set, tol, args.scale)
     except store.UnknownSet:
         print(f"no set {args.set!r}", file=sys.stderr)

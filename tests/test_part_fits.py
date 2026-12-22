@@ -133,6 +133,19 @@ def test_the_command_line_build_with_a_clearance_keeps_the_sets_own_part_numbers
     assert code == 0 and "clearance tight (0.1 mm, tubes 0.12 mm)" in out
 
 
+def test_a_number_of_mm_for_a_whole_set_says_it_is_for_one_part(capsys):
+    from .test_plates import small_set
+
+    store.save(small_set())
+    with pytest.raises(SystemExit) as e:
+        cli.main(["clearance", "demo", "0.12"])
+    err = capsys.readouterr().err
+    assert e.value.code == 2 and "--part tubes" in err and store.get("demo").tolerance == Tolerance.NORMAL
+    with pytest.raises(SystemExit):
+        cli.main(["clearance", "demo", "huge"])
+    assert "--part" not in capsys.readouterr().err        # (not a number: just the presets)
+
+
 def test_the_window_sets_a_parts_number_in_a_set_and_on_the_printer(tmp_path):
     from .test_plates import small_set
 

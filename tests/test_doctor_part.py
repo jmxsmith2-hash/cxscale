@@ -156,7 +156,7 @@ def test_part_json_is_the_whole_result(capsys, remeshed):
 
 def test_part_says_so_when_the_library_has_no_such_part(capsys, remeshed):
     code, out = run_cli(capsys, "part", "nosuchpart")
-    assert code == 1 and out.startswith("nosuchpart ") and "missing" in out and remeshed.calls == 0
+    assert code == 1 and out.startswith("nosuchpart: missing (") and remeshed.calls == 0    # (no gap for a name)
 
 
 def test_part_json_for_an_unknown_part(capsys, remeshed):

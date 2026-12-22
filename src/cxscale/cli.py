@@ -328,7 +328,7 @@ def cmd_part(args: argparse.Namespace) -> int:
     if args.again:
         builder.forget(args.id)
     res = builder.build([args.id], args.scale, args.clearance)[0]
-    _out(args, res.model_dump(), f"{res.pid} {res.name}: {res.status}"
+    _out(args, res.model_dump(), f"{' '.join(filter(None, (res.pid, res.name)))}: {res.status}"
          + (f", {' x '.join(str(d) for d in res.dims_mm or [])} mm, {res.holes_cleared} holes widened, "
             f"{res.studs_eased} studs, {res.tubes_eased} tubes, {res.teeth_eased} gear teeth, "
             f"{res.sockets_eased} ball sockets and {res.clips_eased} clips eased"
