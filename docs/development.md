@@ -487,6 +487,22 @@ the hand of the thread and its place are read from slices through the axle (`mea
 `worm_phase`). A gear drawn without tooth primitives (6589) is stated in `gears`: tooth count, root radius,
 center, axle and the direction of one tooth, from which the tooth roots are made up.
 
+**Inside walls** (`library/walls.py`) have no primitive to find them by: LDraw draws a brick's underside as boxes. So
+the places a stud of the brick below goes are looked for on the solid (`stud_spots`), on a 20 LDU grid. The grid starts
+half a pitch in from the edge of a part a whole number of studs wide (within 0.75 LDU), since the studs below a brick
+are always there, wherever its own studs are (a jumper's sits half a pitch off); else on its upright studs, else half a
+pitch off its tubes or posts; else, for a part a little short of whole studs (a beam, 2 LDU short by its bevels; up to
+2.5) from its middle; else half a pitch in from its edge. Each place is tried from each plane of the underside: the
+part's lowest, where each tube ends, and, on a part with studs or tubes, each level within a stud's reach of the
+bottom with 1 mm² or more facing down (a plate's rim, with a clip hanging below it; a pin hole's wider mouth doesn't
+count). A place is kept where a stud has room (nothing on its axis or within 0.9 of its radius for at least 2 LDU up),
+a wall stands where the stud would touch it (6.6 LDU out), the walls come down to within 1.5 LDU of the plane (the part
+rests there), and it is more than 5 LDU from an upright pin or axle hole's axis (a stud goes in a hole or not at all,
+and the hole has its own number); once for each x, z. The cutter is the stud's disc grown by half the clearance, less
+the tubes beside it (their own number), from just below the plane to the top of the room; below zero, a ring narrows
+the room only where a wall stands. A studless Technic part's rounded end can have room for a place (32184, 3713):
+the room check keeps such a cut to a thin ring, and telling those from a 1 x 1 tile's underside would cost real places.
+
 **Printed patterns** (`library/paint.py`) come last, after the cut. LDraw draws a print as colored polygons on
 the part's surface, and the remesh loses them. `Library.load_painted` reads the polygons that are not in the
 main color (16), and every point of the finished surface takes the color of the pattern triangle it lies on,

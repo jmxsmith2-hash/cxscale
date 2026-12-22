@@ -302,3 +302,10 @@ undersides a brick rests on, which could cost real places; cosmetic, so not chan
 handles, round 1 x 1s, a finned round brick, brackets, an antenna, the lightsaber blade. All match: each leg's foot
 takes a stud (1 wall each), the hips sit on a stud between their leg bars, the hollow studs' bores are bar holes,
 2817 (a plate with a Technic pin bearing under it, solid below) eases no walls. Nothing to fix.
+
+### 25. The inside walls, written down
+
+`docs/development.md` explains every kind of fit but the inside walls, whose place search has the most rules (and
+three fixes tonight). Added a paragraph under "Adding a fit": the grid's rules in order, the planes, what a place
+needs (room, a wall to touch, walls down to its plane, away from upright holes), the cutter, and the known studless
+Technic case.
