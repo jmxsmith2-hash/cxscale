@@ -7,7 +7,7 @@ pushes to `main`).
 
 ## Start here
 
-16 commits on this branch, every one tested locally (fast suite 1549 passed; the whole real suite with LDraw and
+17 commits on this branch, each tested locally (fast suite 1549 passed; the whole real suite with LDraw and
 Blender 188 passed, only the old 32133 voxel case failing, as before tonight). Each is in `CHANGELOG.md` under
 Unreleased.
 
