@@ -5,7 +5,8 @@ post. The tubes have a clearance of their own (``tubes``); this gives the walls 
 under the part a stud goes, the walls round it are moved back by half the clearance (the stud takes the other half),
 or, below zero, brought in by half of it, only where a wall stands. The tubes and posts are left out of it.
 
-Where the studs go is found on the stud grid (20 LDU, lined up with the part's studs, its tubes, or else its edges),
+Where the studs go is found on the stud grid (20 LDU, half a pitch in from the part's edges where it is a whole number
+of studs wide, else lined up with its studs, its tubes, or its edges),
 on the part's underside (its lowest plane, and each tube's end), and kept where a stud fits there and touches a wall,
 but not on an upright pin or axle hole, which keeps its own number.
 """
@@ -21,6 +22,7 @@ from cxscale.library import interference
 from cxscale.library.geometry import sections_for, subtract
 
 PITCH_LDU = 20.0          # the stud grid
+WHOLE_LDU = 0.75          # a part this near a whole number of studs wide is that many (the solid's edge wanders)
 STUD_R_LDU = 6.0          # a stud's radius
 SHARE = 0.5               # the clearance is split between the stud and the wall it meets
 UP = np.array([0.0, -1.0, 0.0])    # LDraw's up: a part's studs point this way, its underside faces the other
@@ -44,14 +46,26 @@ def _ring(n: int = RING) -> np.ndarray:
     return np.stack([np.cos(ang), np.zeros(n), np.sin(ang)], axis=1)   # in LDraw's x-z plane
 
 
-def _grid_offset(stored: list[dict], low: np.ndarray) -> tuple[float, float]:
-    """Where the stud grid starts in x and z: on the part's studs, its tubes (half a pitch off), or its edges."""
+def _grid_offset(stored: list[dict], low: np.ndarray, high: np.ndarray) -> tuple[float, float]:
+    """Where the stud grid starts in x and z. Across a part a whole number of studs wide, half a pitch in from its
+    edge: the studs below a brick are always that far from its outside walls, even where its own studs are not (a
+    jumper's one stud sits half a pitch off). Across a part with something sticking out, on its studs, its tubes (half
+    a pitch off), or else its edge."""
+    found = None
     for kind, shift in (("stud", 0.0), ("tube", PITCH_LDU / 2), ("post", PITCH_LDU / 2)):
         for s in stored:
-            if s["kind"] == kind and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999:
+            if found is None and s["kind"] == kind and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999:
                 c = np.asarray(s["c"], float)
-                return float(c[0] + shift), float(c[2] + shift)
-    return float(low[0] + PITCH_LDU / 2), float(low[2] + PITCH_LDU / 2)
+                found = (float(c[0] + shift), float(c[2] + shift))
+    out = []
+    for i, axis in ((0, 0), (2, 1)):
+        width = float(high[i] - low[i])
+        whole = round(width / PITCH_LDU)
+        if whole >= 1 and abs(width - whole * PITCH_LDU) <= WHOLE_LDU:
+            out.append(float(low[i] + PITCH_LDU / 2))
+        else:
+            out.append(found[axis] if found is not None else float(low[i] + PITCH_LDU / 2))
+    return out[0], out[1]
 
 
 def _tubes(stored: list[dict]) -> list[tuple[float, float, float]]:
@@ -82,7 +96,7 @@ def stud_spots(mesh: trimesh.Trimesh, stored: list[dict], mm: float) -> list[dic
     """Where a stud of the brick below goes into this part and touches a wall: each spot's middle on the underside
     ``c`` (LDU), the room a stud has there ``top`` (LDU up), and the tubes and posts beside it ``tubes``."""
     low, high = mesh.bounds / mm
-    ox, oz = _grid_offset(stored, low)
+    ox, oz = _grid_offset(stored, low, high)
     xs = ox + PITCH_LDU * np.arange(np.ceil((low[0] - ox) / PITCH_LDU - 1e-6), np.floor((high[0] - ox) / PITCH_LDU + 1e-6) + 1)
     zs = oz + PITCH_LDU * np.arange(np.ceil((low[2] - oz) / PITCH_LDU - 1e-6), np.floor((high[2] - oz) / PITCH_LDU + 1e-6) + 1)
     tubes = _tubes(stored)

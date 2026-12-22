@@ -59,6 +59,18 @@ def test_a_stud_goes_under_a_1x1_brick_and_under_each_corner_of_a_2x2_beside_its
     assert all(len(s["tubes"]) == 1 for s in four)
 
 
+def test_the_studs_below_a_jumper_go_half_a_pitch_from_its_own_stud():
+    """A 1 x 2 jumper plate has one stud, in its middle; the two studs of the plate below go at its ends."""
+    jumper = boolean("difference", [box(-20, 20, 0, 8, -10, 10), box(-16, 16, 2, 9, -6, 6)])
+    spots = walls.stud_spots(jumper, [stud()], MM)
+    assert sorted(s["c"][0] for s in spots) == [-10.0, 10.0]
+
+
+def test_a_part_with_something_sticking_out_keeps_to_its_studs_grid():
+    nubbed = boolean("union", [brick_1x1(), box(9, 13, 10, 14, -2, 2)])        # 23 across: no whole number of studs
+    assert [s["c"].tolist() for s in walls.stud_spots(nubbed, [stud()], MM)] == [[0.0, 24.0, 0.0]]
+
+
 def test_no_stud_goes_where_the_underside_is_solid():
     assert walls.stud_spots(box(-10, 10, 0, 24, -10, 10), [stud()], MM) == []
 
