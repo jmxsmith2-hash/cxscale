@@ -88,6 +88,19 @@ def test_a_sets_own_number_comes_before_the_printers_and_one_scale_before_every_
         store.set_fit("demo", "tubes", 0.5)
 
 
+def test_combined_sets_keep_a_scales_part_numbers_where_every_set_agrees(tmp_path):
+    from .test_plates import small_set
+
+    one = small_set().model_copy(update={"id": "one", "fits": {"tubes": 0.12},
+                                         "fits_by_scale": {"1x": {"walls": 0.1}, "2x": {"pin": 0.25}}})
+    two = small_set().model_copy(update={"id": "two", "fits_by_scale": {"1x": {"walls": 0.1}, "2x": {"pin": 0.1}}})
+    store.save(one)
+    store.save(two)
+    both = store.combine("both", ["one", "two"])
+    assert both.fits == {"tubes": 0.12} and both.fits_by_scale == {"1x": {"walls": 0.1}}
+    assert store.get("both").fits_by_scale == {"1x": {"walls": 0.1}}
+
+
 def test_a_set_build_cuts_each_part_with_the_sets_number_first(tmp_path):
     from cxscale.sets.run import build_set
 

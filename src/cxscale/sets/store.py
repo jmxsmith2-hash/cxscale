@@ -242,7 +242,8 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
     """One set with every part of ``set_ids`` (the same part in the same color counted together), so several
     sets print on shared plates. The building steps of the sets that have them are kept, one model's after
     another and each model beside the last; the parts of a set without steps come after the last step. The first
-    set's clearance (and its parts' own) is kept, and each scale's own clearance where every set agrees on it."""
+    set's clearance (and its parts' own) is kept, and each scale's own clearance (and parts' own) where every set
+    agrees on it."""
     if not SET_ID.match(new_id):
         raise ValueError(SET_ID_RULE)
     ids = list(dict.fromkeys(set_ids))
@@ -253,6 +254,8 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
     sets = [get(i) for i in ids]
     by_scale = {k: v for k, v in sets[0].tolerance_by_scale.items()
                 if all(s.tolerance_by_scale.get(k) == v for s in sets[1:])}
+    fits_by_scale = {k: dict(v) for k, v in sets[0].fits_by_scale.items()
+                     if all(s.fits_by_scale.get(k) == v for s in sets[1:])}
     name = " ".join(name.split()) or " + ".join(s.name for s in sets)
     if len(name) > NAME_MAX:
         name = name[:NAME_MAX - 1].rstrip() + "…"
@@ -260,6 +263,7 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
     out = SetDef(id=new_id, name=name, notes=f"Combined from {', '.join(ids)}."[:NOTES_MAX],
                  parts=[p for s in sets for p in s.parts], missing=list(missing.values()),
                  tolerance=sets[0].tolerance, tolerance_by_scale=by_scale, fits=dict(sets[0].fits),
+                 fits_by_scale=fits_by_scale,
                  steps=_side_by_side(sets))
     save(out)
     return out
