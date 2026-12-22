@@ -106,3 +106,29 @@ The fast suite takes about 2.5 minutes on 8 workers, and one test is most of it:
 (136 s, light and dark, one test so it can't be split). Next is the fit test (31 s with 8 workers at once; 6.5 s
 alone, profiled, with no hot spot: socket rooms 1.7 s, beam holes 0.9 s, numbers 0.7 s). Nothing worth changing.
 On builds, the inside walls cost about 2 s on a 16 x 16 plate at 3x (256 places), as measured before.
+
+### 9. Audit: every part of the example set at 2x
+
+Built all 57 parts of 75895-1 (the Porsche) at 2x, as a set build does, and read each part's counts: studs, tubes,
+inside walls, tube holes, pin and axle holes, bar holes. No part failed and all are watertight. Each count matches
+the part (checked the odd-looking ones by hand): the mudguard 18974 eases 2 inside walls, not 4, because two of its
+four places under the wings are open, with no wall for a stud to touch; panel 4865b eases no stud because this
+version has none on top (its one `stud3` is the post underneath, found as a post). Nothing to fix.
+
+### 10. The hand's click on other arms
+
+The real test checks the hand in 3818. Arms are matched by name, so printed arms and the newer moulds count too;
+tried the left arm and three others at 3.24x, measured as that test does. Seated, the hand touches nothing; pulled
+out, the barb catches the same 2.88 mm³ in each:
+
+| arm | cut for the hand | seated overlap | caught pulling out |
+| --- | --- | --- | --- |
+| 3819 (left) | yes | 0.000 mm³ | 2.88 mm³ |
+| 3818p01 (printed, right) | yes | 0.000 | 2.88 |
+| 16000p00 (newer mould, right) | yes | 0.000 | 2.88 |
+| 16001p00 (newer mould, left) | yes | 0.000 | 2.88 |
+
+### 11. Oldest dependencies
+
+The fast suite on the oldest versions CI tries (trimesh 5.0, manifold3d 3.2, numpy 1.26, shapely 2.1), with
+tonight's changes: 1541 passed, 1 skipped.
