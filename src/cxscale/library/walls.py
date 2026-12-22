@@ -23,6 +23,7 @@ from cxscale.library.geometry import sections_for, subtract
 
 PITCH_LDU = 20.0          # the stud grid
 WHOLE_LDU = 0.75          # a part this near a whole number of studs wide is that many (the solid's edge wanders)
+SHORT_LDU = 2.5           # ... and one with no studs or tubes up to this short of it too, from its middle (a beam: 2, by its bevels)
 STUD_R_LDU = 6.0          # a stud's radius
 SHARE = 0.5               # the clearance is split between the stud and the wall it meets
 UP = np.array([0.0, -1.0, 0.0])    # LDraw's up: a part's studs point this way, its underside faces the other
@@ -36,7 +37,7 @@ BELOW_LDU = 1.0           # how far below the underside the cutter starts (air o
 TUBE_ROOM_LDU = 0.5       # a sample this near a tube or post is the tube's, not a wall's
 TUBE_KINDS = ("tube", "post", "ftube", "stube", "stube2", "dtube", "htube", "antistud")   # (an antistud: the tubes' number)
 HOLE_KINDS = ("round", "axle")    # a pin or axle hole a stud could go into has its own number: no spot of the walls'
-ON_AXIS_LDU = 1.0         # a spot this near an upright hole's axis is the hole's
+ON_AXIS_LDU = 5.0         # a spot this near an upright hole's axis is the hole's (a stud stands in it or not at all)
 RING = 24                 # samples round a spot
 WEDGE_STEP = 360 / 72     # degrees: the narrowing is made of wedges this wide where a wall stands
 
@@ -50,7 +51,8 @@ def _grid_offset(stored: list[dict], low: np.ndarray, high: np.ndarray) -> tuple
     """Where the stud grid starts in x and z. Across a part a whole number of studs wide, half a pitch in from its
     edge: the studs below a brick are always that far from its outside walls, even where its own studs are not (a
     jumper's one stud sits half a pitch off). Across a part with something sticking out, on its studs, its tubes (half
-    a pitch off), or else its edge."""
+    a pitch off). With neither, across a part a little short of a whole number (a Technic beam, 18 x 58 with its
+    beveled ends), from its middle; or else its edge."""
     found = None
     for kind, shift in (("stud", 0.0), ("tube", PITCH_LDU / 2), ("post", PITCH_LDU / 2)):
         for s in stored:
@@ -63,8 +65,12 @@ def _grid_offset(stored: list[dict], low: np.ndarray, high: np.ndarray) -> tuple
         whole = round(width / PITCH_LDU)
         if whole >= 1 and abs(width - whole * PITCH_LDU) <= WHOLE_LDU:
             out.append(float(low[i] + PITCH_LDU / 2))
+        elif found is not None:
+            out.append(found[axis])
+        elif whole >= 1 and 0 < whole * PITCH_LDU - width <= SHORT_LDU:
+            out.append(float((low[i] + high[i]) / 2 - (whole - 1) * PITCH_LDU / 2))
         else:
-            out.append(found[axis] if found is not None else float(low[i] + PITCH_LDU / 2))
+            out.append(float(low[i] + PITCH_LDU / 2))
     return out[0], out[1]
 
 

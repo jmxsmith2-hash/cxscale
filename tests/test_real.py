@@ -93,6 +93,16 @@ def test_the_inside_walls_move_back_where_a_stud_goes_by_the_tubes_number(builde
     assert (eased.studs_eased, eased.tubes_eased) == (drawn.studs_eased, drawn.tubes_eased)
 
 
+@pytest.mark.parametrize("pid,holes", [("32524", 7), ("32140", 6)])
+def test_a_beams_pin_holes_are_left_to_the_pin_number_by_the_inside_walls(builder, pid, holes):
+    """A studless beam has no underside a stud presses on, only pin holes a stud could go into, which have the pin
+    number: the walls' easing, off the grid by 1 LDU on its beveled ends, cut each hole's mouth lopsided."""
+    loose = builder.build([pid], 2, Tolerance.NORMAL, joints={"tubes": 0.3, "walls": 0.3})[0]
+    plain = builder.build([pid], 2, Tolerance.NORMAL, joints={"walls": 0.0})[0]
+    assert (loose.walls_eased, loose.holes_cleared, loose.status) == (0, holes, "ok") and loose.watertight
+    assert loose.volume_mm3 == pytest.approx(plain.volume_mm3, abs=0.05)
+
+
 @pytest.mark.parametrize("pid,bores", [("3003", 1), ("3001", 3), ("3941", 1), ("2357", 0)])
 def test_each_tube_hole_a_stud_has_room_in_is_widened_by_the_tubes_share(builder, pid, bores):
     """A 2 x 2's tube between its studs, a 2 x 4's three, a round 2 x 2's short tube under its axle hole; a corner

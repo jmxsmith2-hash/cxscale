@@ -9,6 +9,11 @@
   87580, 15573), whose stud sits half a stud off, a 1 x 6 or 1 x 8 tile (6636, 4162) and a slope like 85984 sat
   tighter on the brick below than the rest. A part a whole number of studs wide now lines the grid up with its edges.
   Parts are cut again once.
+- **Technic beams' pin holes are no longer cut lopsided at their mouths.** The inside walls' easing looked for the
+  studs below a beam on a grid 1 LDU off (a beam is a little short of whole studs, by its beveled ends) and cut a
+  stud's room just off each upright pin hole's axis: up to 1.1 mm extra into one side of the hole's mouth at 2x, so a
+  pin held less there. A beam has no underside a stud presses on, and a hole has its own number: beams and liftarms
+  (32524, 32316, 32523, 32140 ...) now ease no walls. Parts are cut again once.
 - **More fit settings shows the inside walls and tube holes with the tubes' number** when they have none of their
   own, as a build cuts them; it showed the clearance for the rest.
 - **Combining sets keeps each scale's own part numbers** where every set agrees, as it does each scale's clearance.

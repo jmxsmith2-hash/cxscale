@@ -163,3 +163,22 @@ input (out of range, letters, an emptied box): each is refused with a message an
 Built the example set's 57 parts at 1x and 3.24x too and compared each part's counts (studs, tubes, inside walls,
 tube holes, pin and axle holes, teeth, clips, bar holes, bars) with 2x: all the same, every part watertight at each
 scale. What is found to ease doesn't depend on the scale.
+
+### 16. Technic beams' pin holes cut lopsided: fixed
+
+An audit of 40 common parts at 2x (Technic bricks and beams, gears, clip and handle plates, round bricks, slopes,
+tiles, hinges, brackets, a 6 x 6 plate) matched what each part has: a 1 x 7 beam's 7 holes, a 6 x 6's 36 studs and
+25 tubes, 24, 8 and 20 teeth, the clips, the hollow studs' bores. Except that the studless beams eased "inside walls":
+6 on beam 7, 3 on beam 5, 2 on beam 3, 4 on the 2 x 4 liftarm. A beam has no underside a stud presses on.
+
+Why: a beam is 18 x 58 LDU (beam 3), a little short of whole studs by its beveled ends, and has no studs or tubes, so
+the grid fell back to its edge + 10 and came out 1 LDU off. The places then sat 1.4 LDU off each upright pin hole's
+axis, missing the 1 LDU that keeps a hole's own place out, and fit in the hole's wider mouth. The cutter is a
+stud's disc round the place, so each hole's mouth was cut up to 1.4 LDU (1.1 mm at 2x) into one side, 1.6 mm deep:
+a pin held less there. Since 1.2.0 (the fallback was there before tonight's grid change).
+
+Fix (`library/walls.py`): with no studs or tubes, a part up to 2.5 LDU short of whole studs (a beam is 2 short) takes
+its grid from its middle (4 was too loose: a test part 3 short got a place it shouldn't); and a place within 5 LDU of an upright hole's axis is the hole's (a stud stands in a hole or not at all, and
+real places are 10 LDU or more from one). On 105 cached parts only the beams changed (to 0), and the bush 3713's one
+place moved to its true middle. Tests: a synthetic beam with wider mouths (fails before: three places at x = 1),
+and the real 32524 and 32140 (fails before: 6 places). CUT 26.

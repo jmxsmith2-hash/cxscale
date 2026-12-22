@@ -71,6 +71,19 @@ def test_a_part_with_something_sticking_out_keeps_to_its_studs_grid():
     assert [s["c"].tolist() for s in walls.stud_spots(nubbed, [stud()], MM)] == [[0.0, 24.0, 0.0]]
 
 
+def test_a_beams_upright_pin_holes_get_no_spot_of_the_walls():
+    """A Technic beam 3 (18 x 58 with its beveled ends, no studs or tubes) with a pin hole through it at each stud: a
+    stud below goes into a hole or not at all, and the holes have their own number. The grid, from the beam's middle,
+    puts the places on the holes' axes; from its edge it was 1 LDU off, and each hole's mouth was cut lopsided."""
+    holes = [h for z in (-20.0, 0.0, 20.0)        # each with a wider mouth at both ends, as LDraw's pin holes have
+             for h in (upright(6, -11, 11, z=z), upright(7.5, -11, -8, z=z), upright(7.5, 8, 11, z=z))]
+    beam = boolean("difference", [box(-9, 9, -10, 10, -29, 29), *holes])
+    stored = [{"kind": "round", "c": [0.0, -10.0, z], "a": [0.0, 1.0, 0.0]} for z in (-20.0, 0.0, 20.0)]
+    assert walls.stud_spots(beam, stored, MM) == []
+    assert walls._grid_offset(stored, *(beam.bounds / MM)) == (0.0, -20.0)
+    assert walls.ease_walls(beam, stored, MM, 0.2)[1] == 0
+
+
 def test_no_stud_goes_where_the_underside_is_solid():
     assert walls.stud_spots(box(-10, 10, 0, 24, -10, 10), [stud()], MM) == []
 
