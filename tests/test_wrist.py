@@ -1,5 +1,7 @@
 """The hand's wrist post, made so that it clicks into a printed arm and turns there (``minifigure.wrist``)."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 import trimesh
@@ -112,3 +114,33 @@ def test_a_hand_keeps_its_barb_only_when_its_arm_was_cut_for_it(tmp_path, monkey
     else:
         assert out["3820"] == res["3820"] and out["3818"] == res["3818"] and cut_for == {}
         assert len(warnings) == 2 and "3820" in warnings[1] and "clicks in" in warnings[1]
+
+
+def test_a_snapped_part_is_kept_and_taken_from_the_cache_and_one_that_cannot_be_is_left_as_it_is(tmp_path):
+    """``minifigures._snapped``, which the arms' pins and the hands' posts share: made once, kept with what it was cut
+    for and its print, then read from the cache; a part ``make`` can't remake (None) comes back as it was."""
+    import json
+    from types import SimpleNamespace
+
+    from cxscale.library.build import PartResult
+    from cxscale.sets import minifigures
+
+    src = tmp_path / "3820.stl"
+    trimesh.creation.box((4, 4, 4)).export(src)
+    r = PartResult(pid="3820", name="Minifig Hand", file=str(src), corner_mm=[1.0, 2.0, 3.0])
+    painted = []
+    builder = SimpleNamespace(_paint=lambda real, mesh, corner, scale, path: painted.append((real, list(corner), path)))
+    calls = []
+
+    def make(mesh, corner):
+        calls.append(list(corner))
+        return trimesh.creation.box((4, 4, 6))
+
+    folder = tmp_path / "joints"
+    first = minifigures._snapped(r, "k1", folder, builder, 3, ["arm"], make)
+    again = minifigures._snapped(r, "k1", folder, builder, 3, ["arm"], make)
+    assert calls == [[1.0, 2.0, 3.0]] and first == again and first.file != r.file      # made once, then kept
+    assert first.volume_mm3 == pytest.approx(96.0) and Path(first.file).with_suffix(".json").is_file()
+    assert json.loads(Path(first.file).with_suffix(".json").read_text()) == ["arm"] and painted[0][0] == "3820"
+    assert minifigures._snapped(r, "k2", folder, builder, 3, ["arm"], lambda m, c: None) == r
+    assert len(list(folder.glob("*.stl"))) == 1                                         # (nothing kept for k2)

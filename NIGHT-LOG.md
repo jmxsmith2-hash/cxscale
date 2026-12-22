@@ -82,3 +82,27 @@ Two fixed:
   the presets alone.
 - `cxscale part 99999999` said `99999999 : missing ...`, with a gap where the part's name goes. Now `99999999:
   missing ...`.
+
+### 6. Flaky tests: none found
+
+The fast suite ran three more times, at 6, 8 and 10 workers: 1539 to 1540 passed each time, no failure. The whole
+real suite (LDraw and Blender) ran with 4 workers, as CI does: 183 passed, and only the 32133 case above failed. The
+earlier "flaky" real failures were at 8 workers, where several Blenders at once ran out of memory; at CI's 4 they
+don't happen.
+
+### 7. Coverage
+
+With `pytest-cov` (installed here only, not added to the project): **91%** of 19,692 lines. The fit code from 1.2.0
+is well covered: `core/tolerance.py` 100%, `library/walls.py` 97%, `minifigure/wrist.py` 96%. The weakest module it
+touched is `sets/minifigures.py` (63%): the arm and hand snapping and the socket cuts, which need real LDraw arms and
+are covered by the real suite only. Added a fast test for `_snapped`, the cache the arms' pins and the hands' posts
+share: made once, kept with what it was cut for and its print, read from the cache after, and left as it was when it
+can't be remade. Other low spots, all needing Blender or a browser: `commands/figures.py` (45%),
+`app/minifigure_api.py` (54%), `core/memory.py` (60%).
+
+### 8. Speed
+
+The fast suite takes about 2.5 minutes on 8 workers, and one test is most of it: the browser test of the window
+(136 s, light and dark, one test so it can't be split). Next is the fit test (31 s with 8 workers at once; 6.5 s
+alone, profiled, with no hot spot: socket rooms 1.7 s, beam holes 0.9 s, numbers 0.7 s). Nothing worth changing.
+On builds, the inside walls cost about 2 s on a 16 x 16 plate at 3x (256 places), as measured before.
