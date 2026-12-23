@@ -73,8 +73,9 @@ there yet), a set's page says what's missing, and the **Parts library** page has
   about 1.3 GB unpacked. The same from a terminal: `cxscale setup --blender`. The setup scripts offer it too, and
   offer winget or Homebrew where those are there. When neither is set up yet, **Download both** at the top of Get
   started (or `cxscale setup --blender`) fetches LDraw and Blender side by side.
-- **Make the solids now (recommended)** starts the one slow Blender step, in the background, so sets then build in
-  seconds at any scale. The same from a terminal: `cxscale setup --solids`.
+- **Make the solids now** (optional) does the one slow Blender step for every part ahead of time, in the background,
+  so any set then builds in seconds at any scale: two to four days on a laptop and about 40 GB. Without it, a set's
+  first build repairs just the parts it uses. The same from a terminal: `cxscale setup --solids`.
 
 If LDraw or Blender is somewhere unusual, set `LDRAW_DIR` or `BLENDER`, or `ldraw_dir` / `blender_path` in
 `~/.cxscale/settings.json`. `cxscale doctor` says what is found.

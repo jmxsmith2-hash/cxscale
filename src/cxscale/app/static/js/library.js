@@ -62,7 +62,7 @@ function setupPanel() {
   else blBox.replaceChildren(...blWays());
 
   if (ready) {
-    const go = el("button", { className: "btn primary", type: "button", textContent: "Make the solids now (recommended)" });
+    const go = el("button", { className: "btn primary", type: "button", textContent: "Make the solids now" });
     const later = el("button", { className: "btn", type: "button", textContent: "Not now" });
     go.onclick = async () => {
       go.disabled = later.disabled = true;
@@ -73,7 +73,7 @@ function setupPanel() {
       } catch (e) { go.disabled = later.disabled = false; solBox.replaceChildren(alertBox("bad", "Couldn't start", e.message), go, later); }
     };
     later.onclick = () => { remember("solidsOffer", "no"); render(); };
-    solBox.replaceChildren(el("p", { className: "muted", textContent: "One slow step, done once in the background with Blender: it repairs every part. After it, a set builds in seconds at any scale. You can stop it whenever you like and it carries on where it stopped." }),
+    solBox.replaceChildren(el("p", { className: "muted", textContent: "Optional. Blender repairs each part the first time a set uses it, so you can build right away. This does it for every part ahead of time, in the background: two to four days on a laptop and about 40 GB of disk. After it, any set builds in seconds at any scale. You can stop it whenever you like and it carries on where it stopped." }),
       el("div", { className: "actions" }, go, later));
   }
 

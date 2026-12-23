@@ -44,6 +44,21 @@
 - `cxscale clearance SET 0.12` says that any number of mm goes to one part (`--part tubes`); `cxscale part` names a
   part LDraw doesn't have without a gap before the colon.
 
+### Changed
+
+- **A smoother first run.** Setup ends with "Ready to build": building every part's solid ahead of time (two to four
+  days, about 40 GB) is said to be optional, and so does the Parts library page, where it was "recommended". A set's
+  first build repairs only the parts it uses. Setup and the window say LDraw is about 130 MB (it was 100 MB once).
+- **Get started begins with your printer**, linked to the Printer page, since the plates are packed for its bed.
+- **The usual clearances first.** Size and fit shows Tight to Loose; zero and below (press fits) are folded under
+  **Press fits**, which opens by itself when one is chosen.
+- **A first build says what it's doing** once Blender is done and there's no time estimate yet ("Timing the first
+  parts"), not a bare clock for minutes.
+- **The results say why there are more parts than the set lists** when an assembly in it (a steering wheel on its
+  stand) prints as separate pieces.
+- The README and guide give the fit test's real place (the **Test prints** card) and name (**Test-fit print**), a
+  printer step, press fits, More fit settings, what a first build takes, and the faster `.[dev,typing]` install.
+
 ## 1.2.0 · 2026-12-22
 
 ### Changed

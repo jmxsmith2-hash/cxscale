@@ -29,15 +29,21 @@ as `settings.bad.json`. A set file with a bad number stays in the list instead o
 **Smaller:** the window shows the inside walls and tube holes with the tubes' number; combining sets keeps their
 part numbers where they agree; two clearer command-line messages; a dead line taken out.
 
+**Then (sections 30 and 31): the 32133 test fixed, and a smoother first run.** The 32133 test now passes (its bound
+was wrong for that part, not the build). From a clean start: setup no longer sends a new user to a two-to-four-day
+step, Get started starts with the printer, press fits are folded away, a first build says what it's doing, the
+results explain an extra part, and the README matches the window, every command and link checked.
+
 **For you to decide:**
-- The 32133 voxel test fails with the current LDraw library (it passes on CI's older Ubuntu one): section 4.
 - Technic plate holes (3709b, 32001) take the tube-hole number, not the pin number: section 20.
 - A fit test row for the wheel pins (a pin plate and a wheel), if you want one: section 29.
+- GitHub Discussions is off on the repo, but the README and the issue form link to it (they get a 404): turn it on
+  (Settings, General, Features) or ask me to take the links out.
 - Whether to put these in a 1.2.1, or in 1.2.0 before tagging it (main is still at `d70ecd2`, untagged).
 
 **Still needs a person:**
 - Review this branch, and merge it (a pull request from `claude/night-review-1797917687`) if it's good; CI will run then.
-- For 1.2.0: tag `v1.2.0` at `d70ecd2`, draft the release, build the installer, and publish it (the commands are in the
+- For 1.2.0: there is no release yet, so the README's Download link opens an empty Releases page, and its badge says so, until one is out. Tag `v1.2.0` at `d70ecd2`, draft the release, build the installer, and publish it (the commands are in the
   session).
 - Print checks: the fit test, and a 4600 with a 4624 on it at your scale (the wheel should snap on and turn), a jumper
   on a brick, a 1 x 1 plate with a clip on a stud.
@@ -366,3 +372,35 @@ Measured on the 2x 4600 at normal: shaft 3.20 mm round before, 3.00 after; lip 3
 thinned by the number, lip and part kept), nothing at zero, below zero or where no pin stands free, the primitive
 found with its shaft, and the real 4600 and 4624 at 2x. No fit test row yet (a wheel and a pin plate would be the
 row); left for later, noted in `TESTED_JOINTS`.
+
+### 30. The 32133 voxel test: the bound, not the build
+
+Instrumenting `bl_remesh.py` on 32133 (today's LDraw) showed three refine rounds that would have opened a crack. After
+one, the remesh by design splits only edges `REFINE_FAR` (10) refine distances off, so its surface lies within 10
+refine distances of LDraw's, not 1.5: the 95th percentile was 0.0061 mm at 2x against a 0.003 bound. The test now gives
+each part its own bound (1.5 for 6143 and 10197, 10 for 32133, with a comment on why), and the 99.5th percentile bound
+(0.05 mm) is kept for all three. Nothing in the build changed. The real test passes.
+
+### 31. A new user's first run, from a clean start
+
+Done in a fresh clone with a fresh home folder: `./setup.sh --yes`, the window, Add the example set, a 2x build, the
+results, the fit test, and every other page, in a browser. What tripped it up, and what changed:
+
+- Setup ended with "Next, make the solids once", a step of two to four days and 40 GB, and the Parts library page
+  called it "(recommended)". It's optional (a set repairs only the parts it uses), so setup now ends with "Ready to
+  build" and both say it's optional and what it costs.
+- LDraw was said to be about 100 MB; it's 130 MB now (setup, the Windows setup, the window).
+- setup.sh named a launcher in the applications menu even with `--no-launcher`.
+- Get started's first print never mentioned the printer; a new user plans for a P2S without knowing. It now starts
+  with "Tell it your printer", linked to the Printer page.
+- Size and fit showed nine clearances in a row, four of them press fits most printers never want. The five usual ones
+  are shown; zero and below are folded under Press fits (open by itself when one is chosen). The tour says so.
+- A first build showed a bare clock for minutes once Blender was done; it now says it's timing the first parts.
+- The results said 69 parts for a set whose page says 68 (an assembly prints as two pieces); they now say why.
+- The README had the fit test in the Build card (it's its own Test prints card) and called the test print a coupon
+  (the window says Test-fit print). It now has a printer step, press fits and More fit settings, how long a first
+  build takes, wheel pins, and the `.[dev,typing]` install CLAUDE.md asks for. Every command it shows was run in the
+  new clone; every link was fetched. Two don't work: the Discussions links (Discussions is off on the repo) and the
+  latest release (there is none yet). Both are in Start here.
+
+Checked: ruff, mypy, the fast suite (1555 passed), the window test, and the whole real suite (191 passed, 32133 too).
