@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
 from cxscale import __version__
-from cxscale.app import minifigure_api, progress_api, sets_api, settings_api, window
+from cxscale.app import HOSTS, minifigure_api, progress_api, sets_api, settings_api, window
 from cxscale.app.common import PLATE_FILE, _emblem_view, _printer_view, _summary
 from cxscale.app.jobs import STATIC, Job
 from cxscale.core import backup, firstrun, phone
@@ -58,6 +58,9 @@ ASSET = re.compile(r"^(app\.css|js/[a-z]{1,20}\.js|vendor/three\.module\.min\.js
 # ^ the page's own files under /static/: its stylesheet, scripts, the 3D library and the two typefaces
 PART_FILE = re.compile(r"^[A-Za-z0-9_-]{1,60}/[^/\\]{1,200}\.3mf$")     # a built part's file: <color>/<name>.3mf
 HEADER = "x-cxscale"          # every change must carry it: a page on another site cannot add a header
+# on every answer: no other site may show the app in a frame (to steal a click), and no file is read as another type
+SAFE_HEADERS = {"X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+                "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"}
 
 
 class BuildBody(BaseModel):
@@ -254,11 +257,13 @@ def create_app(apart: bool = False) -> FastAPI:
     @app.middleware("http")
     async def guard(request: Request, call_next):
         host = (request.headers.get("host") or "").split(":")[0]
-        if host not in ("127.0.0.1", "localhost", "testserver"):
+        if host not in HOSTS:
             return JSONResponse({"detail": "this app only answers on this computer"}, status_code=403)
         if request.method not in ("GET", "HEAD") and HEADER not in request.headers:
             return JSONResponse({"detail": "missing header"}, status_code=403)
-        return await call_next(request)
+        response = await call_next(request)
+        response.headers.update(SAFE_HEADERS)
+        return response
 
     @app.get("/")
     def index() -> FileResponse:

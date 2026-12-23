@@ -15,6 +15,7 @@ would. No room is cut for it: it is printed as it is, standing the way ``library
 
 from __future__ import annotations
 
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +26,7 @@ from cxscale.core.scale import MM_PER_LDU_REAL
 SUFFIXES = (".stl", ".3mf", ".obj")
 MAX_MM_1X = 200.0           # the longest side of a model at 1x: bigger is a file in the wrong units
 MIN_MM_1X = 1.0             # smaller is nothing a printer could make at 1x, so most likely meters or LDU
+MAX_3MF_BYTES = 500 * 1024 * 1024     # a .3mf is a zip: one that unpacks to more than this is not a hat or hair
 ON = {"head": "the head", "hand_left": "the left hand", "hand_right": "the right hand"}
 # a model frame (z up, front -y) to LDraw's (y down, front -z): a turn, so nothing is mirrored
 TO_LDRAW = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]])
@@ -41,6 +43,8 @@ def load(path: Path | str, ldu: bool = False) -> trimesh.Trimesh:
         raise ValueError(f"{shown}: CXscale reads STL, 3MF and OBJ files for your own model")
     if not p.is_file():
         raise ValueError(f"{shown} isn't there any more: add it again")
+    if p.suffix.lower() == ".3mf" and _unpacked_bytes(p) > MAX_3MF_BYTES:
+        raise ValueError(f"{shown} unpacks to far more than a mini figure's hair or hat: not opening it")
     try:
         loaded = trimesh.load(p, force="mesh")
     except Exception as e:  # noqa: BLE001 - trimesh raises whatever the format's reader does
@@ -73,6 +77,15 @@ def load(path: Path | str, ldu: bool = False) -> trimesh.Trimesh:
         raise ValueError(f"{shown} is only {longest:.2f} mm long at 1x, too small to be a mini figure's hair or hat: "
                          "is it drawn in meters or inches? Scale it up to millimeters and add it again")
     return mesh
+
+
+def _unpacked_bytes(path: Path) -> int:
+    """What a zip says its files unpack to; 0 when it isn't one (the loader then says what is wrong)."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return sum(i.file_size for i in z.infolist())
+    except (OSError, zipfile.BadZipFile):
+        return 0
 
 
 def in_ldraw(mesh_1x_mm: trimesh.Trimesh, scale: float) -> trimesh.Trimesh:

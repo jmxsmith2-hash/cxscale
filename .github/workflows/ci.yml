@@ -10,6 +10,10 @@ on:
     # between two pushes. Monthly, not weekly: the runs are counted against the account's Actions minutes
     - cron: "41 5 1 * *"
 
+# the checks only read the code: a step (or a third-party action) gets no right to change the repository
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
