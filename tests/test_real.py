@@ -245,10 +245,14 @@ def test_a_sets_minifigure_goes_together_with_room_at_every_joint(builder):
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("pid", ["6143", "10197", "32133"])     # round 2 x 2 brick (reinforced), a connector, an arrow shaft
-def test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns(builder, pid):
+# a round 2 x 2 brick (reinforced) and a connector, refined all the way; and an arrow shaft, 123 mm long at 2x, whose
+# refine (LDraw's 2024 shape of it, with Blender 4.0) has a round that would open a crack: it is undone, and from then
+# on only edges more than ``bl_remesh.REFINE_FAR`` (10) refine distances off are split, by design (0.003 mm no print
+# shows). The library CI uses draws the old shaft, which refines all the way, and meets the closer bound as well.
+@pytest.mark.parametrize(("pid", "reach"), [("6143", 1.5), ("10197", 1.5), ("32133", 10)])
+def test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns(builder, pid, reach):
     """The solid Blender makes is refined onto LDraw's surface (bl_remesh ``crease`` and ``refine``): almost all of it
-    within the refine distance, and its sharp edges and curves within five hundredths of a millimeter at 2x."""
+    within ``reach`` refine distances, and its sharp edges and curves within five hundredths of a millimeter at 2x."""
     import json
 
     import numpy as np
@@ -270,9 +274,9 @@ def test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns(builder, pid):
     off = trimesh.proximity.closest_point(ldraw, points)[1] / (meta["scale"] / 2)     # as at 2x
     refine = builder.settings.remesh_refine_mm_per_scale * 2
     # 32133's last half percent: 0.0155 mm with Ubuntu's Blender 4.0, 0.045 with Blender 5.3 on Windows (0.028 with
-    # BrickLink Studio's library), and its 95th percentile 0.0025, a quarter of a micron past the refine distance:
-    # all far under a layer
-    assert np.percentile(off, 95) <= refine * 1.5 and np.percentile(off, 99.5) <= 0.05
+    # BrickLink Studio's library), and its 95th percentile 0.0025, a quarter of a micron past the refine distance; with
+    # LDraw's 2024 shaft, 0.026 and 0.0061: all far under a layer
+    assert np.percentile(off, 95) <= refine * reach and np.percentile(off, 99.5) <= 0.05
 
 
 @pytest.mark.parametrize(("pid", "sockets"), [("47325", 1), ("47296", 2), ("61053", 2), ("61054", 2)])
