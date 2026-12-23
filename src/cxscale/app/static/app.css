@@ -421,6 +421,9 @@ details.every > summary { cursor: pointer; font-weight: 750; display: flex; just
 details.every > summary::-webkit-details-marker { display: none; }
 details.every > summary::after { content: "+ Show"; font: 600 .75rem var(--mono); color: var(--ink); border: 1px solid var(--line-strong); padding: .125rem .5rem; border-radius: 4px; }
 details.every[open] > summary::after { content: "\2212 Hide"; }
+details.press-fits { margin-top: .75rem; padding-top: .75rem; border-top-style: dotted; }
+details.press-fits > summary { font-weight: 600; font-size: .875rem; }
+details.press-fits > .hint { margin: .5rem 0; }
 .legend { display: flex; flex-wrap: wrap; gap: .375rem 1rem; font-size: .8125rem; color: var(--muted); margin-top: .875rem; }
 .legend i { font-style: normal; font: 700 .6875rem var(--mono); display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 3px; margin-right: .375rem; }
 .strip { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .875rem .375rem; margin-top: 1.25rem; }

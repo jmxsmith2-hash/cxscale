@@ -74,9 +74,12 @@ function buildProgress(job, startedAt, title, jobId) {
     leftChip.hidden = est == null;
     if (!leftChip.hidden) left.textContent = "about " + clock(est);
     const inBlender = j && j.blender_left ? j.blender_left : 0;
-    blenderNote.hidden = !inBlender;
+    // with no estimate yet and Blender done, say so: a first build otherwise shows a bare clock for minutes
+    const timing = !inBlender && est == null && j && j.elapsed_s != null && stage <= 1;
+    blenderNote.hidden = !inBlender && !timing;
     const again = j && j.blender_again ? j.blender_again : 0;
-    blenderNote.textContent = !inBlender ? ""
+    blenderNote.textContent = timing ? "Timing the first parts; the time left shows once a few are done"
+      : !inBlender ? ""
       : again ? `${inBlender.toLocaleString()} part${inBlender === 1 ? "" : "s"} in Blender (${again === inBlender ? "all" : again.toLocaleString()} made again finer for this bigger scale); the time left shows after`
       : `${inBlender.toLocaleString()} new part${inBlender === 1 ? "" : "s"} in Blender (once ever); the time left shows after`;
   };

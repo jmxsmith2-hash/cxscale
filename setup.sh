@@ -53,7 +53,7 @@ if ! .venv/bin/python scripts/fetch_ldraw.py --check >/dev/null 2>&1; then
     asked_ldraw=1
     echo "CXscale needs the LDraw parts library (the shapes of every brick part)."
     echo "  (Have BrickLink Studio? Say no: its library is found by itself.)"
-    if ask "Download it into ~/.cxscale/ldraw while the rest installs? It is about 100 MB, done once."; then
+    if ask "Download it into ~/.cxscale/ldraw while the rest installs? It is about 130 MB, done once."; then
         .venv/bin/python scripts/fetch_ldraw.py >/dev/null 2>&1 &
         fetching=$!
     else
@@ -188,7 +188,8 @@ if missing ldraw || missing blender; then
 else
     echo "All set."
 fi
-echo "Open CXscale from your applications, or with ./CXscale.sh. To quit it: $lg stop"
+if [ "$launcher" = 1 ]; then where="from your applications, or with ./CXscale.sh"; else where="with ./CXscale.sh"; fi
+echo "Open CXscale $where. To quit it: $lg stop"
 if ask "Open CXscale now?"; then
     ./CXscale.sh
 fi

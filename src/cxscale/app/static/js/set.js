@@ -83,6 +83,13 @@ function render() {
   const ticks = el("div", { className: "ticks", "aria-hidden": "true" }, ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => el("span", { textContent: n + "×", style: `left:${S.scales.findIndex(x => x.value === n) / (S.scales.length - 1) * 100}%` })));
   const seg = el("div", { className: "seg", role: "radiogroup" });
   seg.setAttribute("aria-label", "Clearance per wall");
+  // the press fits (0 mm and below) are for printers that print holes big: folded away, so the usual choices come first
+  const pressSeg = el("div", { className: "seg", role: "radiogroup" });
+  pressSeg.setAttribute("aria-label", "Press fits");
+  const pressFits = el("details", { className: "every press-fits" },
+    el("summary", { textContent: "Press fits, 0 mm and below" }),
+    el("p", { className: "hint", textContent: "For a printer that prints holes a little big: parts are pressed together. Most printers want one of the choices above." }),
+    pressSeg);
   const scopeSel = el("select", { id: "scope" },
     el("option", { value: "this", textContent: "Just this scale" }),
     el("option", { value: "all", textContent: "Every scale without its own" }));
@@ -266,7 +273,7 @@ function render() {
       el("span", {}, "2×4 brick ", el("b", { className: "num", textContent: `${mm(16 * scale)} × ${mm(32 * scale)} mm` })));
     drawFits();
     drawHold();
-    seg.replaceChildren(...S.clearances.flatMap(c => {
+    const button = c => {
       const id = "cl-" + c.name;
       const input = el("input", { type: "radio", name: "clearance", id, value: c.name, checked: c.name === t });
       input.onchange = async () => {
@@ -277,7 +284,10 @@ function render() {
         drawAll();
       };
       return [input, el("label", { htmlFor: id, className: CLASS[c.name] }, el("span", { textContent: NAMES[c.name] }), el("small", { className: "num", textContent: c.mm + " mm" }))];
-    }));
+    };
+    seg.replaceChildren(...S.clearances.filter(c => c.mm > 0).flatMap(button));
+    pressSeg.replaceChildren(...S.clearances.filter(c => c.mm <= 0).flatMap(button));
+    if (S.clearances.some(c => c.name === t && c.mm <= 0)) pressFits.open = true;
     strip.replaceChildren(...S.scales.map(sc => {
       const tn = s.grid[sc.label], from = (s.grid_from || {})[sc.label];
       const b = el("button", { type: "button", className: "chip " + CLASS[tn] + (from === "printer" ? " tested" : "") }, el("b", { className: "num", textContent: String(sc.value) }), el("i", { textContent: LETTER[tn], "aria-hidden": "true" }));
@@ -464,7 +474,7 @@ function render() {
     el("hr", { className: "divider" }),
     el("div", { className: "clear-row" },        // which scales a choice is for, read before choosing
       el("div", { className: "field", style: "min-width:13rem" }, el("label", { htmlFor: "scope", textContent: "Clearance choices apply to" }), scopeSel),
-      el("div", {}, ctlTitle("Clearance per wall", "clearance"), seg)),
+      el("div", {}, ctlTitle("Clearance per wall", "clearance"), seg, pressFits)),
     el("details", { className: "every more-fit" },
       el("summary", {}, el("span", {}, "More fit settings ", fitCount)),
       fitBox),

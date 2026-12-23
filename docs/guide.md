@@ -24,7 +24,7 @@ after you close the window: `cxscale stop` quits it, along with any pre-build an
 
 | Page | What's on it |
 | --- | --- |
-| **Sets** | Your sets down the left (with a search box once you have a few, and **+ Add a set**). The chosen set has a header with its pieces and colors, **3D model**, **Edit set** and **Parts list**, then the scale and clearance on the left and the **Build** card on the right (what it will make, about how much filament and time it will take, the build button, then **Your builds** and **Test prints**: the fit test, the test-fit coupon and the scale display). After a build: tiles with the parts, pieces, grams, hours and plates, the warnings, **Track printing**, and the plates as a grid of cards, one per plate, in the plate's color. Under it all, the **Parts list**. |
+| **Sets** | Your sets down the left (with a search box once you have a few, and **+ Add a set**). The chosen set has a header with its pieces and colors, **3D model**, **Edit set** and **Parts list**, then the scale and clearance on the left and the **Build** card on the right (what it will make, about how much filament and time it will take, the build button, then **Your builds** and **Test prints**: the fit test, the test-fit print and the scale display). After a build: tiles with the parts, pieces, grams, hours and plates, the warnings, **Track printing**, and the plates as a grid of cards, one per plate, in the plate's color. Under it all, the **Parts list**. |
 | **Printer** | The printers, their bed and AMS, the clearances their fit tests chose, and the stud emblem. |
 | **Parts library** | The LDraw library and Blender (setup), and the pre-build. |
 | **Mini figures** | The mini figure maker: see [minifigures.md](minifigures.md). |
@@ -258,7 +258,7 @@ big job find the clearance yours likes:
   and neck joints) at several clearances side by side, numbered, at the chosen scale. Try them, press the number
   that fits best (or keep one for each joint), and every build at that scale uses it on this printer, unless a set
   has its own choice there. It says what it costs before you make it (choose fewer joints at big scales).
-- **Test-fit coupon**: a small print at the chosen scale and clearance: a pin and an axle with a block each, a 2x2
+- **Test-fit print**: a small print at the chosen scale and clearance: a pin and an axle with a block each, a 2x2
   plate of studs with a 2x2 brick top that has a tube, a bar with a C-clip, and a ball with a ball socket. Print it
   before a big job. (Gears aren't on it: print an 8 tooth pair from your set.)
 
@@ -317,7 +317,7 @@ A real brick has its maker's logo on every stud; your prints can have yours. Giv
 `cxscale emblem set logo.svg`) and every stud of every part, at every scale, gets it cut 0.6 mm into its top.
 Below about 2x its lines are thinner than a 0.4 mm nozzle, so it comes out faint there; `cxscale emblem --from 2`
 starts it at a bigger scale. It is engraved, not raised, and keeps at least 15% of the stud's radius clear at the
-edge, so the fit doesn't change. The test-fit coupon's studs get it too: print that first to see it. **Plain studs**
+edge, so the fit doesn't change. The test-fit print's studs get it too: print that first to see it. **Plain studs**
 turns it off.
 
 - **Drawing it:** closed, filled shapes; lines on their own can't be cut, and a shape inside a shape is a hole (an

@@ -500,8 +500,8 @@ def cmd_setup(args: argparse.Namespace) -> int:
     lines = [f"LDraw:   {ld}" + (" (downloaded)" if downloaded else ""),
              f"Blender: {bl}" + (" (downloaded)" if bl_downloaded else "") if bl else f"Blender: NOT FOUND. {get}"]
     if bl and not args.solids:
-        lines.append("Next, make the solids once so sets build in seconds at any scale (slow, uses Blender): "
-                     "cxscale setup --solids")
+        lines.append("Ready to build. (Optional: a set repairs only the parts it uses, the first time. To do every part "
+                     "ahead of time, two to four days and about 40 GB: cxscale setup --solids)")
     _out(args, data, "\n".join(lines))
     if bl is None:
         return 1

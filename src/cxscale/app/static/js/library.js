@@ -56,7 +56,7 @@ function setupPanel() {
 
   if (ld) ldBox.replaceChildren(el("span", { className: "path", textContent: ld }));
   else if (ldrawJob) watch(ldrawJob);
-  else ldBox.replaceChildren(el("p", { className: "muted", textContent: `CXscale can download the official complete library (a large download, around 100 MB) into ${S.setup.home}.` }), startLdraw(ldrawLabel("Download the LDraw library")));
+  else ldBox.replaceChildren(el("p", { className: "muted", textContent: `CXscale can download the official complete library (about 130 MB, done once) into ${S.setup.home}.` }), startLdraw(ldrawLabel("Download the LDraw library")));
   if (bl) blBox.replaceChildren(el("span", { className: "path", textContent: bl }));
   else if (blenderJob) watchBlender(blBox, blenderJob, () => blWays());
   else blBox.replaceChildren(...blWays());
