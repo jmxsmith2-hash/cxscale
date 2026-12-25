@@ -599,6 +599,9 @@ async function run() {
       && /1 part with a number of its own/.test(document.querySelector(".more-fit-count").textContent)
       && document.getElementById("fit-tubes-why").textContent.startsWith("this set"), null, { timeout: 5000 }).then(() => true, () => false),
       `${tag} More fit settings keeps a part's number in the set`);
+    check(await p.evaluate(() => document.getElementById("fit-walls").value === "0.12"
+      && document.getElementById("fit-walls-why").textContent === "as the tubes under bricks"),
+      `${tag} and the inside walls, without a number of their own, show the tubes' as a build cuts them`);
     const kept = await p.evaluate(() => fetch("/api/state").then(r => r.json()).then(j => j.sets.find(x => x.id === "demo")));
     check(JSON.stringify(kept.fits) === '{"tubes":0.12}' || JSON.stringify(kept.fits_by_scale).includes('"tubes":0.12'), `${tag} and the server has it: ${JSON.stringify([kept.fits, kept.fits_by_scale])}`);
     await p.click('.more-fit-row:has(#fit-tubes) button:has-text("Reset")');

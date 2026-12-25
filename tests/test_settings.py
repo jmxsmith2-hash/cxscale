@@ -127,6 +127,27 @@ def test_a_missing_settings_file_gives_the_defaults():
 def test_a_corrupt_settings_file_gives_the_defaults(text):
     (home() / "settings.json").write_text(text, encoding="utf-8")
     assert settings.load() == Settings()
+    if text:                                                 # (an empty file has nothing to keep)
+        assert (home() / "settings.bad.json").read_text(encoding="utf-8") == text
+
+
+def test_a_setting_that_cant_be_used_is_left_out_alone_and_the_file_kept_as_it_was(capsys):
+    """One number typed in out of range (a nozzle of 7 mm, a printer's studs at 0.9) costs that setting, not every
+    printer and its fit-tested clearances: the next save would write the defaults over them."""
+    text = json.dumps({"blender_path": "/b", "nozzle_mm": 7, "ams_slots": 8, "joint_clearance_by_scale": {"2x": {"studs": 0.12}},
+                       "printers": {"P2S PLA": {"spool_price": 20, "joint_clearance_by_scale": {"2x": {"studs": 0.9}}}}})
+    (home() / "settings.json").write_text(text, encoding="utf-8")
+    s = settings.load()
+    assert (s.blender_path, s.ams_slots, s.nozzle_mm) == ("/b", 8, Settings().nozzle_mm)
+    assert s.joint_clearance_by_scale == {"2x": {"studs": 0.12}}
+    assert s.printers["P2S PLA"].spool_price == 20 and s.printers["P2S PLA"].joint_clearance_by_scale == {}
+    err = capsys.readouterr().err
+    assert "nozzle_mm" in err and "printers.P2S PLA.joint_clearance_by_scale" in err and "settings.bad.json" in err
+    assert (home() / "settings.bad.json").read_text(encoding="utf-8") == text
+    settings.load()
+    assert capsys.readouterr().err == ""                    # (told once)
+    settings.save(s)
+    assert settings.load().blender_path == "/b" and (home() / "settings.bad.json").read_text(encoding="utf-8") == text
 
 
 def test_a_settings_file_may_name_only_what_it_changes():

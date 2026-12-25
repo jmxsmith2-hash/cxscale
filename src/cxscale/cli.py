@@ -328,13 +328,14 @@ def cmd_part(args: argparse.Namespace) -> int:
     if args.again:
         builder.forget(args.id)
     res = builder.build([args.id], args.scale, args.clearance)[0]
-    _out(args, res.model_dump(), f"{res.pid} {res.name}: {res.status}"
+    _out(args, res.model_dump(), f"{' '.join(filter(None, (res.pid, res.name)))}: {res.status}"
          + (f", {' x '.join(str(d) for d in res.dims_mm or [])} mm, {res.holes_cleared} holes widened, "
             f"{res.studs_eased} studs, {res.tubes_eased} tubes, {res.teeth_eased} gear teeth, "
             f"{res.sockets_eased} ball sockets and {res.clips_eased} clips eased"
             + "".join(f", {n} {what}" for n, what in ((res.tubeholes_eased, "tube holes"),
                                                       (res.walls_eased, "places on the inside walls"),
                                                       (res.bars_eased, "bars"), (res.barholes_eased, "bar holes"),
+                                                      (res.wheelpins_eased, "wheel pins"),
                                                       (res.grips_eased, "hand grips")) if n)
             + (f", emblem on {res.studs_engraved} studs" if res.studs_engraved else "") + f"\n{res.file}"
             + ("" if res.watertight else f"\n  ! {OPEN_PART}")
@@ -499,8 +500,8 @@ def cmd_setup(args: argparse.Namespace) -> int:
     lines = [f"LDraw:   {ld}" + (" (downloaded)" if downloaded else ""),
              f"Blender: {bl}" + (" (downloaded)" if bl_downloaded else "") if bl else f"Blender: NOT FOUND. {get}"]
     if bl and not args.solids:
-        lines.append("Next, make the solids once so sets build in seconds at any scale (slow, uses Blender): "
-                     "cxscale setup --solids")
+        lines.append("Ready to build. (Optional: a set repairs only the parts it uses, the first time. To do every part "
+                     "ahead of time, two to four days and about 40 GB: cxscale setup --solids)")
     _out(args, data, "\n".join(lines))
     if bl is None:
         return 1

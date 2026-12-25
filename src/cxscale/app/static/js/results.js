@@ -154,7 +154,7 @@ function fitText(p) {
   add(p.holes_cleared, "hole", "holes"); add(p.studs_eased, "stud", "studs"); add(p.tubes_eased, "tube", "tubes");
   add(p.tubeholes_eased, "tube hole", "tube holes");
   add(p.teeth_eased, "tooth", "teeth"); add(p.sockets_eased, "socket", "sockets"); add(p.clips_eased, "clip", "clips");
-  add(p.walls_eased, "place on the inside walls", "places on the inside walls"); add(p.bars_eased, "bar", "bars");
+  add(p.walls_eased, "place on the inside walls", "places on the inside walls"); add(p.bars_eased, "bar", "bars"); add(p.wheelpins_eased, "wheel pin", "wheel pins");
   add(p.barholes_eased, "bar hole", "bar holes"); add(p.grips_eased, "hand grip", "hand grips");
   return bits.join(", ") || "none to ease";
 }
@@ -320,6 +320,15 @@ function failHints(failed) {
   return hints;
 }
 
+// a set's assembly (a part LDraw draws as several, like a steering wheel on its stand) prints as its separate pieces,
+// so a build has more parts than the set's page counts: say why, or the two numbers look like a mistake
+function split(r) {
+  const s = (S.sets || []).find(x => x.id === r.set_id);
+  const more = s ? r.parts.length - s.parts : 0;
+  return more > 0 ? el("p", { className: "muted", style: "font-size:.8125rem", textContent:
+    `The set lists ${s.parts} parts: ${more} more here because ${more === 1 ? "an assembly in it prints" : "assemblies in it print"} as separate pieces (like a steering wheel and its stand).` }) : null;
+}
+
 function showResult(out, r) {
   lastPlates[r.set_id] = r.plates ? r.plates.length : 0;
   const gn = document.getElementById("gap-note");
@@ -360,6 +369,7 @@ function showResult(out, r) {
         money(tot.filament_g) ? el("span", {}, el("b", { className: "num", textContent: money(tot.filament_g) }), "of filament cost, about") : null,
         r.plates && r.plates.length ? el("span", {}, el("b", { className: "num", textContent: r.plates.length }), "plates") : null),
       el("p", { className: "muted", style: "font-size:.8125rem", textContent: "Time and filament are rough: your slicer knows better." }),
+      split(r),
       r.unchanged ? el("p", { className: "muted" }, "Already built, and nothing has changed since, so the files were kept as they are. ",
         el("button", { className: "btn", type: "button", textContent: "Build again anyway", onclick: () => window.forceBuild && window.forceBuild() }))
         : r.timings && r.timings.total != null ? el("p", { className: "muted", style: "font-size:.8125rem", textContent: `Built in ${secs(r.timings.total)}.` +

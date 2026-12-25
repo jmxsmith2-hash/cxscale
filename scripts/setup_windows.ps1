@@ -36,7 +36,7 @@ if ($LASTEXITCODE -ne 0) {
     $askedLdraw = $true
     Write-Host "CXscale needs the LDraw parts library (the shapes of every brick part)."
     Write-Host "  (Have BrickLink Studio? Say no: its library is found by itself.)"
-    if (Ask "Download it into $HOME\.cxscale\ldraw while the rest installs? It is about 100 MB, done once.") {
+    if (Ask "Download it into $HOME\.cxscale\ldraw while the rest installs? It is about 130 MB, done once.") {
         $fetching = Start-Process -FilePath ".venv\Scripts\python.exe" -ArgumentList "scripts\fetch_ldraw.py" -WindowStyle Hidden -PassThru
     } else {
         Write-Host "  Later: open CXscale and press Download the LDraw library, or run: .venv\Scripts\cxscale setup"

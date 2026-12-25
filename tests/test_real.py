@@ -81,7 +81,10 @@ def test_clip_parts_get_their_bar_bore_widened(builder, pid):
     assert loose.volume_mm3 < tight.volume_mm3
 
 
-@pytest.mark.parametrize("pid,places", [("3001", 8), ("3004", 2), ("3005", 1), ("3024", 1), ("3039", 4), ("3069b", 2)])
+@pytest.mark.parametrize("pid,places", [("3001", 8), ("3004", 2), ("3005", 1), ("3024", 1), ("3039", 4), ("3069b", 2),
+                                        ("3794b", 2), ("87580", 4), ("15573", 2),      # (jumpers: their studs are off the grid)
+                                        ("4162", 8), ("85984", 2),                     # (a long tile, a slope: no studs on top)
+                                        ("4081b", 1), ("6019", 1), ("63868", 2)])      # (a clip hanging below the plate)
 def test_the_inside_walls_move_back_where_a_stud_goes_by_the_tubes_number(builder, pid, places):
     drawn = builder.build([pid], 2, Tolerance.NORMAL, joints={"walls": 0.0})[0]
     eased = builder.build([pid], 2, Tolerance.NORMAL)[0]
@@ -89,6 +92,39 @@ def test_the_inside_walls_move_back_where_a_stud_goes_by_the_tubes_number(builde
     assert drawn.walls_eased == 0 and (eased.walls_eased, eased.status) == (places, "ok") and eased.watertight
     assert looser.volume_mm3 < eased.volume_mm3 < drawn.volume_mm3 and looser.walls_eased == places
     assert (eased.studs_eased, eased.tubes_eased) == (drawn.studs_eased, drawn.tubes_eased)
+
+
+@pytest.mark.parametrize("pid,holes", [("32524", 7), ("32140", 6)])
+def test_a_beams_pin_holes_are_left_to_the_pin_number_by_the_inside_walls(builder, pid, holes):
+    """A studless beam has no underside a stud presses on, only pin holes a stud could go into, which have the pin
+    number: the walls' easing, off the grid by 1 LDU on its beveled ends, cut each hole's mouth lopsided."""
+    loose = builder.build([pid], 2, Tolerance.NORMAL, joints={"tubes": 0.3, "walls": 0.3})[0]
+    plain = builder.build([pid], 2, Tolerance.NORMAL, joints={"walls": 0.0})[0]
+    assert (loose.walls_eased, loose.holes_cleared, loose.status) == (0, holes, "ok") and loose.watertight
+    assert loose.volume_mm3 == pytest.approx(plain.volume_mm3, abs=0.05)
+
+
+@pytest.mark.parametrize("pid,pins", [("4600", 2), ("4624", 0)])
+def test_a_wheel_pins_shaft_is_thinned_up_to_its_lip(builder, pid, pins):
+    """The plate's two wheel pins lose the wheel pin number off their shafts and keep their lips; the wheel that
+    goes on them has no pin of its own."""
+    import numpy as np
+    import trimesh
+
+    r = builder.build([pid], 2, Tolerance.NORMAL)[0]
+    drawn = builder.build([pid], 2, Tolerance.NORMAL, joints={"wheelpin": 0.0})[0]
+    assert r.status == "ok" and r.watertight and r.wheelpins_eased == pins and drawn.wheelpins_eased == 0
+    if pins:
+        m = trimesh.load(r.file)
+        mid = m.bounds.mean(axis=0)
+
+        def radius(x):
+            v = m.section(plane_origin=(x, 0, 0), plane_normal=(1, 0, 0)).vertices[:, 1:]
+            return float(np.linalg.norm(v - (v.min(axis=0) + v.max(axis=0)) / 2, axis=1).max())
+        for side in (1, -1):
+            assert radius(mid[0] + side * 22) == pytest.approx(3.2 - 0.2, abs=0.03)     # 4 LDU at 2x, less 0.2
+            assert radius(mid[0] + side * 26.8) == pytest.approx(3.47, abs=0.03)        # the lip, 4.33 LDU
+        assert drawn.volume_mm3 - r.volume_mm3 > 2 * 0.2 * 2 * np.pi * 3.1 * 6     # more than 6 mm of each shaft
 
 
 @pytest.mark.parametrize("pid,bores", [("3003", 1), ("3001", 3), ("3941", 1), ("2357", 0)])
@@ -209,10 +245,14 @@ def test_a_sets_minifigure_goes_together_with_room_at_every_joint(builder):
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("pid", ["6143", "10197", "32133"])     # round 2 x 2 brick (reinforced), a connector, an arrow shaft
-def test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns(builder, pid):
+# a round 2 x 2 brick (reinforced) and a connector, refined all the way; and an arrow shaft, 123 mm long at 2x, whose
+# refine (LDraw's 2024 shape of it, with Blender 4.0) has a round that would open a crack: it is undone, and from then
+# on only edges more than ``bl_remesh.REFINE_FAR`` (10) refine distances off are split, by design (0.003 mm no print
+# shows). The library CI uses draws the old shaft, which refines all the way, and meets the closer bound as well.
+@pytest.mark.parametrize(("pid", "reach"), [("6143", 1.5), ("10197", 1.5), ("32133", 10)])
+def test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns(builder, pid, reach):
     """The solid Blender makes is refined onto LDraw's surface (bl_remesh ``crease`` and ``refine``): almost all of it
-    within the refine distance, and its sharp edges and curves within five hundredths of a millimeter at 2x."""
+    within ``reach`` refine distances, and its sharp edges and curves within five hundredths of a millimeter at 2x."""
     import json
 
     import numpy as np
@@ -234,9 +274,9 @@ def test_a_voxel_solid_lies_on_ldraws_surface_to_a_few_microns(builder, pid):
     off = trimesh.proximity.closest_point(ldraw, points)[1] / (meta["scale"] / 2)     # as at 2x
     refine = builder.settings.remesh_refine_mm_per_scale * 2
     # 32133's last half percent: 0.0155 mm with Ubuntu's Blender 4.0, 0.045 with Blender 5.3 on Windows (0.028 with
-    # BrickLink Studio's library), and its 95th percentile 0.0025, a quarter of a micron past the refine distance:
-    # all far under a layer
-    assert np.percentile(off, 95) <= refine * 1.5 and np.percentile(off, 99.5) <= 0.05
+    # BrickLink Studio's library), and its 95th percentile 0.0025, a quarter of a micron past the refine distance; with
+    # LDraw's 2024 shaft, 0.026 and 0.0061: all far under a layer
+    assert np.percentile(off, 95) <= refine * reach and np.percentile(off, 99.5) <= 0.05
 
 
 @pytest.mark.parametrize(("pid", "sockets"), [("47325", 1), ("47296", 2), ("61053", 2), ("61054", 2)])

@@ -13,7 +13,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path, PureWindowsPath
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from cxscale.core.paths import home
 from cxscale.core.scale import SCALES, check_scale, label
@@ -255,12 +255,77 @@ def _file() -> Path:
     return home() / "settings.json"
 
 
+_SET_ASIDE: set[tuple[str, int]] = set()     # the bad settings files already kept and told of: where, and their text
+
+
 def load() -> Settings:
+    """The settings saved, or the defaults. A setting that can't be used (a number out of range, typed in by hand) is
+    left out alone, not every other one with it: the next save would write the defaults over every printer and its
+    fit-tested clearances. The file as it was is kept beside it first, as ``settings.bad.json``."""
+    path = _file()
     try:
-        data = json.loads(_file().read_text(encoding="utf-8"))
-        return Settings.model_validate(_upgraded(data) if isinstance(data, dict) else data)
-    except (OSError, ValueError):
+        text = path.read_text(encoding="utf-8")
+    except OSError:
         return Settings()
+    try:
+        data = json.loads(text)
+    except ValueError:
+        _set_aside(path, text, "it isn't JSON")
+        return Settings()
+    if not isinstance(data, dict):
+        _set_aside(path, text, "it isn't a set of settings")
+        return Settings()
+    data, dropped = _upgraded(data), []
+    for _ in range(100):
+        try:
+            settings = Settings.model_validate(data)
+        except ValidationError as e:
+            data, gone = _without(data, [tuple(err["loc"]) for err in e.errors()])
+            if not gone:
+                break
+            dropped += gone
+            continue
+        if dropped:
+            _set_aside(path, text, "left out what CXscale can't use: " + ", ".join(dict.fromkeys(dropped)))
+        return settings
+    _set_aside(path, text, "CXscale can't use it")
+    return Settings()
+
+
+def _without(data: dict, locs: list[tuple]) -> tuple[dict, list[str]]:
+    """``data`` less the setting at the end of each place pydantic found wrong (``printers.P1S.bed_mm``): the last
+    name along it that is a key, so a list or a pair goes whole and back to its default."""
+    data = json.loads(json.dumps(data))
+    gone: list[str] = []
+    for loc in locs:
+        node: object = data
+        last: tuple[dict, object] | None = None
+        names: list[str] = []
+        for part in loc:
+            if not isinstance(node, dict) or part not in node:
+                break
+            last, names = (node, part), names + [str(part)]
+            node = node[part]
+        if last is not None and last[1] in last[0]:
+            del last[0][last[1]]
+            gone.append(".".join(names))
+    return data, gone
+
+
+def _set_aside(path: Path, text: str, why: str) -> None:
+    """Keep the settings file as it was beside it, once, and say so: nothing in it is lost to a save after."""
+    key = (str(path), hash(text))
+    if key in _SET_ASIDE:
+        return
+    _SET_ASIDE.add(key)
+    bad = path.with_name("settings.bad.json")
+    try:
+        if not bad.is_file() or bad.read_text(encoding="utf-8") != text:
+            bad.write_text(text, encoding="utf-8")
+        kept = f"; the file as it was is kept as {bad}"
+    except OSError:
+        kept = ""
+    print(f"settings.json: {why}{kept}", file=sys.stderr)
 
 
 def _upgraded(data: dict) -> dict:

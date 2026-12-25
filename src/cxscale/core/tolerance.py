@@ -93,7 +93,7 @@ def grip_tag(grip: float) -> str:
 # -- a clearance for each part of a brick ------------------------------------------------------------------------
 
 JOINTS = ("studs", "tubes", "tubehole", "walls", "pin", "axle", "teeth", "clip", "ball", "bar", "barhole", "grip",
-          "minifigure", "hips", "neck")
+          "wheelpin", "minifigure", "hips", "neck")
 """The parts of a brick that can each have a clearance of their own, in mm a wall (``FIT_RANGE``):
 
 * ``studs``, ``tubes``, ``tubehole`` and ``walls``: the studs on top; the tubes and posts under a brick; the hole
@@ -105,6 +105,8 @@ JOINTS = ("studs", "tubes", "tubehole", "walls", "pin", "axle", "teeth", "clip",
   and a mini figure hand's grip (a hilt in the hand).
 * ``teeth``: gear teeth, racks and worms; each flank takes half off, so two gears have their number of play.
 * ``bar``: thin bars (a lightsaber, an antenna), made thinner by the whole number on each side.
+* ``wheelpin``: the pins small wheels snap onto (a 2 x 2 plate with wheel pins, a car base), made thinner by the
+  whole number on each side up to their snap lip, which stays as drawn so a wheel still snaps on, and then turns.
 * ``minifigure``, ``hips``, ``neck``: a mini figure's shoulders and wrists, its hip bar and the hips' posts, its neck.
 
 Most follow the clearance for the rest (``default_mm``); ``tubehole`` and ``walls`` follow the tubes, ``bar`` is as
@@ -113,10 +115,10 @@ TESTED_JOINTS = ("studs", "tubes", "tubehole", "walls", "pin", "axle", "teeth", 
                  "hips", "neck")
 """The joints the fit test makes (``outputs.fittest.KINDS``). Its ``studs`` row's stud plate and tube cap share one
 number, which picking it gives both ``studs`` and ``tubes``; the ``tubes``, ``tubehole`` and ``walls`` rows then try
-the tubes, a tube's hole and the inside walls alone, on a stud cut with the studs' number. Thin bars have no row: the holes they go in do."""
+the tubes, a tube's hole and the inside walls alone, on a stud cut with the studs' number. Thin bars have no row: the holes they go in do. Wheel pins have none yet."""
 JOINT_NAMES = {"studs": "Studs", "tubes": "Tubes under bricks", "tubehole": "Tube holes", "walls": "Inside walls", "pin": "Pin holes",
                "axle": "Axle holes", "teeth": "Gear teeth", "clip": "Clips", "ball": "Ball sockets",
-               "bar": "Thin bars", "barhole": "Bar holes", "grip": "Hand grips", "minifigure": "Shoulders and wrists",
+               "bar": "Thin bars", "barhole": "Bar holes", "grip": "Hand grips", "wheelpin": "Wheel pins", "minifigure": "Shoulders and wrists",
                "hips": "Hips", "neck": "Neck"}
 OFF_BY_DEFAULT = ("bar",)                 # as LDraw draws it until given a number
 FOLLOWS = {"tubehole": "tubes", "walls": "tubes", "hips": "minifigure", "neck": "minifigure"}   # without a number, a part takes this one's

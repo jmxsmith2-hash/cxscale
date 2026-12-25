@@ -268,3 +268,40 @@ def test_plate_groups_start_new_plates_and_keep_the_gap(tmp_path):
     assert settings["layer_height"] == "0.12"
     xs = sorted(float(t.split()[9]) for t in __import__("re").findall(r'transform="([^"]+)"', model))[:2]
     assert xs[1] - xs[0] >= 20 + 15 - 1e-6
+
+
+def _cut_inputs(tmp_path, names):
+    from cxscale.library.build import PartResult
+
+    results = {n: PartResult(pid=n, status="ok", tris=100) for n in names}
+    cuts = {n: (tmp_path / f"{n}.stl", []) for n in names}
+    return results, cuts
+
+
+def test_a_socket_part_cut_before_is_kept_and_not_cut_again(tmp_path, monkeypatch):
+    """A torso cut for its arms by an earlier build (its STL and the list of what it was cut for both there) is
+    taken as it is: nothing is cut again, and the parts it was cut for come from its list."""
+    import json
+
+    from cxscale.sets import minifigures
+
+    results, cuts = _cut_inputs(tmp_path, ["torso"])
+    cuts["torso"][0].write_text("solid")
+    cuts["torso"][0].with_suffix(".json").write_text(json.dumps(["arm1", "arm2"]))
+    monkeypatch.setattr(minifigures, "_cut_one", lambda *a: pytest.fail("cut again"))
+    assert minifigures._cut_all(cuts, results, builder=None, scale=2.0) == {"torso": ["arm1", "arm2"]}
+
+
+def test_socket_parts_are_cut_here_when_no_worker_will_start(tmp_path, monkeypatch):
+    """With more than one socket part to cut and no worker that will start, each is cut in this process instead."""
+    from cxscale.library import cutpool
+    from cxscale.sets import minifigures
+
+    results, cuts = _cut_inputs(tmp_path, ["torso", "hips"])
+    monkeypatch.setattr(cutpool, "workers", lambda n: 4)
+    monkeypatch.setattr(cutpool, "pool", lambda builder, n: (_ for _ in ()).throw(OSError("no fork")))
+    monkeypatch.setattr(cutpool, "close", lambda: None)
+    cut = []
+    monkeypatch.setattr(minifigures, "_cut_one", lambda sp, *a: (cut.append(sp), [f"{sp}-plug"])[1])
+    assert minifigures._cut_all(cuts, results, builder=None, scale=2.0) == {"torso": ["torso-plug"], "hips": ["hips-plug"]}
+    assert sorted(cut) == ["hips", "torso"]

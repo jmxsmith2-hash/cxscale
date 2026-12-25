@@ -605,7 +605,8 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
         return 0.0 if joint in OFF_BY_DEFAULT else at(FOLLOWS[joint]) if joint in FOLLOWS else tol
 
     done = {"holes": 0, "studs": 0, "tubes": 0, "teeth": 0, "sockets": 0, "clips": 0, "pins": 0, "mouths": 0,
-            "roofs": 0, "reliefs": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0, "tubeholes": 0}
+            "roofs": 0, "reliefs": 0, "barholes": 0, "grips": 0, "bars": 0, "walls": 0, "tubeholes": 0,
+            "wheelpins": 0}
     if not mesh.is_watertight:
         return mesh, done
     overrides = overrides or load_overrides()
@@ -687,6 +688,9 @@ def cut_clearance(mesh: trimesh.Trimesh, pid: str, stored: list[dict], mm: float
     bars = [s for s in stored if s["kind"] == "bar"]
     if bars and mesh.is_watertight:
         mesh, done["bars"] = joints.ease_bars(mesh, bars, mm, at("bar"))
+    wheel_pins = [s for s in stored if s["kind"] == "wheelpin"]
+    if wheel_pins and mesh.is_watertight:
+        mesh, done["wheelpins"] = joints.ease_wheel_pins(mesh, wheel_pins, mm, at("wheelpin"))
     return mesh, done
 
 

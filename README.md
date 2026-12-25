@@ -59,7 +59,7 @@ filament.</sub></p>
   printed and stickered parts included.
 - 🎯 **Fit that's tuned to your printer.** Choose a clearance from -0.3 mm (a press fit) to 0.3 mm (loose), and
   give any part of a brick its own number if it likes it different: studs, tubes, inside walls, pin and axle holes,
-  gear teeth, clips, bars and bar holes, a hand's grip, a mini figure's joints. A printable **fit test** finds the
+  gear teeth, clips, bars and bar holes, a hand's grip, wheel pins, a mini figure's joints. A printable **fit test** finds the
   one your printer likes, and it is used for every build after that.
 - 🖨️ **Plates ready to print.** Each plate holds one color, so there are no filament changes. Every part
   stands the best way up. Parts too big for the bed go on the diagonal or are cut into pinned pieces. Projects
@@ -142,27 +142,30 @@ foot of the sidebar goes green as each is found.
 
 ## 🧱 Your first build
 
-1. **Add a set.** To start, add the example: a 1974 Porsche 911 Turbo, built (68 different parts, 168 pieces,
+1. **Tell it your printer.** On the **Printer** page, pick yours (or type in its bed), and how many colors its AMS
+   holds. Plates are packed for that bed. Until you do, CXscale plans for a Bambu Lab P2S (256 mm bed).
+2. **Add a set.** To start, add the example: a 1974 Porsche 911 Turbo, built (68 different parts, 168 pieces,
    70 building steps): **+ Add a set → Add the example set** (or `cxscale example`). New to CXscale? **Learn → Take
    the tour** walks you around the window on it, step by step. You can add any set by its number
    with a free [Rebrickable API key](https://rebrickable.com/api/), or from a BrickLink Studio, LDraw or CSV file.
    If LDraw's library has a built model of your set, **Find its model** gets it for you.
-2. **Choose a scale.** Under the slider you can see what that scale means: at 2x a stud is 9.6 mm across and a
+3. **Choose a scale.** Under the slider you can see what that scale means: at 2x a stud is 9.6 mm across and a
    2x4 brick is 32 × 64 mm. The brick beside it is the real size next to a 1x one.
 
    <img src="docs/images/scale.gif" width="640" alt="Dragging the scale slider from 1x to 10x: the stud, spacing and brick sizes update, and the 3D brick grows next to a 1x one">
 
-3. **Choose a clearance.** **Normal (0.2 mm)** is a good place to start. To tune it, see
+4. **Choose a clearance.** **Normal (0.2 mm)** is a good place to start. To tune it, see
    [Getting a good fit](#-getting-a-good-fit).
-4. **Press Build this set.** You get the pieces, grams, hours and plates, and a warning for any part that LDraw
-   doesn't have or that won't fit your bed.
+5. **Press Build this set.** You get the pieces, grams, hours and plates, and a warning for any part that LDraw
+   doesn't have or that won't fit your bed. The first build of a set takes a few minutes while Blender repairs its
+   parts (each only once, ever); after that, builds take seconds to a minute.
 
    <picture>
      <source media="(prefers-color-scheme: dark)" srcset="docs/images/results-dark.png">
      <img src="docs/images/results-light.png" width="640" alt="The Porsche built at 3.24x: 69 of 69 parts, 169 pieces, about 2,616 g and 80 hours on 19 plates, one color to a plate">
    </picture>
 
-5. **Print.** Press **Open in Bambu Studio** next to a plate, or **Open plates folder** and load the files into
+6. **Print.** Press **Open in Bambu Studio** next to a plate, or **Open plates folder** and load the files into
    your own slicer.
 
 <p align="center">
@@ -186,14 +189,16 @@ cxscale build 75895-1 --scale 3.24 --clearance normal
 
 Every printer is a little different, so spend ten minutes on this before a big print:
 
-1. **Fit test.** In the **Build** card, **Test prints → Make a fit test** prints each joint at several
-   clearances, side by side and numbered. Try them and press the number that fits best. Every build at that
-   scale then uses it on this printer.
-2. **Test-fit coupon.** A small check print at one clearance, with a pin, an axle, studs and a tube, a clip and
-   a ball socket.
+1. **Fit test.** On a set's page, the **Test prints** card has **Make a fit test**: each joint at several
+   clearances, side by side and numbered. Print it, try them, and press the number that fits best. Every build at
+   that scale then uses it on this printer.
+2. **Test-fit print.** In the same card: a small check print at the clearance you chose, with a pin, an axle, studs
+   and a tube, a clip and a ball socket. Print it before a big job.
 
-Too tight? Go up a step (Tight → Easy → Normal → Loose). Parts falling apart? Go down a step. You can choose a
-different clearance for each scale.
+Too tight? Go up a step (Snug → Tight → Easy → Normal → Loose). Parts falling apart? Go down a step. If only one kind
+of joint is off (say the studs, or the pins), give just that one its own number under **More fit settings**. You can
+choose a different clearance for each scale. Below zero are press fits, for printers that print holes a little big:
+they're under **Press fits**.
 
 The 3MF files turn on Bambu Studio's **precise Z height** and **precise outer walls**, so parts print closer to
 their size. Print your fit test with those on (as the files have them) and the clearance it picks matches.
@@ -266,8 +271,8 @@ All the commands are in the [guide](docs/guide.md#the-command-line).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-ruff check src tests && mypy src && pytest -q        # no Blender or LDraw needed
+pip install -e ".[dev,typing]"                      # typing: a numpy mypy reads in seconds, not half an hour
+ruff check src tests && mypy src && pytest -q -n auto   # no Blender or LDraw needed
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), and [docs/development.md](docs/development.md) for the real-library tests

@@ -3,6 +3,10 @@ from collections import namedtuple
 
 import pytest
 
+from cxscale.app import HOSTS
+
+HOSTS.add("testserver")          # FastAPI's TestClient calls the app by this name
+
 _Usage = namedtuple("_Usage", "total used free")
 
 SMOKE_SCALE = 4.0       # the scale a smoke case is built at, where the test has scales

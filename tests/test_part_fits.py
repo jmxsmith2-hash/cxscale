@@ -88,6 +88,19 @@ def test_a_sets_own_number_comes_before_the_printers_and_one_scale_before_every_
         store.set_fit("demo", "tubes", 0.5)
 
 
+def test_combined_sets_keep_a_scales_part_numbers_where_every_set_agrees(tmp_path):
+    from .test_plates import small_set
+
+    one = small_set().model_copy(update={"id": "one", "fits": {"tubes": 0.12},
+                                         "fits_by_scale": {"1x": {"walls": 0.1}, "2x": {"pin": 0.25}}})
+    two = small_set().model_copy(update={"id": "two", "fits_by_scale": {"1x": {"walls": 0.1}, "2x": {"pin": 0.1}}})
+    store.save(one)
+    store.save(two)
+    both = store.combine("both", ["one", "two"])
+    assert both.fits == {"tubes": 0.12} and both.fits_by_scale == {"1x": {"walls": 0.1}}
+    assert store.get("both").fits_by_scale == {"1x": {"walls": 0.1}}
+
+
 def test_a_set_build_cuts_each_part_with_the_sets_number_first(tmp_path):
     from cxscale.sets.run import build_set
 
@@ -118,6 +131,19 @@ def test_the_command_line_build_with_a_clearance_keeps_the_sets_own_part_numbers
     monkeypatch.setattr(run, "build_set", lambda *a, **k: real(*a, **{**k, "builder": b}))
     code, out = _cli(capsys, "build", "demo", "--scale", "1", "--clearance", "tight", "--no-plates", "--no-instructions")
     assert code == 0 and "clearance tight (0.1 mm, tubes 0.12 mm)" in out
+
+
+def test_a_number_of_mm_for_a_whole_set_says_it_is_for_one_part(capsys):
+    from .test_plates import small_set
+
+    store.save(small_set())
+    with pytest.raises(SystemExit) as e:
+        cli.main(["clearance", "demo", "0.12"])
+    err = capsys.readouterr().err
+    assert e.value.code == 2 and "--part tubes" in err and store.get("demo").tolerance == Tolerance.NORMAL
+    with pytest.raises(SystemExit):
+        cli.main(["clearance", "demo", "huge"])
+    assert "--part" not in capsys.readouterr().err        # (not a number: just the presets)
 
 
 def test_the_window_sets_a_parts_number_in_a_set_and_on_the_printer(tmp_path):

@@ -83,6 +83,13 @@ function render() {
   const ticks = el("div", { className: "ticks", "aria-hidden": "true" }, ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => el("span", { textContent: n + "×", style: `left:${S.scales.findIndex(x => x.value === n) / (S.scales.length - 1) * 100}%` })));
   const seg = el("div", { className: "seg", role: "radiogroup" });
   seg.setAttribute("aria-label", "Clearance per wall");
+  // the press fits (0 mm and below) are for printers that print holes big: folded away, so the usual choices come first
+  const pressSeg = el("div", { className: "seg", role: "radiogroup" });
+  pressSeg.setAttribute("aria-label", "Press fits");
+  const pressFits = el("details", { className: "every press-fits" },
+    el("summary", { textContent: "Press fits, 0 mm and below" }),
+    el("p", { className: "hint", textContent: "For a printer that prints holes a little big: parts are pressed together. Most printers want one of the choices above." }),
+    pressSeg);
   const scopeSel = el("select", { id: "scope" },
     el("option", { value: "this", textContent: "Just this scale" }),
     el("option", { value: "all", textContent: "Every scale without its own" }));
@@ -90,7 +97,7 @@ function render() {
   // each part of a brick can have a clearance of its own, in mm a wall: in this set, or on the printer in use (the
   // set's comes first), at this scale or every scale as chosen above (``core.tolerance.JOINTS``)
   const FIT_GROUPS = [["Bricks", ["studs", "tubes", "tubehole", "walls"]], ["Technic", ["pin", "axle", "teeth"]],
-    ["Clips, bars and balls", ["clip", "ball", "bar", "barhole", "grip"]], ["Mini figures", ["minifigure", "hips", "neck"]]];
+    ["Clips, bars and balls", ["clip", "ball", "bar", "barhole", "grip"]], ["Wheels", ["wheelpin"]], ["Mini figures", ["minifigure", "hips", "neck"]]];
   const FIT_HINTS = {
     studs: "The studs on top. A stud takes off half its number, so it meets a tube or wall with the average of the two as its gap.",
     tubes: "The outside of the tubes and posts under a brick, which the studs push between.",
@@ -104,12 +111,14 @@ function render() {
     bar: "Thin bars (lightsabers, antennas, handles), thinner by this on each side. As drawn unless you give a number.",
     barhole: "The holes bars go into, like a lightsaber's blade into its hilt.",
     grip: "A mini figure hand's grip, like a lightsaber's hilt in the hand.",
+    wheelpin: "The pins small wheels snap onto, thinner by this on each side up to the lip at the tip, so a wheel still snaps on and then turns.",
     minifigure: "Shoulders and wrists. At least 0.2 mm unless you give a number.",
     hips: "The hip bar and the hips' posts. As the shoulders unless you give a number.",
     neck: "The neck in the head. As the shoulders unless you give a number."
   };
   const PART_LABEL = Object.fromEntries((S.parts || []).map(p => [p.name, p.label]));
   const OFF = new Set((S.parts || []).filter(p => p.off).map(p => p.name));
+  const FOLLOW = Object.fromEntries((S.parts || []).filter(p => p.follows).map(p => [p.name, p.follows]));
   const [FIT_LO, FIT_HI, FIT_STEP] = S.fit_range || [-0.3, 0.3, 0.01];
   let fitWhere = recall("fitwhere") === "printer" ? "printer" : "set";
   const printerFits = () => ((S.printer || {}).joint_clearance_by_scale || {})[lab(scale)] || {};
@@ -121,7 +130,7 @@ function render() {
     if (j in (s.fits || {})) return { mm: s.fits[j], from: "set" };
     if (j in printerFits()) return { mm: printerFits()[j], from: "printer" };
     if (OFF.has(j)) return { mm: 0, from: "drawn" };
-    if (j === "hips" || j === "neck") return { ...partFit("minifigure"), from: "rest" };
+    if (FOLLOW[j]) return { mm: partFit(FOLLOW[j]).mm, from: "rest", as: FOLLOW[j] };    // (the walls: the tubes')
     const main = S.clearances.find(c => c.name === tone()).mm;
     return { mm: j === "minifigure" ? Math.max(main, S.min_figure_mm ?? 0.2) : main, from: "rest" };
   }
@@ -165,7 +174,7 @@ function render() {
       return el("div", { className: "more-fit-row" + (["drawn", "rest"].includes(f.from) ? "" : " own") },
         el("label", { htmlFor: id }, el("b", { textContent: PART_LABEL[j] || j }), el("small", { textContent: FIT_HINTS[j] || "" })),
         el("div", { className: "more-fit-value" }, input, el("span", { className: "unit", textContent: "mm" }), clear),
-        el("small", { id: id + "-why", className: "more-fit-from", textContent: FROM_TEXT[f.from] }));
+        el("small", { id: id + "-why", className: "more-fit-from", textContent: f.as ? `as the ${(PART_LABEL[f.as] || f.as).toLowerCase()}` : FROM_TEXT[f.from] }));
     };
     fitBox.replaceChildren(
       el("p", { className: "hint" }, ctlTitle("A clearance for each part of a brick", "morefit")),
@@ -264,7 +273,7 @@ function render() {
       el("span", {}, "2×4 brick ", el("b", { className: "num", textContent: `${mm(16 * scale)} × ${mm(32 * scale)} mm` })));
     drawFits();
     drawHold();
-    seg.replaceChildren(...S.clearances.flatMap(c => {
+    const button = c => {
       const id = "cl-" + c.name;
       const input = el("input", { type: "radio", name: "clearance", id, value: c.name, checked: c.name === t });
       input.onchange = async () => {
@@ -275,7 +284,10 @@ function render() {
         drawAll();
       };
       return [input, el("label", { htmlFor: id, className: CLASS[c.name] }, el("span", { textContent: NAMES[c.name] }), el("small", { className: "num", textContent: c.mm + " mm" }))];
-    }));
+    };
+    seg.replaceChildren(...S.clearances.filter(c => c.mm > 0).flatMap(button));
+    pressSeg.replaceChildren(...S.clearances.filter(c => c.mm <= 0).flatMap(button));
+    if (S.clearances.some(c => c.name === t && c.mm <= 0)) pressFits.open = true;
     strip.replaceChildren(...S.scales.map(sc => {
       const tn = s.grid[sc.label], from = (s.grid_from || {})[sc.label];
       const b = el("button", { type: "button", className: "chip " + CLASS[tn] + (from === "printer" ? " tested" : "") }, el("b", { className: "num", textContent: String(sc.value) }), el("i", { textContent: LETTER[tn], "aria-hidden": "true" }));
@@ -462,7 +474,7 @@ function render() {
     el("hr", { className: "divider" }),
     el("div", { className: "clear-row" },        // which scales a choice is for, read before choosing
       el("div", { className: "field", style: "min-width:13rem" }, el("label", { htmlFor: "scope", textContent: "Clearance choices apply to" }), scopeSel),
-      el("div", {}, ctlTitle("Clearance per wall", "clearance"), seg)),
+      el("div", {}, ctlTitle("Clearance per wall", "clearance"), seg, pressFits)),
     el("details", { className: "every more-fit" },
       el("summary", {}, el("span", {}, "More fit settings ", fitCount)),
       fitBox),

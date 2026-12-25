@@ -5,7 +5,8 @@ post. The tubes have a clearance of their own (``tubes``); this gives the walls 
 under the part a stud goes, the walls round it are moved back by half the clearance (the stud takes the other half),
 or, below zero, brought in by half of it, only where a wall stands. The tubes and posts are left out of it.
 
-Where the studs go is found on the stud grid (20 LDU, lined up with the part's studs, its tubes, or else its edges),
+Where the studs go is found on the stud grid (20 LDU, half a pitch in from the part's edges where it is a whole number
+of studs wide, else lined up with its studs, its tubes, or its edges),
 on the part's underside (its lowest plane, and each tube's end), and kept where a stud fits there and touches a wall,
 but not on an upright pin or axle hole, which keeps its own number.
 """
@@ -21,6 +22,8 @@ from cxscale.library import interference
 from cxscale.library.geometry import sections_for, subtract
 
 PITCH_LDU = 20.0          # the stud grid
+WHOLE_LDU = 0.75          # a part this near a whole number of studs wide is that many (the solid's edge wanders)
+SHORT_LDU = 2.5           # ... and one with no studs or tubes up to this short of it too, from its middle (a beam: 2, by its bevels)
 STUD_R_LDU = 6.0          # a stud's radius
 SHARE = 0.5               # the clearance is split between the stud and the wall it meets
 UP = np.array([0.0, -1.0, 0.0])    # LDraw's up: a part's studs point this way, its underside faces the other
@@ -34,7 +37,10 @@ BELOW_LDU = 1.0           # how far below the underside the cutter starts (air o
 TUBE_ROOM_LDU = 0.5       # a sample this near a tube or post is the tube's, not a wall's
 TUBE_KINDS = ("tube", "post", "ftube", "stube", "stube2", "dtube", "htube", "antistud")   # (an antistud: the tubes' number)
 HOLE_KINDS = ("round", "axle")    # a pin or axle hole a stud could go into has its own number: no spot of the walls'
-ON_AXIS_LDU = 1.0         # a spot this near an upright hole's axis is the hole's
+RIM_LDU = 1.5             # a place's walls come down to within this of its plane: the part rests there
+LEDGE_MM2 = 1.0           # a level of the underside with this much facing down (mm² at 1x) is a plane to look from ...
+MOUTH_LDU = 9.0           # ... not counting what lies this near an upright hole's axis (a pin hole's wider mouth)
+ON_AXIS_LDU = 5.0         # a spot this near an upright hole's axis is the hole's (a stud stands in it or not at all)
 RING = 24                 # samples round a spot
 WEDGE_STEP = 360 / 72     # degrees: the narrowing is made of wedges this wide where a wall stands
 
@@ -44,14 +50,31 @@ def _ring(n: int = RING) -> np.ndarray:
     return np.stack([np.cos(ang), np.zeros(n), np.sin(ang)], axis=1)   # in LDraw's x-z plane
 
 
-def _grid_offset(stored: list[dict], low: np.ndarray) -> tuple[float, float]:
-    """Where the stud grid starts in x and z: on the part's studs, its tubes (half a pitch off), or its edges."""
+def _grid_offset(stored: list[dict], low: np.ndarray, high: np.ndarray) -> tuple[float, float]:
+    """Where the stud grid starts in x and z. Across a part a whole number of studs wide, half a pitch in from its
+    edge: the studs below a brick are always that far from its outside walls, even where its own studs are not (a
+    jumper's one stud sits half a pitch off). Across a part with something sticking out, on its studs, its tubes (half
+    a pitch off). With neither, across a part a little short of a whole number (a Technic beam, 18 x 58 with its
+    beveled ends), from its middle; or else its edge."""
+    found = None
     for kind, shift in (("stud", 0.0), ("tube", PITCH_LDU / 2), ("post", PITCH_LDU / 2)):
         for s in stored:
-            if s["kind"] == kind and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999:
+            if found is None and s["kind"] == kind and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999:
                 c = np.asarray(s["c"], float)
-                return float(c[0] + shift), float(c[2] + shift)
-    return float(low[0] + PITCH_LDU / 2), float(low[2] + PITCH_LDU / 2)
+                found = (float(c[0] + shift), float(c[2] + shift))
+    out = []
+    for i, axis in ((0, 0), (2, 1)):
+        width = float(high[i] - low[i])
+        whole = round(width / PITCH_LDU)
+        if whole >= 1 and abs(width - whole * PITCH_LDU) <= WHOLE_LDU:
+            out.append(float(low[i] + PITCH_LDU / 2))
+        elif found is not None:
+            out.append(found[axis])
+        elif whole >= 1 and 0 < whole * PITCH_LDU - width <= SHORT_LDU:
+            out.append(float((low[i] + high[i]) / 2 - (whole - 1) * PITCH_LDU / 2))
+        else:
+            out.append(float(low[i] + PITCH_LDU / 2))
+    return out[0], out[1]
 
 
 def _tubes(stored: list[dict]) -> list[tuple[float, float, float]]:
@@ -64,9 +87,23 @@ def _tubes(stored: list[dict]) -> list[tuple[float, float, float]]:
     return out
 
 
-def _planes(stored: list[dict], high_y: float) -> list[float]:
-    """The heights (LDraw y, LDU) of the underside: the part's lowest plane, and where each tube ends."""
+def _planes(stored: list[dict], high_y: float, mesh: trimesh.Trimesh | None = None, mm: float = 1.0) -> list[float]:
+    """The heights (LDraw y, LDU) of the underside: the part's lowest plane, where each tube ends, and each level near
+    the bottom that faces down, on a part with studs or tubes (a plate's rim, with a clip hanging below it)."""
     ys = [high_y]
+    upright = [s for s in stored if "a" in s and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999]
+    if mesh is not None and len(mesh.faces) and any(s["kind"] in ("stud", *TUBE_KINDS) for s in upright):
+        # (a part with studs or tubes: a studless beam's slots and hole mouths have ledges no stud stands under)
+        down = mesh.face_normals @ -UP > 0.999
+        for s in upright:
+            if s["kind"] in HOLE_KINDS:
+                at = mesh.triangles_center[:, [0, 2]] / mm - np.asarray(s["c"], float)[[0, 2]]
+                down &= np.hypot(at[:, 0], at[:, 1]) > MOUTH_LDU
+        levels = np.round(mesh.triangles_center[down][:, 1] / mm, 1)
+        area = mesh.area_faces[down] / (mm / 0.4) ** 2          # (mm² at 1x)
+        for y in np.unique(levels):
+            if high_y - STUD_IN_LDU <= y < high_y and area[levels == y].sum() >= LEDGE_MM2:
+                ys.append(float(y))
     for s in stored:
         if s["kind"] in TUBE_KINDS and "len" in s and abs(float(np.asarray(s["a"], float) @ UP)) > 0.999:
             a = np.asarray(s["a"], float)
@@ -82,7 +119,7 @@ def stud_spots(mesh: trimesh.Trimesh, stored: list[dict], mm: float) -> list[dic
     """Where a stud of the brick below goes into this part and touches a wall: each spot's middle on the underside
     ``c`` (LDU), the room a stud has there ``top`` (LDU up), and the tubes and posts beside it ``tubes``."""
     low, high = mesh.bounds / mm
-    ox, oz = _grid_offset(stored, low)
+    ox, oz = _grid_offset(stored, low, high)
     xs = ox + PITCH_LDU * np.arange(np.ceil((low[0] - ox) / PITCH_LDU - 1e-6), np.floor((high[0] - ox) / PITCH_LDU + 1e-6) + 1)
     zs = oz + PITCH_LDU * np.arange(np.ceil((low[2] - oz) / PITCH_LDU - 1e-6), np.floor((high[2] - oz) / PITCH_LDU + 1e-6) + 1)
     tubes = _tubes(stored)
@@ -91,11 +128,11 @@ def stud_spots(mesh: trimesh.Trimesh, stored: list[dict], mm: float) -> list[dic
     ring = _ring()
     heights = np.arange(STEP_LDU, STUD_IN_LDU + 1e-6, STEP_LDU)
     spots: list[dict] = []
-    for y in _planes(stored, float(high[1])):
+    for y in _planes(stored, float(high[1]), mesh, mm):
         cands = [np.array([x, y, z]) for x in xs for z in zs
                  if low[0] + STUD_R_LDU - 1e-6 <= x <= high[0] - STUD_R_LDU + 1e-6
                  and low[2] + STUD_R_LDU - 1e-6 <= z <= high[2] - STUD_R_LDU + 1e-6]
-        cands = [c for c in cands if not any(np.allclose(c, s["c"], atol=0.5) for s in spots)
+        cands = [c for c in cands if not any(np.allclose(c[[0, 2]], s["c"][[0, 2]], atol=0.5) for s in spots)
                  and not any(np.hypot(c[0] - hx, c[2] - hz) < ON_AXIS_LDU for hx, hz in holes)]
         if not cands:
             continue
@@ -111,7 +148,9 @@ def stud_spots(mesh: trimesh.Trimesh, stored: list[dict], mm: float) -> list[dic
             near = [(tx, tz, tr) for tx, tz, tr in tubes if np.hypot(tx - c[0], tz - c[2]) < STUD_R_LDU + tr + 2]
             touch = c + UP * min(LEAST_IN_LDU, top) + ring * TOUCH_AT
             walls = [p for p in touch if not _by_tube(p, near)]
-            if walls and mesh.contains(np.asarray(walls) * mm).any():
+            rim = [c + UP * h + q for h in heights[heights <= RIM_LDU + 1e-6] for q in ring * TOUCH_AT
+                   if not _by_tube(c + q, near)]
+            if walls and mesh.contains(np.asarray(walls) * mm).any() and mesh.contains(np.asarray(rim) * mm).any():
                 spots.append({"c": c, "top": top, "tubes": near})
     return spots
 

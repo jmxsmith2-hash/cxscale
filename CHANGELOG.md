@@ -2,6 +2,63 @@
 
 ## Unreleased
 
+### Added
+
+- **Small wheels turn on their wheel pins.** LDraw draws a wheel pin's shaft (the 2 x 2 plate with wheel pins 4600,
+  car bases, 27 parts in all) exactly as wide as the hole in the wheel that snaps onto it (4624, 6014), so a printed
+  wheel snapped on and then held fast, or didn't go on. The shaft is now made thinner by a clearance of its own,
+  **Wheel pins** in More fit settings (the clearance for the rest unless given one), up to the lip at its tip, which is
+  left as drawn so the wheel still snaps on and stays. Parts with wheel pins are cut again once.
+
+### Fixed
+
+- **Jumpers, long tiles and slopes with no studs on top get their inside walls eased** where the studs below go, like
+  every other brick. The places were looked for on a grid lined up with the part's own studs, so a jumper (3794b,
+  87580, 15573), whose stud sits half a stud off, a 1 x 6 or 1 x 8 tile (6636, 4162) and a slope like 85984 sat
+  tighter on the brick below than the rest. A part a whole number of studs wide now lines the grid up with its edges.
+  Parts are cut again once.
+- **Technic beams' pin holes are no longer cut lopsided at their mouths.** The inside walls' easing looked for the
+  studs below a beam on a grid 1 LDU off (a beam is a little short of whole studs, by its beveled ends) and cut a
+  stud's room just off each upright pin hole's axis: up to 1.1 mm extra into one side of the hole's mouth at 2x, so a
+  pin held less there. A beam has no underside a stud presses on, and a hole has its own number: beams and liftarms
+  (32524, 32316, 32523, 32140 ...) now ease no walls. Parts are cut again once.
+- **Plates with a clip hanging below them get their inside walls eased.** The stud below was looked for from the
+  part's lowest point, the clip's bottom, so a 1 x 1 plate with a clip (4081b, 6019) eased none, 61252 eased its
+  walls from 1.6 LDU too low, and 63868 counted each place twice. The places are now looked for from the plate's own
+  rim too, where its walls come down to, and each counts once. Parts are cut again once.
+- **More fit settings shows the inside walls and tube holes with the tubes' number** when they have none of their
+  own, as a build cuts them; it showed the clearance for the rest.
+- **Combining sets keeps each scale's own part numbers** where every set agrees, as it does each scale's clearance.
+- **One setting that can't be used no longer costs all the others.** A number out of range in `settings.json`
+  (typed in by hand: a nozzle of 7 mm, a part's clearance of 0.9) made CXscale start from the defaults, and the next
+  thing saved wrote them over the file: every printer, its fit-tested clearances and the paths to LDraw and Blender
+  lost. Now only that setting is left out, CXscale says which, and the file as it was is kept as
+  `settings.bad.json`. A file that isn't settings at all is kept there too before the defaults are used.
+- **A set with a choice that can't be used stays in the list.** A part's number out of range in a set's file made
+  the whole set vanish from the list without a word. Now only that choice is left out (a set's parts, steps and
+  layout never are), CXscale says so, and the file as it was is kept as `<id>.json.bad`. A set whose parts can't be
+  read is still left out, but said so.
+- **The fit test's ball stands on its stem's flat end.** On its round side it touched the bed on a speck (0.6 mm² at
+  1x, 3 mm² at 3x) and could come loose while printing; on the stem it has 8 mm² at 1x and 72 mm² at 3x. The stem
+  is only a handle, so the fit it tests is the same. The same for the ball on the test coupon.
+- `cxscale clearance SET 0.12` says that any number of mm goes to one part (`--part tubes`); `cxscale part` names a
+  part LDraw doesn't have without a gap before the colon.
+
+### Changed
+
+- **A smoother first run.** Setup ends with "Ready to build": building every part's solid ahead of time (two to four
+  days, about 40 GB) is said to be optional, and so does the Parts library page, where it was "recommended". A set's
+  first build repairs only the parts it uses. Setup and the window say LDraw is about 130 MB (it was 100 MB once).
+- **Get started begins with your printer**, linked to the Printer page, since the plates are packed for its bed.
+- **The usual clearances first.** Size and fit shows Tight to Loose; zero and below (press fits) are folded under
+  **Press fits**, which opens by itself when one is chosen.
+- **A first build says what it's doing** once Blender is done and there's no time estimate yet ("Timing the first
+  parts"), not a bare clock for minutes.
+- **The results say why there are more parts than the set lists** when an assembly in it (a steering wheel on its
+  stand) prints as separate pieces.
+- The README and guide give the fit test's real place (the **Test prints** card) and name (**Test-fit print**), a
+  printer step, press fits, More fit settings, what a first build takes, and the faster `.[dev,typing]` install.
+
 ## 1.2.0 · 2026-12-22
 
 ### Changed

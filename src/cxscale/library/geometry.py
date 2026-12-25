@@ -203,6 +203,8 @@ SURFACE_LENGTH_LDU = 4.0
 RACK_TOOTH_LDU = (5.0, 3.0, 1.0)      # a rack tooth primitive: height, half-width at the root, half-width at the tip
 
 
+WHEEL_PIN_LDU = (4.0, 11.0)   # a wheel pin's shaft (wpin.dat): its radius, as wide as a small wheel's bore, and how
+                              # far it runs from its base to the snap lip at its tip (1 LDU long, 4.33 round)
 BORES = ("clip", "barhole", "bar")      # fits stored as a placed cylinder: a clip's bore, a hollow stud's, a thin bar
 
 
@@ -242,6 +244,9 @@ def hole_axes(holes: list[tuple[str, np.ndarray]]) -> list[dict]:
             if kind in BORES:
                 spec["r"] = float(np.linalg.norm(m[:3, 0]))
                 spec["len"] = float(n)
+            if kind == "wheelpin":     # its shaft runs from the origin along -a, to its snap lip
+                spec["r"] = WHEEL_PIN_LDU[0] * float(np.linalg.norm(m[:3, 0]))
+                spec["len"] = WHEEL_PIN_LDU[1] * float(n)
             if kind == "rack":     # the tooth stands on its origin along +a: its height, and half its width at the root
                 spec["len"] = RACK_TOOTH_LDU[0] * float(n)
                 spec["r"] = RACK_TOOTH_LDU[1] * float(np.linalg.norm(m[:3, 0]))

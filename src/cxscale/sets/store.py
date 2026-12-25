@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from cxscale.core.paths import DATA, sets_dir
 from cxscale.core.scale import check_scale, label
@@ -19,11 +20,55 @@ class UnknownSet(KeyError):
     pass
 
 
-def _read(path) -> SetDef | None:
+# what a set file may lose to be read when one of them can't be used (a number typed in by hand out of range): the
+# choices made for it, never its parts, steps or layout, which are work; a set wrong in those is skipped, and said so
+LOSABLE = ("tolerance", "tolerance_by_scale", "fits", "fits_by_scale", "notes", "plain", "any_color")
+_TOLD: set[tuple[str, int]] = set()
+
+
+def _read(path: Path) -> SetDef | None:
     try:
-        return SetDef.model_validate(json.loads(path.read_text(encoding="utf-8")))
-    except (OSError, ValueError):
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
         return None
+    try:
+        data = json.loads(text)
+    except ValueError:
+        _tell(path, text, "it isn't JSON, so it is left out")
+        return None
+    dropped: list[str] = []
+    while True:
+        try:
+            s = SetDef.model_validate(data)
+        except ValidationError as e:
+            bad = {str(err["loc"][0]) for err in e.errors() if err["loc"]}
+            if not isinstance(data, dict) or not bad or not bad <= set(LOSABLE) & set(data):
+                _tell(path, text, "it can't be read (" + ", ".join(sorted(bad)) + "), so it is left out")
+                return None
+            data = {k: v for k, v in data.items() if k not in bad}
+            dropped += sorted(bad)
+            continue
+        if dropped:
+            _tell(path, text, "left out what CXscale can't use: " + ", ".join(dropped))
+        return s
+
+
+def _tell(path: Path, text: str, why: str) -> None:
+    """Say once what was wrong with a set file, and keep it as it was beside it (``<id>.json.bad``, which no list
+    reads as a set): a save of the set after writes only what could be read."""
+    key = (str(path), hash(text))
+    if key in _TOLD:
+        return
+    _TOLD.add(key)
+    bad = Path(path).with_name(Path(path).name + ".bad")
+    kept = ""
+    if Path(path).parent == sets_dir():
+        try:
+            bad.write_text(text, encoding="utf-8")
+            kept = f"; the file as it was is kept as {bad}"
+        except OSError:
+            pass
+    print(f"{path}: {why}{kept}", file=sys.stderr)
 
 
 def list_sets() -> list[SetDef]:
@@ -242,7 +287,8 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
     """One set with every part of ``set_ids`` (the same part in the same color counted together), so several
     sets print on shared plates. The building steps of the sets that have them are kept, one model's after
     another and each model beside the last; the parts of a set without steps come after the last step. The first
-    set's clearance (and its parts' own) is kept, and each scale's own clearance where every set agrees on it."""
+    set's clearance (and its parts' own) is kept, and each scale's own clearance (and parts' own) where every set
+    agrees on it."""
     if not SET_ID.match(new_id):
         raise ValueError(SET_ID_RULE)
     ids = list(dict.fromkeys(set_ids))
@@ -253,6 +299,8 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
     sets = [get(i) for i in ids]
     by_scale = {k: v for k, v in sets[0].tolerance_by_scale.items()
                 if all(s.tolerance_by_scale.get(k) == v for s in sets[1:])}
+    fits_by_scale = {k: dict(v) for k, v in sets[0].fits_by_scale.items()
+                     if all(s.fits_by_scale.get(k) == v for s in sets[1:])}
     name = " ".join(name.split()) or " + ".join(s.name for s in sets)
     if len(name) > NAME_MAX:
         name = name[:NAME_MAX - 1].rstrip() + "…"
@@ -260,6 +308,7 @@ def combine(new_id: str, set_ids: list[str], name: str = "") -> SetDef:
     out = SetDef(id=new_id, name=name, notes=f"Combined from {', '.join(ids)}."[:NOTES_MAX],
                  parts=[p for s in sets for p in s.parts], missing=list(missing.values()),
                  tolerance=sets[0].tolerance, tolerance_by_scale=by_scale, fits=dict(sets[0].fits),
+                 fits_by_scale=fits_by_scale,
                  steps=_side_by_side(sets))
     save(out)
     return out

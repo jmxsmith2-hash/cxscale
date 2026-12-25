@@ -148,7 +148,7 @@ function welcomeView(main) {
   }
   if (st.ldraw) ldBody.replaceChildren(el("span", { className: "path", textContent: st.ldraw }));
   else if (ldrawJob) watchLdraw(ldrawJob);
-  else ldBody.replaceChildren(ldButton(ldrawLabel("Download it (about 100 MB)")));
+  else ldBody.replaceChildren(ldButton(ldrawLabel("Download it (about 130 MB)")));
 
   const blBody = el("div", { className: "body", "aria-live": "polite" });
   const check = el("button", { className: "btn", type: "button" }, ico("rotate"), "Check again");
@@ -207,11 +207,12 @@ function welcomeView(main) {
     el("section", { className: "panel then", "aria-label": "Then" },
       el("h2", { textContent: "Then, your first print" }),
       el("ol", {}, ...[
+        ["Tell it your printer", "On the Printer page: plates are packed for its bed, and colors fitted to its AMS.", "#printer"],
         ["Choose a scale", "On the set's page: 2× doubles every side."],
         ["Print a fit test", "A few small pieces that find the clearance your printer needs, before the big job."],
         ["Build the set", "CXscale makes every part and packs them onto plates, ready for your slicer."],
         ["Print it, plate by plate", "Track printing says which plate is next and what's left."],
-      ].map(([b, t]) => el("li", {}, el("b", { textContent: b }), el("span", { textContent: t })))),
+      ].map(([b, t, href]) => el("li", {}, href ? el("a", { href }, el("b", { textContent: b })) : el("b", { textContent: b }), el("span", { textContent: t })))),
       el("p", { className: "muted" }, "Learn has a checklist that checks these off as you go. ",
         el("a", { href: "#learn", textContent: "Open Learn" })))));
 }

@@ -326,6 +326,57 @@ def _bar_tool(spec: dict, span: tuple[float, float], mm: float, tol: float) -> t
     return tool
 
 
+WHEEL_PIN_INSIDE = 0.6     # where, as a share of its radius, a wheel pin's material is looked for (its slot runs down
+WHEEL_PIN_HELD = 0.5       # its middle, so not on its axis), and at least this share of that ring must be material
+
+
+def wheel_pin_span(mesh: trimesh.Trimesh, spec: dict, mm: float) -> tuple[float, float] | None:
+    """Where a wheel pin's shaft stands free, as distances from its base towards its tip (mm): the free stretch that
+    runs to the shaft's end, where the lip starts. None when the shaft isn't free there (no pin, or it is buried)."""
+    a = np.asarray(spec["a"], float)
+    c = np.asarray(spec["c"], float) * mm
+    end = float(spec["len"]) * mm
+    step = BAR_STEP_LDU * mm
+    at = np.arange(step / 2, end, step)
+    if not len(at):
+        return None
+    r = float(spec["r"]) * mm
+    centers = c - at[:, None] * a
+    rings = _ring(a)
+    held = mesh.contains((centers[:, None, :] + rings[None] * r * WHEEL_PIN_INSIDE).reshape(-1, 3))
+    air = mesh.contains((centers[:, None, :] + rings[None] * r * BAR_RING_AT).reshape(-1, 3))
+    free = ((held.reshape(len(at), -1).mean(axis=1) >= WHEEL_PIN_HELD)
+            & (air.reshape(len(at), -1).mean(axis=1) <= BAR_FREE))
+    if not free[-1]:
+        return None
+    i = len(at) - 1
+    while i > 0 and free[i - 1]:
+        i -= 1
+    lo = float(at[i] - step / 2)
+    return (lo, end) if end - lo >= BAR_LEAST_LDU * mm / 2 - 1e-9 else None
+
+
+def ease_wheel_pins(mesh: trimesh.Trimesh, specs: list[dict], mm: float, tol: float) -> tuple[trimesh.Trimesh, int]:
+    """Thin each wheel pin's shaft by ``tol`` mm all round, from where it stands free up to its snap lip, which is left
+    as LDraw draws it so the wheel still snaps on and stays. LDraw draws the shaft as wide as a wheel's bore (4 LDU), so
+    printed, a wheel would grip it and not turn. Nothing is done at zero or below: the pin is split down its middle, and
+    thickening it would close the slot that lets it flex. Returns (mesh, pins)."""
+    if tol <= 0 or not mesh.is_watertight:
+        return mesh, 0
+    tools = []
+    for s in specs:
+        span = wheel_pin_span(mesh, s, mm)
+        if span is None:
+            continue
+        a = np.asarray(s["a"], float)
+        down = {**s, "a": (-a).tolist(), "c": s["c"]}       # _bar_tool runs along +a from c: point it at the tip
+        tools.append(_bar_tool(down, span, mm, tol))
+    if not tools:
+        return mesh, 0
+    out, ok = subtract(mesh, tools)
+    return (out, len(tools)) if ok else (mesh, 0)
+
+
 def ease_bars(mesh: trimesh.Trimesh, specs: list[dict], mm: float, tol: float) -> tuple[trimesh.Trimesh, int]:
     """Thin bars by ``tol`` mm all round (thicken them below zero) over the stretch each stands free. Returns (mesh, bars)."""
     if tol == 0 or not mesh.is_watertight:
