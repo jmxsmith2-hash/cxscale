@@ -70,9 +70,9 @@ STEPS: list[tuple[str, str, list[tuple[str, str]], Callable[..., list[str]] | No
      lambda ask: _ready()),
     ("A set to try",
      f"The example set ships with CXscale: a 1974 Porsche 911 Turbo ({EXAMPLE}) with its 70 building steps. No set "
-     "number, key or file needed. Your own sets come by their number from Rebrickable (a free key), or from a model "
-     "file.",
-     [("cxscale example", "add the example"), ("cxscale fetch 42115-1 --key YOUR_KEY", "a set by its number"),
+     "number, key or file needed. Your own sets come by their number, their parts from Rebrickable (no key), or from "
+     "a model file.",
+     [("cxscale example", "add the example"), ("cxscale fetch 42115-1", "a set by its number"),
       ("cxscale import model.ldr --id my-model", "a set from a model file (.ldr, .mpd, Studio .io or a .csv)")],
      _example_now),
     ("What's in a set",

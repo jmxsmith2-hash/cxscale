@@ -19,7 +19,7 @@ from cxscale.sets.model import SET_ID
 
 NO_SETS = """No sets yet. To add one:
   cxscale example            the example set (a Porsche 911 Turbo with its building steps), nothing to download
-  cxscale fetch 42115-1      a set by its number, its parts list from Rebrickable (a free key)
+  cxscale fetch 42115-1      a set by its number, its parts list from Rebrickable (no key)
   cxscale import FILE        a parts list (.csv, BrickLink .xml) or a model (.ldr, .mpd, Studio .io)
 Or open the window (cxscale) and press Add."""
 
@@ -485,18 +485,16 @@ def cmd_example(args: argparse.Namespace) -> int:
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
-    """A set's parts list from Rebrickable, by its number."""
-    from cxscale.sets import importers
+    """A set's parts list by its number: from Rebrickable's published lists (no key), or its API with yours."""
+    from cxscale.sets import catalog, importers
 
     st = settings_mod.load()
-    key = (args.key or "").strip() or settings_mod.rebrickable_key(st)
-    if not key:
-        print("this needs a Rebrickable API key (free: rebrickable.com, Settings, API). Give it once with --key; "
-              "it is kept in settings.json", file=sys.stderr)
-        return 2
     report = importers.ImportReport()
     try:
-        s = importers.from_rebrickable(args.number, key, args.id, report)
+        if (args.key or "").strip():
+            s = importers.from_rebrickable(args.number, args.key.strip(), args.id, report)
+        else:
+            s = catalog.find(args.number, args.id, report)
     except ValueError as e:
         print(f"could not fetch it: {e}", file=sys.stderr)
         return 2

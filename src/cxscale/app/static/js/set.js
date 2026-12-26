@@ -41,7 +41,8 @@ function render() {
     main.replaceChildren(el("div", { className: "panel" }, el("div", { className: "empty" },
       emptyArt(),
       el("h2", { textContent: "Add your first set" }),
-      el("p", { textContent: "By its number from Rebrickable, or from a parts list (.csv) or a model (.ldr, .mpd, .io). CXscale then builds every part at the scale and clearance you pick." }),
+      el("p", { textContent: "Type its number, or add it from a parts list (.csv) or a model (.ldr, .mpd, .io). CXscale then builds every part at the scale and clearance you pick." }),
+      quickBox(),
       el("div", { className: "actions", style: "justify-content:center" }, exampleBtn(), el("a", { className: "btn", href: "#add" }, ico("plus"), "Add a set")))));
     return;
   }
@@ -300,7 +301,10 @@ function render() {
     }));
     drawSummary();
   }
-  function setScale(v) { did("scale"); scale = v; slider.value = S.scales.findIndex(x => x.value === v); remember("scale", v); drawAll(); }
+  function setScale(v) {
+    did("scale"); scale = v; slider.value = S.scales.findIndex(x => x.value === v); remember("scale", v); drawAll();
+    const box = document.getElementById("quick-scale"); if (box) box.value = v;
+  }
   slider.oninput = () => setScale(S.scales[+slider.value].value);
 
   const GAPS = [[3, "Tight"], [6, "Normal"], [12, "Roomy"]];
@@ -686,6 +690,8 @@ function render() {
     ["Build", side.firstChild], ["Build queue", queueList], ["Your builds", buildsList], ["Test prints", side.lastChild],
     ["Results", out], ["Parts list", partsList]]);
   main.replaceChildren(el("div", { className: "wrap" },
+    el("section", { className: "panel quick-panel", "aria-label": "Plates from a set number" },
+      el("h2", { textContent: "Another set?" }), quickBox()),
     hero,
     jump,
     needsSetup ? setupBanner(S.setup) : null,
@@ -700,6 +706,12 @@ function render() {
   drawCloth();
   drawDraft();
   drawAny();
+  if (makeNext && makeNext.id === current) {       // asked for by its number: build it now
+    const made = makeNext;
+    makeNext = null;
+    if (made.report.length) out.before(alertBox("warn", `${made.name}: check these (${made.report.length})`, "", made.report.map(n => n.line)));
+    buildBtn.click();
+  }
 }
 
 // "On this page": a row of the set page's cards, each a button that goes to it; the one being read is marked. A card

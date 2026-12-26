@@ -19,10 +19,49 @@ async function addSet(path, body) {
   }
 }
 
+// The one box: a set's number, a scale, and its plates. The set is added if it isn't one of yours (no key or file
+// needed), then its page opens and builds it, as Build this set would.
+let makeNext = null;      // the set just asked for, until its page is drawn and has pressed Build
+function quickBox() {
+  const num = el("input", { type: "text", id: "quick-num", placeholder: "Set number, like 42115", autocomplete: "off", "aria-label": "Set number" });
+  const at = el("select", { id: "quick-scale", "aria-label": "Scale" },
+    ...S.scales.map(x => el("option", { value: x.value, textContent: lab(x.value) })));
+  at.value = scale;
+  const go = el("button", { className: "btn primary", type: "button", id: "quick-go" }, ico("bolt"), "Make plates");
+  const msg = el("p", { className: "muted", role: "status", id: "quick-msg" });
+  go.onclick = once(go, async () => {
+    const number = num.value.trim();
+    if (!number) { msg.textContent = "Type a set number first, like 42115."; num.focus(); return; }
+    if (!mayLeave()) return;
+    msg.textContent = `Looking up ${number}…`;
+    let looking = true;
+    const watch = setInterval(async () => {       // the first look-up downloads the lists: say how far it is
+      try {
+        const p = await api("/api/catalog");
+        if (looking && p.file) msg.textContent = `Getting Rebrickable's parts lists (kept for next time): file ${p.index} of ${p.of}, ${Math.round(p.done / 1048576)} MB…`;
+      } catch (e) { /* the look-up itself says what went wrong */ }
+    }, 700);
+    try {
+      const s = await api("/api/sets/number", "POST", { number });
+      looking = false;
+      scale = +at.value; remember("scale", scale);
+      current = s.id; remember("set", s.id);
+      history.replaceState(null, "", "#sets"); view = "sets";
+      makeNext = s;
+      msg.textContent = "";
+      await load();
+    } catch (e) { looking = false; msg.textContent = sentence(e.message); }
+    finally { clearInterval(watch); }
+  });
+  enterPresses(go, num);
+  takesSetLinks(num);
+  return el("div", { className: "quick" }, el("div", { className: "quick-row" }, num, at, go), msg);
+}
+
 function addView(main) {
-  const fetchNum = el("input", { type: "text", id: "fetch-num", placeholder: "42115-1", autocomplete: "off" });
+  const quick = quickBox(), fetchNum = quick.querySelector("#quick-num");
   const fetchKey = el("input", { type: "password", id: "fetch-key", autocomplete: "off" });
-  const fetchGo = el("button", { className: "btn primary", type: "button", textContent: "Fetch the set" });
+  const fetchGo = el("button", { className: "btn", type: "button", textContent: "Fetch with my key" });
   const fetchMsg = el("p", { className: "muted", role: "status", id: "fetch-msg" });
   const officialGo = el("button", { className: "btn", type: "button", textContent: "Use its official model",
     title: "The set's model from the LDraw library (library.ldraw.org): its parts and colors, and its building steps for instructions" });
@@ -35,7 +74,7 @@ function addView(main) {
       current = s.id; remember("set", s.id); await load();
       afterLoad("fetch-msg", `Added ${s.id}: ${s.name}, ${count(s.parts, "part")}, ${count(s.steps, "building step")}, from ${s.found && s.found.where === "computer" ? "its model on this computer" : "the LDraw library's official model"}.`, s.report);
     } catch (e) {
-      fetchMsg.textContent = e.status === 404 ? e.message.replace(/\.$/, "") + ". Fetch its parts list instead, or add its model with From a file." : e.message;
+      fetchMsg.textContent = e.status === 404 ? e.message.replace(/\.$/, "") + ". Press Make plates for its parts list instead, or add its model with From a file." : e.message;
     }
   });
   fetchGo.onclick = once(fetchGo, async () => {
@@ -52,8 +91,8 @@ function addView(main) {
       if (/refused the API key/.test(e.message) && keyField.hidden) showKey();     // the kept key: let another be given
     }
   });
-  enterPresses(fetchGo, fetchNum, fetchKey);
-  // The key: asked for until one has worked; after that kept, with a way to give another (one Rebrickable now refuses)
+  enterPresses(fetchGo, fetchKey);
+  // Rebrickable's API, for when its published lists can't be had: the key is kept once one has worked
   const keyField = el("div", { className: "field" },
     el("div", { className: "label-row" }, el("label", { htmlFor: "fetch-key", textContent: "Rebrickable API key (free; kept for next time)" }), helpTip("apikey", "a Rebrickable API key"),
       el("a", { className: "label-link", href: "https://rebrickable.com/api/", target: "_blank", rel: "noopener", textContent: "Get a free key" })), fetchKey);
@@ -63,7 +102,9 @@ function addView(main) {
   keyKept.querySelector("button").onclick = showKey;
   keyField.hidden = !!S.setup.rebrickable_key;
   keyKept.hidden = !S.setup.rebrickable_key;
-  takesSetLinks(fetchNum);
+  const withKey = el("details", { className: "with-key" },
+    el("summary", { textContent: "Use Rebrickable's API instead (needs your own key)" }),
+    el("div", { className: "with-key-body" }, keyField, keyKept, el("div", {}, fetchGo)));
   const impId = el("input", { type: "text", id: "imp-id", placeholder: "42233-2", autocomplete: "off" });
   const impName = el("input", { type: "text", id: "imp-name", placeholder: "The model's own title, or the file's name", autocomplete: "off" });
   const impFile = el("input", { type: "file", id: "imp-file", accept: ".csv,.xml,.ldr,.mpd,.io" });
@@ -110,12 +151,11 @@ function addView(main) {
     el("div", { className: "add-grid" },
       exampleCard,
       el("section", { className: "panel card", "aria-label": "By set number" },
-        cardTitle("sets", "By its set number", "The parts list (and its mini figures' parts) from Rebrickable"),
-        el("div", { className: "field" }, el("label", { htmlFor: "fetch-num", textContent: "Set number" }), fetchNum),
-        keyField, keyKept,
-        el("div", { className: "row" }, fetchGo, officialGo),
-        el("p", { className: "note", textContent: "Use its official model takes the set from its LDraw model, where there is one: on this computer (in the LDraw folders, BrickLink Studio's too) or in the LDraw library online. The same parts, with its building steps, so builds draw instructions. No API key needed for that." }),
-        fetchMsg),
+        cardTitle("sets", "By its set number", "Type it and press Make plates. The parts lists are Rebrickable.com's: no account or key"),
+        quick,
+        el("div", {}, officialGo),
+        el("p", { className: "note", textContent: "Use its official model adds the set from its LDraw model instead, where there is one (on this computer or in the LDraw library online), with its building steps, so builds draw instructions." }),
+        withKey, fetchMsg),
       el("section", { className: "panel card", "aria-label": "From a file" },
         cardTitle("folder", "From a file", "A .csv parts list (Rebrickable or BrickLink), a BrickLink wanted list (.xml), an .ldr / .mpd model, or a Studio .io"),
         el("div", { className: "field" }, el("label", { htmlFor: "imp-id", textContent: "Set number" }), impId),

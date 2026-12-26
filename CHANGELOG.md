@@ -4,6 +4,11 @@
 
 ### Added
 
+- **A set by its number in one press, with no key.** Type the number, pick a scale and press **Make plates**, at the
+  top of any set's page: the set is added and built in one go. The parts lists are the files Rebrickable publishes,
+  downloaded the first time and kept; `cxscale fetch` needs no key either. A part your LDraw library doesn't have is
+  swapped for the same brick from another mold, or its unprinted one, and said.
+
 - **Small wheels turn on their wheel pins.** LDraw draws a wheel pin's shaft (the 2 x 2 plate with wheel pins 4600,
   car bases, 27 parts in all) exactly as wide as the hole in the wheel that snaps onto it (4624, 6014), so a printed
   wheel snapped on and then held fast, or didn't go on. The shaft is now made thinner by a clearance of its own,

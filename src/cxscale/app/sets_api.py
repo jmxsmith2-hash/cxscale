@@ -22,7 +22,7 @@ from cxscale.core.partid import valid_pid
 from cxscale.core.paths import builds_dir
 from cxscale.core.scale import check_scale
 from cxscale.core.tolerance import parse
-from cxscale.sets import history, importers, store
+from cxscale.sets import catalog, history, importers, store
 
 router = APIRouter()
 
@@ -75,6 +75,10 @@ class FetchBody(BaseModel):
     id: str | None = None
     key: str | None = None          # kept in settings.json for next time
     replace: bool = False           # a set with this id is there already: take its place
+
+
+class NumberBody(BaseModel):
+    number: str                     # as typed: 42115, 42115-1, or a link to the set's page
 
 
 class RecolorBody(BaseModel):
@@ -211,6 +215,38 @@ def fetch_set(body: FetchBody) -> dict[str, Any]:
     _not_over(s.id, body.replace)
     store.save(s)
     return {**_summary(s), "report": _report(report)}
+
+
+@router.post("/api/sets/number")
+def add_by_number(body: NumberBody) -> dict[str, Any]:
+    """The window's one box: the set of this number, ready to build. One of your sets already is left as it is
+    (``added`` false); a new one needs no key (see ``catalog.find``)."""
+    try:
+        num = catalog.number(body.number)
+    except importers.ImportError_ as e:
+        raise HTTPException(400, str(e)) from None
+    for known in dict.fromkeys((num, num.removesuffix("-1"))):
+        try:
+            return {**_summary(store.get(known)), "report": [], "added": False}
+        except store.UnknownSet:
+            pass
+    report = importers.ImportReport()
+    try:
+        s = catalog.find(num, report=report)
+    except catalog.NotListed as e:
+        raise HTTPException(404, str(e)) from None
+    except importers.ImportError_ as e:
+        raise HTTPException(502, str(e)) from None
+    except (ValueError, ValidationError) as e:
+        raise HTTPException(400, str(e)) from None
+    store.save(s)
+    return {**_summary(s), "report": _report(report), "added": True}
+
+
+@router.get("/api/catalog")
+def catalog_progress() -> dict[str, Any]:
+    """Where the download of the parts lists is, for the box to say (``{}`` when none is running)."""
+    return catalog.progress()
 
 
 @router.delete("/api/sets/{set_id}")

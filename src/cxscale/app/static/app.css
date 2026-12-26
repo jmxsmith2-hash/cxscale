@@ -208,6 +208,16 @@ body[data-view="sets"] .wrap { margin: 0; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.5rem; align-items: start; }
 .side { position: sticky; top: 1.5rem; }
 .cards2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 1.5rem; align-items: start; }
+.quick { display: grid; gap: .5rem; min-width: 0; }
+.quick-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.quick-row input { flex: 1 1 13rem; min-width: 0; width: auto; }
+.quick-row select { width: auto; flex: none; }
+.quick .muted:empty { display: none; }
+.quick-panel { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; padding: 1rem 1.25rem; }
+.quick-panel h2 { font-size: 1.125rem; font-weight: 800; }
+.quick-panel .quick { flex: 1 1 24rem; }
+.with-key summary { cursor: pointer; font-size: .875rem; color: var(--muted); }
+.with-key-body { display: grid; gap: .75rem; padding-top: .75rem; }
 .add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 1.5rem; align-items: start; }
 
 /* fields */

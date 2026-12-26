@@ -1,5 +1,6 @@
 """Making a set from a parts list (Rebrickable/BrickLink CSV), a BrickLink wanted list (.xml), an LDraw model
-(.ldr, .mpd), a BrickLink Studio model (.io), or Rebrickable's list for a set number (``from_rebrickable``).
+(.ldr, .mpd), a BrickLink Studio model (.io), or Rebrickable's API for a set number (``from_rebrickable``, with
+a key; ``catalog`` does the same with no key, from the files Rebrickable publishes).
 
 A Studio .io is a zip with the model inside as LDraw text (``model.ldr``). Studio locks the zip with a
 password that every Studio install uses and that Studio's own community tools publish; it is tried after
@@ -37,7 +38,7 @@ class ImportError_(ValueError):
 
 
 class Note(BaseModel):
-    kind: str           # dropped | part_id | color_guess | color_unknown
+    kind: str           # dropped | part_id | mold | plain | color_guess | color_unknown
     what: str           # the part or color as the source gave it
     used: str = ""      # what was used instead ("" when it was dropped)
     pieces: int = 0     # pieces it affects
@@ -64,6 +65,11 @@ class ImportReport(BaseModel):
             elif n.kind == "part_id":
                 out.append(f"part {n.what}: not in your LDraw library and Rebrickable gives no LDraw number for it; "
                            f"kept as {n.used}{many}, so it will be missing from the build")
+            elif n.kind == "mold":
+                out.append(f"part {n.what}: not in your LDraw library; {n.used}, the same brick from another mold, "
+                           f"is built in its place{many}")
+            elif n.kind == "plain":
+                out.append(f"part {n.what}: its print isn't in your LDraw library; {n.used} is built plain{many}")
             elif n.kind == "color_guess":
                 out.append(f"color {n.what}: no LDraw match, used {n.used}{many}")
             else:

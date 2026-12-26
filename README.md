@@ -147,7 +147,8 @@ foot of the sidebar goes green as each is found.
 2. **Add a set.** To start, add the example: a 1974 Porsche 911 Turbo, built (68 different parts, 168 pieces,
    70 building steps): **+ Add a set → Add the example set** (or `cxscale example`). New to CXscale? **Learn → Take
    the tour** walks you around the window on it, step by step. You can add any set by its number
-   with a free [Rebrickable API key](https://rebrickable.com/api/), or from a BrickLink Studio, LDraw or CSV file.
+   by typing it and pressing **Make plates** (no account or key; the parts lists are
+   [Rebrickable](https://rebrickable.com/)'s), or from a BrickLink Studio, LDraw or CSV file.
    If LDraw's library has a built model of your set, **Find its model** gets it for you.
 3. **Choose a scale.** Under the slider you can see what that scale means: at 2x a stud is 9.6 mm across and a
    2x4 brick is 32 × 64 mm. The brick beside it is the real size next to a 1x one.
@@ -228,7 +229,7 @@ cxscale                                    # open the window
 cxscale doctor                             # is everything found?
 cxscale sets                               # your sets
 cxscale example                            # add the example set (a Porsche 911 Turbo) to try things on
-cxscale fetch 42115-1 --key YOUR_KEY       # add a set by number (from Rebrickable)
+cxscale fetch 42115-1                      # add a set by number (parts from Rebrickable, no key)
 cxscale import model.ldr --id my-model     # add a set from .ldr, .mpd, .io, .csv or a BrickLink .xml
 cxscale build 42115-1 --scale 3            # build it
 cxscale build 42115-1 --scale 3 --draft    # quicker, smaller build for a test print
@@ -299,5 +300,5 @@ libraries below.
 | Bambu Lab printer presets and start G-code | [Bambu Studio](https://github.com/bambulab/BambuStudio)'s printer profiles (`scripts/bambu_printers.py`) | AGPL-3.0 |
 | The 3D views | [three.js](https://threejs.org) (`app/static/vendor`) | MIT |
 | The window's type | [Outfit](https://github.com/Outfitio/Outfit-Fonts) and [Figtree](https://github.com/erikdkennedy/figtree) (`app/static/fonts`) | SIL Open Font License 1.1 |
-| Sets by number | [Rebrickable](https://rebrickable.com/api/), with your own free API key | Rebrickable's API terms |
+| Sets by number | [Rebrickable](https://rebrickable.com/downloads/)'s published parts lists (or its API, with your own key) | Free with Rebrickable named as the source; [its terms](https://rebrickable.com/terms/) |
 | Repairing meshes | [Blender](https://www.blender.org), installed separately and run as a program | GPL-3.0 |

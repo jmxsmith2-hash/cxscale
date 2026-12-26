@@ -385,14 +385,15 @@ async function run() {
       await p.fill("#imp-id", "");
       await p.setInputFiles("#imp-file", { name: "10019-1 Rebel Blockade Runner.csv", mimeType: "text/csv", buffer: Buffer.from("Part,Color,Quantity\ncube,4,1\n") });
       check(await p.inputValue("#imp-id") === "10019-1", `${tag} the file's name gives the set number: ${await p.inputValue("#imp-id")}`);
-      await p.fill("#fetch-num", "https://rebrickable.com/sets/42115-1/lamborghini-sian/");
-      check(await p.inputValue("#fetch-num") === "42115-1", `${tag} a pasted Rebrickable link leaves its set number: ${await p.inputValue("#fetch-num")}`);
-      await p.fill("#fetch-num", "");
-      await p.press("#fetch-num", "Enter");
-      check(/Give the set number first/.test(await p.textContent("#fetch-msg")), `${tag} Enter in the set number fetches`);
-      // a kept key: the field is put away, and Use another key brings it back
+      await p.fill("#quick-num", "https://rebrickable.com/sets/42115-1/lamborghini-sian/");
+      check(await p.inputValue("#quick-num") === "42115-1", `${tag} a pasted Rebrickable link leaves its set number: ${await p.inputValue("#quick-num")}`);
+      await p.fill("#quick-num", "");
+      await p.press("#quick-num", "Enter");
+      check(/Type a set number first/.test(await p.textContent("#quick-msg")), `${tag} Enter in the set number presses Make plates`);
+      // a kept key (folded away): the field is put away, and Use another key brings it back
       const keyed = await p.evaluate(() => {
         S.setup.rebrickable_key = true; render();
+        document.querySelector(".with-key").open = true;
         const field = document.getElementById("fetch-key").closest(".field"), before = !field.getClientRects().length;
         document.querySelector(".key-kept button").click();
         const after = !!field.getClientRects().length && document.activeElement.id === "fetch-key";
@@ -400,6 +401,18 @@ async function run() {
         return before && after;
       });
       check(keyed, `${tag} a kept Rebrickable key can be replaced`);
+      // the one box: a number, a scale and one press end in plates (here a set that is there, so nothing goes online)
+      await onSet(p, "demo");
+      await p.fill("#quick-num", "tower");
+      await p.selectOption("#quick-scale", "2.5");
+      const [built] = await Promise.all([
+        p.waitForRequest(r => r.url().endsWith("/api/build") && r.method() === "POST", { timeout: 30000 }),
+        p.click("#quick-go"),
+      ]);
+      const sent = built.postDataJSON();
+      check(sent.set === "tower" && sent.scale === 2.5, `${tag} Make plates builds the set asked for at the box's scale: ${built.postData()}`);
+      await p.waitForFunction(() => !building, null, { timeout: 60000 });
+      await p.evaluate(() => localStorage.setItem("cxscale.scale", "2"));
     }
 
     // the tour: offered once to someone new, walks the whole window with no errors, Esc leaves it and keeps the place,

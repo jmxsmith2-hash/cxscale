@@ -107,9 +107,10 @@ You work set by set. Pick a set, slide the scale, choose the clearance for that 
 
 **+ Add a set** (above the list of sets), three ways:
 
-- **By its number**, with the parts list (and its mini figures' parts) fetched from Rebrickable. This needs a free
-  [Rebrickable API key](https://rebrickable.com/api/), given once. A link to the set's page on Rebrickable,
-  BrickLink or lego.com works as its number.
+- **By its number**: type it, pick a scale and press **Make plates** (the box is also at the top of every set's
+  page). The set is added and built in one go, with no account or key. Its parts list (and its mini figures' parts)
+  comes from the files [Rebrickable](https://rebrickable.com/downloads/) publishes, downloaded the first time and
+  kept. A link to the set's page on Rebrickable, BrickLink or lego.com works as its number.
 - **From a file**: a `.csv` parts list (Rebrickable or BrickLink style), a BrickLink wanted list (`.xml`), an
   `.ldr`/`.mpd` model, or a BrickLink Studio `.io` (if a newer Studio's file can't be opened, export it as `.ldr`).
   Or drop the file anywhere on the window. A file named for its set (`10019-1 Rebel Blockade Runner.io`) gives the
@@ -349,7 +350,7 @@ cxscale stop                              # stop the app, any pre-build (here or
 cxscale sets                              # the sets and the clearance chosen for each scale
 cxscale example                           # add the example set: a Porsche 911 Turbo with its 70 building steps
 cxscale import model.ldr --id my-model    # make a set from a model (.ldr, .mpd, .csv or a Studio .io)
-cxscale fetch 42115-1 --key YOUR_KEY      # a set by number from Rebrickable (the key is kept)
+cxscale fetch 42115-1                     # a set by number, its parts from Rebrickable (no key)
 cxscale clearance 30434 loose --scale 7.5   # remember: loose at 7.5x
 cxscale rename my-model "Shelf excavator" --notes "gray PETG"   # a new name (and notes)
 cxscale builds 30434                      # the builds a set has: scale, clearance, plates, grams, hours, when

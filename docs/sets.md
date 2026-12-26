@@ -432,10 +432,14 @@ that lead is left alone.
 - **Studio .io**: a zip with the model inside (`model.ldr`, or `model2.ldr`), read as an `.ldr`. Studio locks the
   zip with a password every copy of Studio shares, which is tried after none; a file locked another way (a
   newer Studio's encryption, which Python's zip reader can't open) says to export as `.ldr`.
-- **By number, from Rebrickable** (`cxscale fetch 42115-1`, or **Fetch the set**): the set's parts and its
-  mini figures' parts, spares left out. A part or color is taken by its LDraw number when Rebrickable gives one,
-  else by Rebrickable's own. It needs a free API key (rebrickable.com, Settings, API), kept as
-  `rebrickable_api_key` in `settings.json` (or `REBRICKABLE_API_KEY`); it is never shown back in the window.
+- **By number, from Rebrickable** (`cxscale fetch 42115-1`, or **Make plates** in the window): the set's parts and
+  its mini figures' parts, spares left out. A part or color is taken by its LDraw number when Rebrickable gives one,
+  else by Rebrickable's own. No account or key: the CSV files Rebrickable publishes
+  (rebrickable.com/downloads, free to use with Rebrickable named as the source, and to be downloaded by a program at
+  most once a day) are downloaded the first time and kept in `~/.cxscale/cache/rebrickable`. They are downloaded
+  again when a number isn't in them and they are over a day old, or when they are a month old. A part your LDraw
+  library doesn't have is swapped for the same brick from another mold, or its unprinted one, and said. With a key
+  kept (`cxscale fetch --key`, or on the Add a set page), Rebrickable's API is asked first.
 
 Nothing is dropped or guessed without saying. After an import the command line and the window list what could
 not be matched: parts left out (not a part number CXscale can look up, a Studio-only or custom part, an unusable
