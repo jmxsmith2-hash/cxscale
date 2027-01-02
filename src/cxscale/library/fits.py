@@ -481,6 +481,17 @@ def _countersink(r: float, lead: float) -> trimesh.Trimesh:
     return trimesh.creation.revolve(line, sections=sections_for(r + lead))
 
 
+def _axle_countersink(r: float, arm: float, lead: float) -> trimesh.Trimesh:
+    """The lead-in at an axle hole's mouth: ``_countersink``, kept to the cross. A round one would also cut the four
+    corners of the face down to the lead's depth, which leaves them standing in a round dish."""
+    long = r + lead + 0.5
+    arms = [trimesh.convex.convex_hull(np.array(
+        [((u, v, z) if along_x else (v, u, z))
+         for half, z in ((arm - 0.02, -lead - 0.02), (arm + lead + 0.02, 0.02))
+         for u in (-long, long) for v in (-half, half)])) for along_x in (True, False)]
+    return boolean("intersection", [boolean("union", arms), _countersink(r, lead)])
+
+
 def _roof(r: float, roof: float, start: float, end: float) -> trimesh.Trimesh:
     """The point over a sideways bore of radius ``r``: 45 degree sides from where they touch the circle, cut flat
     ``roof`` above it; a prism from ``start`` to ``end`` along Z, its up along +Y."""
@@ -521,7 +532,7 @@ def ease_holes(mesh: trimesh.Trimesh, specs: list[dict], tols: list[float], mm: 
     - a pin hole's mouths (each end of each run of wall, ``wall_stretches``) stay square: a pin's lip hooks behind
       them, and a bevel there would let it slide out as easily as it went in. Only a mouth that opens on the plate
       (standing the part with ``up``) is beveled, by ``FOOT_MM`` at 45 degrees, as the first layer's squeeze would
-      otherwise close it. An axle hole's mouths, which nothing hooks behind, are beveled by ``pins.lead_mm``;
+      otherwise close it. An axle hole's mouths, which nothing hooks behind, are beveled by ``pins.lead_mm`` along the cross;
     - a round hole that prints lying on its side (its axis within about 20 degrees of level, standing the part with
       ``up``, in the part's frame, upward) gets a pointed top: a bridge over a round hole sags, a 45 degree roof
       doesn't, and the pin still rests on the round lower part;
@@ -547,7 +558,9 @@ def ease_holes(mesh: trimesh.Trimesh, specs: list[dict], tols: list[float], mm: 
                     if not on_plate:
                         continue
                     size = min(lead, FOOT_MM)
-                tools.append(_along(_countersink(r, size), c + a * t, way, x, 0.0))
+                bevel = (_axle_countersink(r, AXLE_ARM_LDU * mm + tol, size) if spec["kind"] == "axle"
+                         else _countersink(r, size))
+                tools.append(_along(bevel, c + a * t, way, x, 0.0))
                 done["mouths"] += 1
             if spec["kind"] == "round" and up is not None and abs(float(a @ up)) < SIDEWAYS:
                 lift = up - a * float(a @ up)

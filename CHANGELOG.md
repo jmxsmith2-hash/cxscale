@@ -17,6 +17,10 @@
 
 ### Fixed
 
+- **No more thin walls inside holes, or a round dish over an axle hole.** Narrowing a hole to its size laid a whole
+  ring round it, across any slot, pocket or neighbouring hole that opens into it, as a wall a few tenths of a mm thick
+  (liftarms and angled beams most of all). It is now built only where the hole has a wall. An axle hole's lead-in
+  follows the cross, so the four corners beside it stay level with the face. Parts are cut again once.
 - **Jumpers, long tiles and slopes with no studs on top get their inside walls eased** where the studs below go, like
   every other brick. The places were looked for on a grid lined up with the part's own studs, so a jumper (3794b,
   87580, 15573), whose stud sits half a stud off, a 1 x 6 or 1 x 8 tile (6636, 4162) and a slope like 85984 sat

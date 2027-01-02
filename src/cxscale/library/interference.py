@@ -2,8 +2,9 @@
 
 A positive clearance cuts material away. A negative one has to add it, and only where the wall is:
 filling a whole pin hole along its axis would also fill the air between the two walls of a hollow brick.
-So each hole's walls are found first (the material in a thin zone at the target size), and the ring that
-narrows the hole is only built over those stretches of the axis.
+So each hole's walls are found first (the material in a thin zone at the target size), and the hole is narrowed
+only over those stretches of the axis, and there only along the pieces of its outline that have a wall: a whole ring
+would be laid across whatever opens into the hole (a slot, a pocket, the next hole) as a thin wall LDraw doesn't have.
 
 The same step also repairs the remesh's error: it leaves studs up to about half a voxel too thin and holes
 too wide, which a small clearance (Zero, Snug) would otherwise inherit. After any clearance is cut, whatever is
@@ -24,6 +25,13 @@ from cxscale.library.geometry import SLOPED_TUBES, boolean, tube, volume
 
 Tool = Callable[[float], trimesh.Trimesh]       # a hole's tool at nominal size plus the given amount (mm)
 
+
+PIECE_MM = 0.5        # a hole's outline is looked at in pieces this long ...
+SLICE_MM = 0.4        # ... and in slices this deep along it
+CLEAR_MM = 0.03       # past the facets of a cut hole
+SMOOTH_COS = 0.7      # neighbouring pieces turning less than this are one curve
+REMESH_SHARE = 0.6    # the remesh leaves a wall at most about this share of a voxel wide of the mark ...
+REMESH_WIDE_MM = 0.1  # ... and this much is allowed for however fine the voxel
 
 UNION_NOISE = 1e-6   # a union that adds nothing can come back this much smaller (a share) from rounding alone
 
@@ -60,23 +68,48 @@ def _stretches(walls: trimesh.Trimesh, center: np.ndarray, axis: np.ndarray) -> 
     return out
 
 
-def _slab(center: np.ndarray, axis: np.ndarray, x: np.ndarray, start: float, end: float, side: float
-          ) -> trimesh.Trimesh:
-    box = trimesh.creation.box(extents=[side, side, end - start])
-    m = np.eye(4)
-    m[:3, 0], m[:3, 1], m[:3, 2] = x, np.cross(axis, x), axis
-    m[:3, 3] = center + axis * (start + end) / 2
-    box.apply_transform(m)
-    return box
+def _outline(core: trimesh.Trimesh, center: np.ndarray, axis: np.ndarray) -> list[tuple[np.ndarray, ...]]:
+    """The tool's outline across the axis at ``center``, as short pieces: (p, q, the way out at p, at q)."""
+    cut = core.section(plane_origin=center, plane_normal=axis)
+    if cut is None:
+        return []
+    pieces: list[tuple[np.ndarray, ...]] = []
+    for loop in cut.discrete:
+        pts = np.asarray(loop, float)
+        pts = pts[np.r_[True, np.linalg.norm(np.diff(pts, axis=0), axis=1) > 1e-6]]
+        if len(pts) > 1 and np.linalg.norm(pts[0] - pts[-1]) < 1e-6:
+            pts = pts[:-1]
+        if len(pts) < 3:
+            continue
+        edges = np.roll(pts, -1, axis=0) - pts
+        out = np.cross(edges, axis)
+        out /= np.linalg.norm(out, axis=1)[:, None]
+        test = int(np.argmax(np.linalg.norm(edges, axis=1)))
+        if core.contains([pts[test] + edges[test] / 2 + out[test] * 0.005])[0]:
+            out = -out
+        for i in range(len(pts)):
+            p, q = pts[i], pts[(i + 1) % len(pts)]
+            ways = []
+            for other in (i - 1, (i + 1) % len(pts)):
+                # along a curve neighbouring pieces share a side; at a sharp corner each keeps its own
+                way = out[i] + out[other] if out[i] @ out[other] > SMOOTH_COS else out[i]
+                ways.append(way / np.linalg.norm(way))
+            n = max(int(np.ceil(np.linalg.norm(edges[i]) / PIECE_MM)), 1)
+            for k in range(n):
+                u, v = k / n, (k + 1) / n
+                pieces.append((p + (q - p) * u, p + (q - p) * v,
+                               ways[0] if k == 0 else out[i], ways[1] if k == n - 1 else out[i]))
+    return pieces
 
 
 def narrow_bore(mesh: trimesh.Trimesh, tool: Tool, center: np.ndarray, axis: np.ndarray, x: np.ndarray,
                 target: float, edge_mm: float) -> trimesh.Trimesh | None:
-    """The ring that brings a hole in to ``target`` mm from its nominal size, over its walls only; None if none is needed.
+    """What brings a hole in to ``target`` mm from its nominal size, over its walls only; None if nothing is needed.
 
     The remesh leaves a hole up to about half a voxel too wide, so after a clearance is cut (or for zero, or a press
-    fit) any wall still beyond the target is built up to it. Where the wall is already at the target there is
-    no material in the ring's zone and nothing is added.
+    fit) any wall still beyond the target is built up to it. Each short piece of the hole's outline is looked at by
+    itself, slice by slice along the axis, and filled only where the target's surface is empty and there is wall just
+    behind it. An opening into the hole, or a corner LDraw draws cut away, has none there and stays open.
     """
     reach = 1.5 * max(edge_mm, 0.0) + 0.02
     core = tool(target)
@@ -86,13 +119,41 @@ def narrow_bore(mesh: trimesh.Trimesh, tool: Tool, center: np.ndarray, axis: np.
     walls = _boolean("intersection", [mesh, zone])
     if walls is None:
         return None
-    stretches = _stretches(walls, center, axis)
-    if not stretches:
+    runs: list[list[float]] = []
+    for lo, hi in sorted(_stretches(walls, center, axis)):
+        if runs and lo <= runs[-1][1] + 1e-3:
+            runs[-1][1] = max(runs[-1][1], hi)
+        else:
+            runs.append([lo, hi])
+    pieces = _outline(core, center, axis)
+    if not pieces:
         return None
-    side = float(np.max(zone.extents)) * 2 + 1.0
-    slabs = [_slab(center, axis, x, a, b, side) for a, b in stretches]
-    slab = slabs[0] if len(slabs) == 1 else _boolean("union", slabs)
-    return None if slab is None else _boolean("intersection", [zone, slab])
+    thick = max(target, 0.0) + reach - target
+    wide_mm = max(REMESH_SHARE * max(edge_mm, 0.0), REMESH_WIDE_MM)      # how far past nominal a wall may stand
+    behind = max(wide_mm - target, 0.0) + CLEAR_MM                       # the same, from the target
+    spots = [(piece, lo + i * step, step) for lo, hi in runs
+             for step in [(hi - lo) / max(int(np.ceil((hi - lo) / SLICE_MM)), 1)]
+             for i in range(max(int(np.ceil((hi - lo) / SLICE_MM)), 1)) for piece in pieces]
+    if not spots:
+        return None
+    mids = np.array([(p + q) / 2 + axis * (t + step / 2) for (p, q, _, _), t, step in spots])
+    ways = np.array([(a + b) / np.linalg.norm(a + b) for (_, _, a, b), _, _ in spots])
+    empty = ~np.asarray(mesh.contains(mids + ways * CLEAR_MM))
+    backed = np.asarray(mesh.contains(mids + ways * behind))
+    wide: dict[int, list[tuple[float, float]]] = {}      # a piece of the outline -> the stretches to fill
+    for k, ((_, t, step), fill) in enumerate(zip(spots, empty & backed, strict=True)):
+        if fill:
+            spans = wide.setdefault(k % len(pieces), [])
+            if spans and abs(spans[-1][1] - t) < 1e-6:
+                spans[-1] = (spans[-1][0], t + step)
+            else:
+                spans.append((t, t + step))
+    blocks = [trimesh.convex.convex_hull(np.array(
+        [pt + axis * t for t in span for pt in (p, q, p + a * thick, q + b * thick)]))
+        for i, spans in wide.items() for p, q, a, b in [pieces[i]] for span in spans]
+    if not blocks:
+        return None
+    return blocks[0] if len(blocks) == 1 else _boolean("union", blocks)
 
 
 def fill_bores(mesh: trimesh.Trimesh, bores: list[tuple[Tool, np.ndarray, np.ndarray, np.ndarray]], target: float,
